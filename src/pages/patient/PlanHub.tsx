@@ -11,7 +11,7 @@ import { toast } from "sonner";
 
 import { ListDetail } from "@/components/layout/ListDetail";
 import { PantryPanel } from "@/components/patient/PantryPanel";
-import { MealVine } from "@/components/patient/plan/MealVine";
+import { PlanHero } from "@/components/patient/plan/PlanHero";
 import { MealDetail } from "@/components/patient/plan/MealDetail";
 import { PlanBuilder } from "@/components/patient/plan/PlanBuilder";
 import { PlanProgress } from "@/components/patient/plan/PlanProgress";
@@ -197,7 +197,7 @@ const PlanHub = () => {
             </Tile>
           ) : (
             <div className="grid gap-stack">
-              <MealVine
+              <PlanHero
                 meals={todaysMeals}
                 stats={todayStats}
                 plan={planLine}

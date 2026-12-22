@@ -4,12 +4,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
 import { toast } from "sonner";
 
-import { Bloom } from "@/components/illustrations/Bloom";
 import { QuestionFields } from "@/components/patient/profile/QuestionFields";
 import { ProfilePhoto } from "@/components/ProfilePhoto";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
-import { ON_PHOTO, PageHeader, PagePhoto } from "@/components/ui/page-header";
+import { ON_PHOTO, PageHeader } from "@/components/ui/page-header";
+import { HeroTrack, PageHero } from "@/components/ui/page-hero";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Tile, type TileTone } from "@/components/ui/tile";
 import { useApp } from "@/context/AppContext";
@@ -117,31 +117,60 @@ export default function PatientProfile() {
         }
       />
 
-      <section className="relative isolate grid gap-8 overflow-hidden rounded-3xl bg-night p-5 text-white sm:p-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end lg:p-8">
-        <PagePhoto photo="meadow" />
-        <div className="min-w-0">
-          <ProfilePhoto name={profile.name} />
-          <h2 className="mt-6 break-words font-airy text-display-sm lg:text-display-md">{profile.name}</h2>
-          <p className="mt-2 text-subhead text-white/90">{facts || profile.email}</p>
-          <p className="text-subhead text-white/90">{describeHealthTracks(healthTracks ?? [])}</p>
-          {profile.code && (
-            <Button variant="outline" className={`${ON_PHOTO.ghost} mt-5`} onClick={() => void copyCode()} aria-label={`Copy patient ID ${profile.code}`}>
-              Patient ID {profile.code} <Copy />
-            </Button>
-          )}
-        </div>
-        <div className="flex items-center gap-5 md:flex-col md:items-center md:text-center">
-          <Bloom on="photo" petals={filled.map((f) => (f ? "done" : "open"))} className="h-24 w-24 md:h-44 md:w-44" role="img" aria-label={`${count} of ${sections.length} sections filled in`} />
-          <div>
-            <p className="text-headline">{count === sections.length ? "Everything's filled in" : `${count} of ${sections.length} parts filled in`}</p>
-            {!questionnaireCompleted && (
-              <Button asChild className={`${ON_PHOTO.solid} mt-3`}>
-                <Link to="/patient/questionnaire">Finish your profile</Link>
-              </Button>
-            )}
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title={profile.name}
+        titleAs="h2"
+        context={describeHealthTracks(healthTracks ?? [])}
+        photo="meadow"
+        figure={{
+          value: String(count),
+          share: count / sections.length,
+          label: `${count} of ${sections.length} parts filled in`,
+          unit: (
+            <>
+              of {sections.length} parts
+              <br />
+              filled in
+            </>
+          ),
+        }}
+        statement={
+          count === sections.length
+            ? `${facts ? `${facts}. ` : ""}Everything your plan and your doctor go by is here.`
+            : `${facts ? `${facts}. ` : ""}Each part you fill in makes your plan fit you better.`
+        }
+        breakdown={
+          <ol className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3 sm:gap-x-6">
+            {sections.map((section, i) => (
+              <li key={section.id} className="min-w-0">
+                <HeroTrack share={filled[i] ? 1 : 0} />
+                <p className="mt-2.5 truncate text-subhead font-semibold">{section.title}</p>
+                <p className="text-caption1 text-foreground-secondary">{filled[i] ? "Filled in" : "Not yet"}</p>
+              </li>
+            ))}
+          </ol>
+        }
+        window={{
+          top: <ProfilePhoto name={profile.name} />,
+          kicker: profile.code ? "Your patient ID" : undefined,
+          title: profile.code ?? "Your profile",
+          body: profile.code ? "Give it to your doctor so they can find you." : profile.email,
+          actions: (
+            <>
+              {profile.code && (
+                <Button className={ON_PHOTO.solid} onClick={() => void copyCode()} aria-label={`Copy patient ID ${profile.code}`}>
+                  <Copy /> Copy ID
+                </Button>
+              )}
+              {!questionnaireCompleted && (
+                <Button asChild variant="outline" className={ON_PHOTO.ghost}>
+                  <Link to="/patient/questionnaire">Finish your profile</Link>
+                </Button>
+              )}
+            </>
+          ),
+        }}
+      />
 
       <div className="bento">
         {sections.map((section) => (

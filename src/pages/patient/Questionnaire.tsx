@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Bloom } from "@/components/illustrations/Bloom";
 import { QuestionFields } from "@/components/patient/profile/QuestionFields";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
@@ -14,6 +13,7 @@ import { useApp } from "@/context/AppContext";
 import { requiresQuestionnaire } from "@/lib/healthTrack";
 import { todayIso } from "@/lib/lifestyleLog";
 import { answersFor, isAnswered, problemWith, sectionsFor, type Answers } from "@/lib/profileQuestions";
+import { cn } from "@/lib/utils";
 import { signOutUser } from "@/services/authService";
 import { fetchProfile, saveAnswers } from "@/services/profileService";
 
@@ -105,16 +105,35 @@ const Questionnaire = () => {
 
   return (
     <div className="min-h-dvh bg-background p-3 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-3">
-      <aside className="relative isolate flex items-center justify-between gap-4 overflow-hidden rounded-3xl bg-night p-5 text-white lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)] lg:flex-col lg:items-start lg:p-8">
+      <aside className="relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl bg-night p-5 text-white lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)] lg:gap-8 lg:p-8">
         <PagePhoto photo="garden" />
         <Logo tone="artwork" className="hidden lg:block" />
-        <div className="order-2 lg:order-none lg:w-full lg:flex-1 lg:py-8">
-          <Bloom on="photo" petals={sections.length} filled={Math.min(step, sections.length)} className="h-16 w-16 lg:mx-auto lg:h-full lg:max-h-80 lg:w-full" aria-hidden />
-        </div>
         <div>
-          <p className="font-airy text-title1 lg:text-display-sm">{done ? "In full bloom" : "Let's get to know you"}</p>
-          <p className="mt-1 text-footnote text-white/90 lg:text-subhead">{done ? "Your profile is ready." : `Step ${step + 1} of ${sections.length}. Your answers save as you go.`}</p>
+          <p className="font-airy text-title1 lg:text-display-sm">{done ? "Your profile is ready" : "Let's get to know you"}</p>
+          <p className="mt-1 text-footnote text-white/90 lg:text-subhead">{done ? "Your plan is built from these answers." : `Step ${step + 1} of ${sections.length}. Your answers save as you go.`}</p>
         </div>
+        {/* Phone: one bar per step. */}
+        <ol aria-hidden className="flex gap-1.5 lg:hidden">
+          {sections.map((section, i) => (
+            <li key={section.id} className={cn("h-1.5 flex-1 rounded-full", done || i < step ? "bg-white" : i === step ? "bg-marigold" : "bg-white/25")} />
+          ))}
+        </ol>
+        {/* Wide: the steps by name. */}
+        <ol className="hidden lg:mt-auto lg:block">
+          {sections.map((section, i) => {
+            const past = done || i < step;
+            const current = !done && i === step;
+            return (
+              <li key={section.id} aria-current={current ? "step" : undefined} className={cn("flex items-center gap-3 py-2 text-subhead", !past && !current && "text-white/75")}>
+                <span aria-hidden className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full", past ? "bg-white text-night" : current ? "border-[3px] border-marigold" : "border-2 border-white/60")}>
+                  {past && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                </span>
+                <span className={cn(current && "font-semibold")}>{section.title}</span>
+                <span className="sr-only">{past ? ", done" : current ? ", now" : ""}</span>
+              </li>
+            );
+          })}
+        </ol>
       </aside>
 
       <main className="flex min-h-[70dvh] flex-col px-2 py-6 sm:px-6 lg:px-12 lg:py-10">

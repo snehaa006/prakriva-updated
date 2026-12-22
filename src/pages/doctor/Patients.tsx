@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { BookOpen, CalendarPlus, ChefHat, LineChart, Search } from "lucide-react";
 import { toast } from "sonner";
 
-import { BloomWeek } from "@/components/charts";
+import { WeekMeals } from "@/components/charts";
 import { PatientRecord } from "@/components/doctor/PatientRecord";
 import { PersonMark } from "@/components/doctor/PersonMark";
 import { ListDetail } from "@/components/layout/ListDetail";
@@ -168,7 +168,7 @@ const Patients = () => {
                         )}
                       </span>
                       <span className="w-full">
-                        <BloomWeek days={weekOf(patient)} className="mt-0" />
+                        <WeekMeals days={weekOf(patient)} compact className="mt-0" />
                       </span>
                       <span className="flex w-full flex-wrap justify-between gap-x-4 gap-y-1 text-footnote">
                         <span>

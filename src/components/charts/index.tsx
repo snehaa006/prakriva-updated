@@ -4,7 +4,7 @@
 //
 //   ArcGauge      how far along a target one number is
 //   CapsuleChart  a value per day: sleep, water, minutes
-//   BloomWeek     a day's worth of things done out of things planned
+//   WeekMeals     seven days of meals eaten out of meals planned
 //   TrendLine     a measurement drifting over time: weight, cycle length
 //   ShareBar      parts of a whole: macros, doshas, outcomes
 //
@@ -13,9 +13,6 @@
 
 import * as React from "react";
 
-import { useId } from "react";
-
-import { Bloom, PETAL_PATH } from "@/components/illustrations/Bloom";
 import { cn } from "@/lib/utils";
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
@@ -130,26 +127,39 @@ export function CapsuleChart({ data, max, target, highlight = data.length - 1, s
   );
 }
 
-export interface BloomWeekProps {
+export interface WeekMealsProps {
   days: { label: string; done: number; planned: number }[];
   highlight?: number;
+  /** Shorter bars, for a row in a list. */
+  compact?: boolean;
   className?: string;
 }
 
-/** Seven days, a flower each. */
-export function BloomWeek({ days, highlight = days.length - 1, className }: BloomWeekProps) {
+/** Seven days, a stacked bar each: one block per planned meal, filled when eaten. */
+export function WeekMeals({ days, highlight = days.length - 1, compact = false, className }: WeekMealsProps) {
   return (
-    <ol className={cn("mt-auto flex justify-between gap-1", className)}>
+    <ol className={cn("mt-auto flex justify-between gap-1.5 sm:gap-2", className)}>
       {days.map((day, i) => (
-        <li key={i} className="flex min-w-0 flex-1 flex-col items-center gap-2 text-caption1">
-          {day.planned > 0 ? (
-            <Bloom petals={day.planned} filled={day.done} className="h-auto w-full max-w-[3.75rem]" aria-hidden />
-          ) : (
-            <span aria-hidden className="flex aspect-square w-full max-w-[3.75rem] items-center justify-center">
-              <span className="h-2 w-2 rounded-full bg-current opacity-25" />
-            </span>
-          )}
-          <span className={i === highlight ? "font-bold" : "opacity-75"}>
+        <li key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-caption1">
+          <span
+            aria-hidden
+            className={cn("flex w-full max-w-[2.5rem] flex-col-reverse gap-[3px]", compact ? "h-8" : "h-20")}
+          >
+            {day.planned > 0 ? (
+              Array.from({ length: day.planned }, (_, k) => (
+                <span
+                  key={k}
+                  className={cn(
+                    "min-h-0 flex-1 rounded-[4px] transition-colors duration-quick",
+                    k < day.done ? "bg-[var(--bar,hsl(var(--primary)))]" : "bg-[hsl(var(--foreground)/0.1)]",
+                  )}
+                />
+              ))
+            ) : (
+              <span className="mt-auto h-1 rounded-full bg-[hsl(var(--foreground)/0.12)]" />
+            )}
+          </span>
+          <span className={cn(i === highlight ? "font-bold" : "opacity-75", compact && "sr-only sm:not-sr-only")}>
             {day.label}
             <span className="sr-only">
               : {day.planned > 0 ? `${day.done} of ${day.planned} meals` : "no plan"}
@@ -260,33 +270,3 @@ export function ShareBar({ parts, className }: ShareBarProps) {
   );
 }
 
-/** One petal that fills from its base. For a hero, over a photograph. */
-export function PetalMeter({ value, label, text }: { value: number; label: string; text: string }) {
-  const clip = useId();
-  return (
-    <figure className="flex min-w-0 flex-col items-center text-center">
-      <svg viewBox="-19 -49 38 54" aria-hidden className="h-28 w-auto sm:h-36">
-        <clipPath id={clip}>
-          <path d={PETAL_PATH} />
-        </clipPath>
-        <path d={PETAL_PATH} fill="white" fillOpacity={0.16} />
-        <rect
-          x={-19}
-          width={38}
-          height={48}
-          y={0}
-          fill="white"
-          clipPath={`url(#${clip})`}
-          className="transition-transform duration-sweep ease-ios"
-          style={{ transform: `translateY(${-46 * clamp01(value)}px)` }}
-        />
-        <path d={PETAL_PATH} fill="none" stroke="white" strokeOpacity={0.85} strokeWidth={1} />
-        <circle r={3.2} fill="hsl(var(--marigold))" />
-      </svg>
-      <figcaption className="mt-3">
-        <span className="block text-title3 tabular-nums">{text}</span>
-        <span className="block text-footnote text-white/90">{label}</span>
-      </figcaption>
-    </figure>
-  );
-}

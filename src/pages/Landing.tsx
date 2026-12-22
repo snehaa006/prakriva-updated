@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Gauge, HeartPulse, Plus, Salad, Sprout } from "lucide-react";
 
-import { DayFlower } from "@/components/landing/DayFlower";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Inside } from "@/components/landing/Inside";
-import { DOCTOR, METHOD, PRIVACY_FACTS, QUESTIONS } from "@/components/landing/landingContent";
-import { TileShot, WindowShot } from "@/components/landing/Shots";
+import { ForPractitioners } from "@/components/landing/ForPractitioners";
+import { CIRCLES, DOCTOR, FEATURES, METHOD, PRIVACY_FACTS, QUESTIONS } from "@/components/landing/landingContent";
 import { StageExplorer } from "@/components/landing/StageExplorer";
-import { Summary } from "@/components/landing/Summary";
+import { Steps } from "@/components/landing/Steps";
+import { TryToday } from "@/components/landing/TryToday";
+import { WhyFood } from "@/components/landing/WhyFood";
 import { LanguageSwitcher } from "@/components/LanguageSelect";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/logo";
@@ -17,6 +16,7 @@ import { cn } from "@/lib/utils";
 const WIDTH = "mx-auto w-full max-w-[76rem] px-page-x";
 
 const SECTIONS = [
+  { id: "why", label: "Why food" },
   { id: "how", label: "How it works" },
   { id: "inside", label: "Features" },
   { id: "practitioners", label: "Practitioners" },
@@ -25,17 +25,9 @@ const SECTIONS = [
 
 const METHOD_ICONS = [Sprout, Gauge, Salad, HeartPulse];
 
-/** The hero's photo window: real tiles from the app, resting on the meadow. */
-const FLOATING = [
-  { name: "tile-upnext", alt: "Up next at 8:00: moong dal cheela", width: 928, height: 418, place: "lg:left-[5%] lg:top-[12%] lg:w-[30%]" },
-  { name: "tile-pair", alt: "Food pairing: milk and fish curry are better apart", width: 1600, height: 610, place: "lg:left-[39%] lg:top-[7%] lg:w-[47%]" },
-  { name: "tile-sleep", alt: "Last night's sleep and the week's sleep bars", width: 928, height: 846, place: "hidden lg:block lg:left-[13%] lg:top-[47%] lg:w-[24%]" },
-  { name: "tile-weight", alt: "Weight trending gently up, as expected in pregnancy", width: 736, height: 802, place: "hidden lg:block lg:left-[71%] lg:top-[45%] lg:w-[17%]" },
-];
-
 const Heading = ({ title, text, className }: { title: string; text?: string; className?: string }) => (
   <div className={cn("max-w-[46rem]", className)}>
-    <h2 className="font-serif text-[clamp(2.2rem,1.6rem+2.4vw,3.4rem)] font-light leading-[1.05] tracking-[-0.01em]">{title}</h2>
+    <h2 className="text-balance text-[clamp(2rem,1.4rem+2.2vw,3.25rem)] font-bold leading-[1.05] tracking-[-0.03em]">{title}</h2>
     {text && <p className="mt-4 max-w-[54ch] text-body text-foreground-secondary">{text}</p>}
   </div>
 );
@@ -95,67 +87,28 @@ const Landing = () => {
       </header>
 
       <main>
-        <section ref={hero} className="pt-32 sm:pt-40">
-          <div className={cn(WIDTH, "text-center")}>
-            <p className="text-subhead text-foreground-secondary">Ayurvedic nutrition for pregnancy, PCOS, menopause and every day</p>
-            <h1 className="mx-auto mt-5 max-w-[15ch] font-serif text-[clamp(2.9rem,1.4rem+6vw,5.75rem)] font-light leading-[1] tracking-[-0.02em]">
-              Food that follows your body through every season
-            </h1>
-            <p className="mx-auto mt-6 max-w-[48ch] text-body text-foreground-secondary sm:text-[1.15rem] sm:leading-relaxed">
-              Prakriva works out your constitution, plans five meals a day around it and your stage of life, and keeps your
-              doctor in step with how each day goes.
-            </p>
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg" className="w-full bg-night text-night-foreground hover:bg-night/90 sm:w-auto">
-                <Link to="/auth/patient">Start your plan</Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="w-full border-foreground/25 bg-transparent sm:w-auto">
-                <Link to="/auth/doctor">I'm a practitioner</Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className={cn(WIDTH, "mt-14 sm:mt-16")}>
-            <div className="relative overflow-hidden rounded-[2.25rem] bg-night bg-cover bg-center p-5 sm:p-8 lg:aspect-[16/7.5] lg:p-0" style={{ backgroundImage: "url('/photos/meadow.webp')" }}>
-              <div className="relative flex flex-col gap-4 lg:static">
-                {FLOATING.map((tile) => (
-                  <img
-                    key={tile.name}
-                    src={`/landing/${tile.name}.webp`}
-                    alt={tile.alt}
-                    width={tile.width}
-                    height={tile.height}
-                    fetchPriority={tile.name === "tile-pair" ? "high" : undefined}
-                    className={cn("w-full drop-shadow-2xl lg:absolute", tile.place)}
-                  />
-                ))}
-              </div>
-            </div>
+        <section ref={hero} className="pt-24 sm:pt-28">
+          <div className={WIDTH}>
+            <TryToday />
           </div>
         </section>
 
-        <section className="pt-24 lg:pt-32">
+        <section id="why" className="scroll-mt-24 pt-6 sm:pt-8">
           <div className={WIDTH}>
-            <Heading title="What Prakriva does" text="Four things, all built around you: what you eat, the numbers that matter for your stage, how your days go and who's looking after you." />
-            <div className="mt-10">
-              <Summary />
-            </div>
-          </div>
-        </section>
-
-        <section className="pt-24 lg:pt-32">
-          <div className={WIDTH}>
-            <DayFlower />
+            <WhyFood />
           </div>
         </section>
 
         <section id="how" className="scroll-mt-24 pt-24 lg:pt-32">
           <div className={WIDTH}>
-            <HowItWorks heading={<Heading title="How it works" text="Five steps, shown on the screens you'd use." />} />
+            <Heading title="How it works" text="Four steps, from the first questions to a doctor who knows your plan." />
+            <div className="mt-12">
+              <Steps />
+            </div>
           </div>
         </section>
 
-        <section className="pt-24 lg:pt-16">
+        <section id="stages" className="scroll-mt-24 pt-24 lg:pt-32">
           <div className={WIDTH}>
             <Heading title="Built for the stage you're in" text="Pick one to read the guidance the app gives for it. Managing PCOD or PCOS as well? Cycle, weight and skin logs sit alongside any of these." />
             <div className="mt-10">
@@ -166,50 +119,33 @@ const Landing = () => {
 
         <section id="inside" className="scroll-mt-24 pt-24 lg:pt-32">
           <div className={WIDTH}>
-            <Heading title="Everything in the app" text="The rest of what is inside, shown the way it looks in the app." />
-            <div className="mt-10">
-              <Inside />
-            </div>
+            <Heading title="Everything in the app" text="The rest of what is inside, in a sentence each." />
+            <dl className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+              {FEATURES.map((feature) => (
+                <div key={feature.title} className="min-w-0 border-t border-[hsl(var(--foreground)/0.12)] pt-5">
+                  <dt className="text-headline">{feature.title}</dt>
+                  <dd className="mt-1.5 max-w-[42ch] text-subhead text-foreground-secondary">{feature.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-12 max-w-[60ch] text-subhead text-foreground-secondary">
+              <span className="font-semibold text-foreground">Circles</span> to talk with people going through the same thing:{" "}
+              {CIRCLES.join(", ").replace(/, ([^,]*)$/, " and $1")}.
+            </p>
           </div>
         </section>
 
         <section id="practitioners" className="scroll-mt-24 pt-24 lg:pt-32">
           <div className={WIDTH}>
-            <div className="rounded-[2.5rem] bg-tile-lilac p-6 sm:p-10 lg:p-14">
-              <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
-                <div>
-                  <p className="text-subhead font-semibold">For practitioners</p>
-                  <Heading title="Everyone you look after, on one screen" className="mt-3" />
-                  <dl className="mt-8 space-y-5">
-                    {DOCTOR.points.map((point) => (
-                      <div key={point.title}>
-                        <dt className="text-headline">{point.title}</dt>
-                        <dd className="mt-1 max-w-[46ch] text-subhead text-foreground/75">{point.text}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                    <Button asChild size="lg" className="bg-night text-night-foreground hover:bg-night/90">
-                      <Link to="/auth/doctor">Join as a practitioner</Link>
-                    </Button>
-                    <Button asChild size="lg" variant="outline" className="border-foreground/25 bg-transparent">
-                      <Link to="/auth/doctor">Sign in</Link>
-                    </Button>
-                  </div>
+            <ForPractitioners />
+            <dl className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {DOCTOR.points.map((point) => (
+                <div key={point.title} className="min-w-0 border-t border-[hsl(var(--foreground)/0.12)] pt-5">
+                  <dt className="text-headline">{point.title}</dt>
+                  <dd className="mt-1.5 max-w-[42ch] text-subhead text-foreground-secondary">{point.text}</dd>
                 </div>
-                <WindowShot picture={DOCTOR.dashboard} />
-              </div>
-              <div className="mt-10 grid gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-end">
-                <figure>
-                  <TileShot picture={DOCTOR.bloom} />
-                  <figcaption className="mt-3 text-footnote text-foreground/75">Patient analysis: each petal is a condition, its length the score.</figcaption>
-                </figure>
-                <figure>
-                  <TileShot picture={DOCTOR.week} />
-                  <figcaption className="mt-3 text-footnote text-foreground/75">A shared plan: one flower a day, filled as meals are planned.</figcaption>
-                </figure>
-              </div>
-            </div>
+              ))}
+            </dl>
           </div>
         </section>
 
@@ -222,7 +158,7 @@ const Landing = () => {
                 return (
                   <li key={item.title}>
                     <Icon aria-hidden strokeWidth={1.5} className="h-9 w-9 text-primary" />
-                    <h3 className="mt-5 font-serif text-[1.6rem] leading-tight">{item.title}</h3>
+                    <h3 className="mt-5 text-title2">{item.title}</h3>
                     <p className="mt-3 text-subhead leading-relaxed text-foreground-secondary">{item.text}</p>
                   </li>
                 );
@@ -281,7 +217,7 @@ const Landing = () => {
           <div className={WIDTH}>
             <div className="relative isolate overflow-hidden rounded-[2.5rem] bg-night bg-cover bg-center px-6 py-20 text-center text-white sm:py-28" style={{ backgroundImage: "url('/photos/garden.webp')" }}>
               <div aria-hidden className="absolute inset-0 -z-10 bg-night/40" />
-              <h2 className="mx-auto max-w-[16ch] font-serif text-[clamp(2.4rem,1.6rem+3.4vw,4.5rem)] font-light leading-[1.02]">Ready to eat for where you are?</h2>
+              <h2 className="mx-auto max-w-[16ch] text-balance text-[clamp(2.25rem,1.4rem+3.2vw,4.25rem)] font-bold leading-[1.03] tracking-[-0.035em]">Ready to eat for where you are?</h2>
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button asChild size="lg" className="w-full bg-white text-night hover:bg-rose-100 sm:w-auto">
                   <Link to="/auth/patient">Start your plan</Link>

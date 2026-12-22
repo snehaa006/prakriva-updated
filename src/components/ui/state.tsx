@@ -1,6 +1,7 @@
 import * as React from "react";
 
-import { Bloom } from "@/components/illustrations/Bloom";
+import { Leaf } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 
 export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
@@ -8,7 +9,7 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   description?: React.ReactNode;
   /** The way out: normally one button. */
   action?: React.ReactNode;
-  /** Replaces the resting flower, e.g. with a piece of line art. */
+  /** Replaces the leaf, e.g. with a piece of line art. */
   art?: React.ReactNode;
 }
 
@@ -25,7 +26,11 @@ export const EmptyState = ({
     className={cn("flex flex-col items-center gap-4 px-4 py-10 text-center sm:py-14", className)}
     {...props}
   >
-    {art ?? <Bloom petals={5} className="h-20 w-20" aria-hidden />}
+    {art ?? (
+      <span aria-hidden className="grid h-16 w-16 place-items-center rounded-full bg-secondary text-primary">
+        <Leaf className="h-7 w-7" strokeWidth={1.6} />
+      </span>
+    )}
     <div className="max-w-sm space-y-1">
       <h3 className="text-headline text-foreground">{title}</h3>
       {description && <p className="text-footnote text-foreground-secondary">{description}</p>}
@@ -34,7 +39,7 @@ export const EmptyState = ({
   </div>
 );
 
-/** Waiting on data: a flower opening one petal at a time. */
+/** Waiting on data: three dots rising in turn. */
 export const LoadingState = ({
   label = "Loading…",
   className,
@@ -46,7 +51,11 @@ export const LoadingState = ({
     role="status"
     className={cn("flex min-h-[50vh] flex-col items-center justify-center gap-3", className)}
   >
-    <Bloom petals={5} loading className="h-16 w-16" aria-hidden />
+    <span aria-hidden className="flex h-8 items-center gap-1.5">
+      {[0, 160, 320].map((delay) => (
+        <span key={delay} className="h-2.5 w-2.5 rounded-full bg-primary motion-safe:animate-bounce" style={{ animationDelay: `${delay}ms` }} />
+      ))}
+    </span>
     <p className="text-footnote text-foreground-secondary">{label}</p>
   </div>
 );

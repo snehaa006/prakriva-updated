@@ -1,146 +1,71 @@
-// Everything the landing page says, in one place. Each picture is a capture of
-// the real app (public/landing/), and each claim is something the app does
-// today: check README.md before adding one.
+// Everything the landing page says, in one place. Each claim is something the
+// app does today (check README.md before adding one), and each number from
+// outside the app names its source.
 
-export interface Picture {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-}
+import type { TrackedMeal } from "@/lib/dietPlan";
+import type { ConditionRisk } from "@/types/diseaseDetection";
 
-const shot = (name: string, alt: string, width: number, height: number): Picture => ({
-  src: `/landing/${name}.webp`,
-  alt,
-  width,
-  height,
-});
-
-
-export type Tone = "white" | "rose" | "lilac" | "leaf" | "marigold";
-
-export interface Step {
-  title: string;
-  text: string;
-  tone: Tone;
-  picture: Picture;
-}
-
-export const STEPS: Step[] = [
+/** How it works, in order. */
+export const STEPS: { title: string; text: string }[] = [
   {
     title: "Tell it about yourself once",
     text: "Six short steps: your age and height, how you eat, what you're allergic to, and the questions that work out your constitution. Your answers save as you go.",
-    tone: "lilac",
-    picture: shot("step-know", "The first step of the questionnaire, asking for name, date of birth, gender and where you live", 739, 1600),
   },
   {
     title: "Get a week of meals made for you",
     text: "Five meals a day, picked for your constitution and your stage of life, with your allergies left out. Your doctor can make it, or you can make one yourself.",
-    tone: "rose",
-    picture: shot("step-plan", "My plan, with the day's five meals laid out as flowers along a stem and energy and protein so far", 739, 1600),
   },
   {
     title: "Keep the day in a few taps",
-    text: "Mark each meal as eaten, then fill three petals for water, sleep and movement. A minute a day is enough.",
-    tone: "leaf",
-    picture: shot("step-log", "The lifestyle screen with three petals for water, sleep and movement, and a water tile below", 739, 1600),
-  },
-  {
-    title: "Check in during pregnancy",
-    text: "A short health check scores your risk for five conditions, says what drove each score and what to do next, including when to call your doctor.",
-    tone: "marigold",
-    picture: shot("step-check", "A health check result: moderate risk overall, anaemia at 56 percent with the reasons and what helps", 739, 1600),
+    text: "Mark each meal as eaten, and log water, sleep and movement with a tap each. A minute a day is enough.",
   },
   {
     title: "Your doctor keeps it right",
     text: "Once you ask a doctor to take you on, they see your plan, your logs and your checks in one place, and change the plan when something moves.",
-    tone: "white",
-    picture: shot("step-doctor", "The doctor's patient analysis, showing each risk as a petal of one flower", 739, 1600),
   },
 ];
 
-export interface Feature {
-  title: string;
-  text: string;
-  tone: Tone;
-  /** Columns at the widest layout, out of 12. */
-  span: 4 | 5 | 6 | 7 | 8;
-  /** Half the row on a tablet. */
-  half?: boolean;
-  picture?: Picture;
-}
-
-export const FEATURES: Feature[] = [
-  {
-    title: "Food pairing",
-    text: "Put foods on a plate and see whether Ayurveda counts them as a good pair, why, and what to do instead.",
-    tone: "rose",
-    span: 7,
-    picture: shot("tile-pair", "Milk and fish curry on the plate, marked better apart", 1600, 610),
-  },
-  {
-    title: "Cycle and skin",
-    text: "For PCOD and PCOS: periods, weight and skin in one place, and every log feeds the plan.",
-    tone: "white",
-    span: 5,
-    picture: shot("tile-cycle", "Four cycles drawn as bars against a 35 day line, with the average below", 1504, 802),
-  },
-  {
-    title: "Consult a doctor",
-    text: "Ask a practitioner to take you on and book a video visit. A person checks every doctor's licence before they can accept anyone.",
-    tone: "leaf",
-    span: 8,
-    picture: shot("tile-consult", "Dr. Rajesh Kumar looks after you, with the next video visit today at 10:30", 1600, 401),
-  },
-  {
-    title: "Reminders",
-    text: "Meals, medicines and visits, in the order they come.",
-    tone: "lilac",
-    span: 4,
-    picture: shot("tile-upnext", "Up next at 8:00: moong dal cheela with mint chutney", 928, 418),
-  },
-  {
-    title: "Sleep, water and movement",
-    text: "One tap each. The week shows as bars, so a bad night stands out.",
-    tone: "rose",
-    span: 4,
-    half: true,
-    picture: shot("tile-sleep", "Last night's sleep with how it went and a week of sleep bars", 928, 846),
-  },
-  {
-    title: "Weight",
-    text: "In pregnancy, gaining is expected. The app follows it without ever cutting your calories for it.",
-    tone: "lilac",
-    span: 4,
-    half: true,
-    picture: shot("tile-weight", "Weight trending up to 58 kilograms, with a note that gaining is expected now", 736, 802),
-  },
+/** Everything else inside the app. */
+export const FEATURES: { title: string; text: string }[] = [
+  { title: "Food pairing", text: "Put foods on a plate and see whether Ayurveda counts them as a good pair, why, and what to do instead." },
+  { title: "Health check", text: "In pregnancy, a short check scores your risk for the conditions worth catching early, says what drove each score and when to call your doctor." },
+  { title: "Cycle and skin", text: "For PCOD and PCOS: periods, weight and skin in one place, and every log feeds the plan." },
+  { title: "Consult a doctor", text: "Ask a practitioner to take you on and book a video visit. A person checks every doctor's licence before they can accept anyone." },
+  { title: "Sleep, water and movement", text: "One tap each. The week shows as bars, so a bad night stands out." },
+  { title: "Weight", text: "In pregnancy, gaining is expected. The app follows it without ever cutting your calories for it." },
+  { title: "Reminders", text: "Meals, medicines and visits, in the order they come." },
+  { title: "Ask Prakriva", text: "Questions about your plan or a food, answered from your plan, your kitchen and your allergies." },
+  { title: "Your language", text: "The app speaks English, Hindi, Marathi, Tamil, Telugu, Bengali and more." },
 ];
 
 /** The circles a patient can join, as the app names them. */
 export const CIRCLES = ["Pregnancy", "Iron and anaemia", "PCOS and PCOD", "Thyroid", "Mind and mood", "Women's wellness"];
 
-/** The four things Prakriva does, one colour each, right under the hero. */
-export const SUMMARY: { title: string; text: string; tone: Exclude<Tone, "white"> }[] = [
-  { title: "Plans your meals", text: "Five a day, picked for your constitution and your stage of life, with your allergies left out.", tone: "rose" },
-  { title: "Sets your targets", text: "Energy and protein for where you are now, and they move when you do.", tone: "marigold" },
-  { title: "Follows your body", text: "Water, sleep, movement, cycles, weight and skin, each logged in a tap.", tone: "lilac" },
-  { title: "Keeps your doctor in step", text: "Once you ask, they see your plan and logs in one place, and adjust the plan.", tone: "leaf" },
+/** The sample day in the hero: the app's own Today, with nothing saved. */
+export const SAMPLE_DAY: TrackedMeal[] = [
+  { id: "breakfast", name: "Moong dal cheela with mint chutney", type: "breakfast", time: "8:00 AM", calories: 320, protein: 16, carbs: 38, fat: 10, status: "eaten" },
+  { id: "mid-morning", name: "Tulsi tea with soaked almonds", type: "snack", time: "10:30 AM", calories: 150, protein: 5, carbs: 8, fat: 11, status: "eaten" },
+  { id: "lunch", name: "Khichdi with ghee and steamed vegetables", type: "lunch", time: "12:30 PM", calories: 480, protein: 18, carbs: 70, fat: 13, status: "pending" },
+  { id: "afternoon", name: "Roasted makhana", type: "snack", time: "4:00 PM", calories: 140, protein: 5, carbs: 20, fat: 4, status: "pending" },
+  { id: "dinner", name: "Palak dal with jeera rice", type: "dinner", time: "7:30 PM", calories: 420, protein: 17, carbs: 62, fat: 10, status: "pending" },
 ];
 
-/** The sample day the flower on the landing page is drawn from. */
-export const SAMPLE_DAY = [
-  { name: "Moong dal cheela", when: "Breakfast, 8:00" },
-  { name: "Tulsi tea and soaked almonds", when: "Mid-morning, 10:30" },
-  { name: "Khichdi with ghee", when: "Lunch, 12:30" },
-  { name: "Roasted makhana", when: "Afternoon, 4:00" },
-  { name: "Palak dal with jeera rice", when: "Dinner, 7:30" },
+/** The one outside number on the page, and where it comes from. */
+export const ANAEMIA = {
+  value: 57,
+  source: "National Family Health Survey (NFHS-5), India, 2019 to 2021. Women aged 15 to 49.",
+};
+
+/** A sample health check for the practitioner section. Not a real patient. */
+export const SAMPLE_CHECK: ConditionRisk[] = [
+  { condition: "anaemia", label: "Anaemia", score: 56, risk_level: "moderate", reasons: [], recommendations: [], detector: "sample", details: {} },
+  { condition: "pregnancy_risk", label: "Pregnancy risk", score: 22, risk_level: "low", reasons: [], recommendations: [], detector: "sample", details: {} },
+  { condition: "gdm", label: "Gestational diabetes", score: 18, risk_level: "low", reasons: [], recommendations: [], detector: "sample", details: {} },
+  { condition: "thyroid", label: "Thyroid", score: 11, risk_level: "low", reasons: [], recommendations: [], detector: "sample", details: {} },
+  { condition: "preeclampsia", label: "Preeclampsia", score: 9, risk_level: "low", reasons: [], recommendations: [], detector: "sample", details: {} },
 ];
 
 export const DOCTOR = {
-  dashboard: shot("doc-dash", "The practitioner dashboard: the next visit, a request waiting for an answer, plans followed and patients this week", 1600, 1000),
-  bloom: shot("doc-bloom", "Patient analysis for a pregnant patient: anaemia needs a follow-up, six risks drawn as one flower, and anaemia opened beside it with its trend, reasons and next steps", 1600, 658),
-  week: shot("doc-week", "A shared seven-day plan, one flower a day with its energy", 1504, 578),
   points: [
     { title: "Requests and visits", text: "Accept the people who ask for you, and keep every appointment in a day, week or month view." },
     { title: "Plan builder", text: "Drag foods into a week and watch energy against their target. Or have a draft made from their constitution, allergies, kitchen and latest check." },

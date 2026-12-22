@@ -6,15 +6,16 @@ import { useState } from "react";
 import { CloudOff, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { CapsuleChart, TrendLine } from "@/components/charts";
-import { CycleDial } from "@/components/patient/cycle/CycleDial";
 import { MissedMonthForm, PeriodForm, WeightForm } from "@/components/patient/cycle/CycleForms";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ON_PHOTO, PagePhoto } from "@/components/ui/page-header";
+import { ON_PHOTO } from "@/components/ui/page-header";
+import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Figure, Tile } from "@/components/ui/tile";
 import { useCycleTracker } from "@/hooks/useCycleTracker";
 import { CYCLE_SYMPTOMS, FLOW_LABELS, LONG_CYCLE_DAYS, REGULARITY_LABELS, daysBetween, type PeriodEntry } from "@/lib/cycleTracking";
+import { shareOf } from "@/lib/heroFigure";
 import { BMI_BAND_LABELS, needsWeightReduction } from "@/lib/weightLog";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +54,7 @@ const PeriodTracker = () => {
   const { analysis, weight, isPregnant } = t;
   const { title, detail } = headline(t);
   const since = isPregnant ? null : analysis.daysSinceLastPeriod;
+  const length = Math.round(analysis.averageCycleLength ?? 28);
   const recent = t.cycles.slice(-8);
   const flags = analysis.flags.filter((flag) => flag.key !== "pregnant");
 
@@ -71,45 +73,58 @@ const PeriodTracker = () => {
         </p>
       )}
 
-      <section className="relative isolate grid items-center gap-8 overflow-hidden rounded-3xl bg-night p-5 text-white sm:p-7 md:grid-cols-[1fr_auto] lg:p-8">
-        <PagePhoto photo="lavender" />
-        <div className="order-2 flex min-w-0 flex-col gap-6 md:order-none">
-          <div>
-            <h2 className="font-airy text-display-sm lg:text-display-md">{title}</h2>
-            <p className="mt-3 max-w-prose text-subhead text-white/90">{detail}</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button className={ON_PHOTO.solid} onClick={() => setOpen({ form: "period" })}>
-              <Plus /> {isPregnant ? "Add a past period" : "Log a period"}
-            </Button>
-            {!isPregnant && (
-              <Button variant="outline" className={ON_PHOTO.ghost} onClick={() => setOpen({ form: "missed" })}>
-                No period this month
-              </Button>
-            )}
-          </div>
-        </div>
-        <CycleDial
-          length={analysis.averageCycleLength ?? 28}
-          day={since === null ? null : since + 1}
-          bleeding={Math.round(analysis.averagePeriodDuration ?? 5)}
-          label={
-            since === null
-              ? "Cycle paused or not started"
-              : `Day ${since + 1} of a cycle that averages ${analysis.averageCycleLength ?? "an unknown number of"} days`
-          }
-          className="w-64 sm:w-72 lg:w-80"
-        >
-          {since === null ? (
-            <p className="text-title3">{isPregnant ? "Paused" : "Day 1"}</p>
-          ) : (
+      <PageHero
+        context="Your cycle"
+        title={title}
+        titleAs="h2"
+        photo="lavender"
+        figure={
+          since === null
+            ? undefined
+            : {
+                value: String(since + 1),
+                share: shareOf(since + 1, length),
+                label: `Day ${since + 1} of a cycle that averages ${length} days`,
+                unit: (
+                  <>
+                    days in, of
+                    <br />a {length}-day cycle
+                  </>
+                ),
+              }
+        }
+        statement={detail}
+        breakdown={
+          <HeroStats
+            items={[
+              { label: "Cycles last", value: analysis.averageCycleLength ? `${Math.round(analysis.averageCycleLength)} days` : "Not yet" },
+              { label: "Periods last", value: analysis.averagePeriodDuration ? `${Math.round(analysis.averagePeriodDuration)} days` : "Not yet" },
+              { label: "Pattern", value: analysis.regularity === "insufficient-data" ? "Too early" : REGULARITY_LABELS[analysis.regularity] },
+            ]}
+          />
+        }
+        window={{
+          kicker: isPregnant ? "While you're pregnant" : analysis.predictedNextStart ? "Next period, about" : "Next period",
+          title: isPregnant ? "Nothing to log" : analysis.predictedNextStart ? day(analysis.predictedNextStart) : "Not enough to tell yet",
+          body: isPregnant
+            ? "Add past periods any time, so your history is complete."
+            : analysis.predictedNextStart
+              ? `Going by your ${length}-day average.`
+              : "Two periods logged is enough to start estimating.",
+          actions: (
             <>
-              <p className="text-subhead">Day</p>
-              <p className="font-airy text-figure tabular-nums leading-none">{since + 1}</p>
+              <Button className={ON_PHOTO.solid} onClick={() => setOpen({ form: "period" })}>
+                <Plus /> {isPregnant ? "Add a past period" : "Log a period"}
+              </Button>
+              {!isPregnant && (
+                <Button variant="outline" className={ON_PHOTO.ghost} onClick={() => setOpen({ form: "missed" })}>
+                  No period this month
+                </Button>
+              )}
             </>
-          )}
-        </CycleDial>
-      </section>
+          ),
+        }}
+      />
 
       <div className="bento">
         <Tile
