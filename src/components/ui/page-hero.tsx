@@ -41,6 +41,12 @@ export interface PageHeroProps extends Omit<React.HTMLAttributes<HTMLElement>, "
   title: React.ReactNode;
   /** The page's own heading is an h1; use h2 when the page already has one. */
   titleAs?: "h1" | "h2";
+  /** Under the title: a paragraph and buttons, on the landing page. */
+  intro?: React.ReactNode;
+  /** "display" is the landing page's larger cut of the same card. */
+  size?: "page" | "display";
+  /** Put the window on the left from `lg`, to vary a run of these cards. */
+  flip?: boolean;
   photo: PhotoName;
   /** The number that matters on this page, filled to its share. */
   figure?: { value: string; share: number; label: string; unit?: React.ReactNode };
@@ -57,6 +63,9 @@ export function PageHero({
   context,
   title,
   titleAs: Title = "h1",
+  intro,
+  size = "page",
+  flip = false,
   photo,
   figure,
   lead,
@@ -67,14 +76,33 @@ export function PageHero({
   children,
   ...props
 }: PageHeroProps) {
+  const big = size === "display";
   return (
-    <section className={cn("grid min-w-0 overflow-hidden rounded-3xl bg-card lg:grid-cols-12 lg:grid-rows-[auto_1fr]", className)} {...props}>
-      <header className="min-w-0 px-5 pb-5 pt-6 sm:px-7 sm:pb-6 sm:pt-7 lg:col-span-7 lg:px-9 lg:pb-0 lg:pt-9">
-        {context && <p className="text-footnote text-foreground-secondary">{context}</p>}
-        <Title className={cn("text-balance text-title2 sm:text-title1", context && "mt-1")}>{title}</Title>
+    <section
+      className={cn("grid min-w-0 overflow-hidden bg-card lg:grid-cols-12 lg:grid-rows-[auto_1fr]", big ? "rounded-[2rem] lg:rounded-[2.5rem]" : "rounded-3xl", className)}
+      {...props}
+    >
+      <header className={cn("min-w-0 px-5 pb-5 pt-6 sm:px-7 sm:pb-6 sm:pt-7 lg:col-span-7 lg:pb-0", flip && "lg:col-start-6", big ? "sm:pt-9 lg:px-12 lg:pt-12" : "lg:px-9 lg:pt-9")}>
+        {context && <p className={cn("text-foreground-secondary", big ? "text-subhead" : "text-footnote")}>{context}</p>}
+        <Title
+          className={cn(
+            "text-balance",
+            big ? "text-[clamp(2.25rem,1.3rem+3.2vw,4rem)] font-bold leading-[1.03] tracking-[-0.035em]" : "text-title2 sm:text-title1",
+            context && (big ? "mt-3" : "mt-1"),
+          )}
+        >
+          {title}
+        </Title>
+        {intro}
       </header>
 
-      <div className="relative isolate flex min-h-[14rem] min-w-0 flex-col justify-end px-5 pb-6 pt-14 text-white sm:min-h-[16rem] sm:px-7 sm:pb-7 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:min-h-[28rem] lg:px-8 lg:pb-9">
+      <div
+        className={cn(
+          "relative isolate flex min-h-[14rem] min-w-0 flex-col justify-end px-5 pb-6 pt-14 text-white sm:min-h-[16rem] sm:px-7 sm:pb-7 lg:col-span-5 lg:row-span-2 lg:row-start-1",
+          flip ? "lg:col-start-1" : "lg:col-start-8",
+          big ? "sm:min-h-[20rem] lg:min-h-[38rem] lg:px-10 lg:pb-12" : "lg:min-h-[28rem] lg:px-8 lg:pb-9",
+        )}
+      >
         <div
           aria-hidden
           className="absolute inset-0 -z-10 bg-cover bg-center"
@@ -89,7 +117,13 @@ export function PageHero({
         {win.actions && <div className="mt-5 flex flex-wrap gap-2">{win.actions}</div>}
       </div>
 
-      <div className="flex min-w-0 flex-col px-5 pb-6 pt-6 sm:px-7 sm:pb-7 sm:pt-7 lg:col-span-7 lg:row-start-2 lg:px-9 lg:pb-9 lg:pt-8">
+      <div
+        className={cn(
+          "flex min-w-0 flex-col px-5 pb-6 pt-6 sm:px-7 sm:pb-7 sm:pt-7 lg:col-span-7 lg:row-start-2",
+          flip && "lg:col-start-6",
+          big ? "lg:px-12 lg:pb-12 lg:pt-10" : "lg:px-9 lg:pb-9 lg:pt-8",
+        )}
+      >
         {figure && (
           <div className="flex min-w-0 items-end gap-4 sm:gap-5">
             <HeroFigure
@@ -97,7 +131,7 @@ export function PageHero({
               share={figure.share}
               photo={photo}
               label={figure.label}
-              className="h-[5.5rem] max-w-[70%] sm:h-[7rem] lg:h-[8.5rem] xl:h-[10rem]"
+              className={cn("max-w-[70%]", big ? "h-[6.5rem] sm:h-[8.5rem] lg:h-[10rem] xl:h-[12rem]" : "h-[5.5rem] sm:h-[7rem] lg:h-[8.5rem] xl:h-[10rem]")}
             />
             {figure.unit && (
               <p aria-hidden className="-mb-1.5 min-w-0 text-title3 text-foreground-secondary sm:text-title2">

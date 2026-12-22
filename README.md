@@ -55,10 +55,10 @@ listed under "Language and translation" below.
   popovers, selects, tooltips, hover cards): which `origin-*` a surface grows
   from, and when its keyframes are allowed to start. See "Motion and
   illustration".
-- `src/components/landing/` — the sections of the landing page: `Summary.tsx`
-  (four colour blocks), `DayFlower.tsx` (a sample day you can tick off),
-  `HowItWorks.tsx` (the pinned step story), `StageExplorer.tsx`, `Inside.tsx`
-  (the feature tiles), `Shots.tsx` (picture frames) and all the copy in
+- `src/components/landing/` — the sections of the landing page: `TryToday.tsx`
+  (the hero, a sample day you can tick off), `WhyFood.tsx` (the anaemia
+  figure and its source), `Steps.tsx`, `StageExplorer.tsx`,
+  `ForPractitioners.tsx` (a sample health check) and all the copy in
   `landingContent.ts`. See "Landing page".
 - `src/pages/auth/` — the combined sign-in / sign-up screen mounted at
   `/auth/:role`, split by layer:
@@ -178,8 +178,7 @@ listed under "Language and translation" below.
   `--primary` and a night plum `--accent`, plus the four tile fills
   (`--tile-rose`, `--tile-marigold`, `--tile-lilac`, `--tile-leaf`) and the
   `--mark-*` colours drawn on top of them. Type is Rethink Sans (with Anek
-  Devanagari for Devanagari scripts); the landing page alone adds the
-  Newsreader serif. See "Color" below.
+  Devanagari for Devanagari scripts). See "Color" below.
 - `src/lib/chartColors.ts` — the palette for Recharts, which takes raw color
   strings and so can't use Tailwind classes. Tuned to the berry family, with
   adjacent series separated by lightness as well as hue.
@@ -1943,34 +1942,28 @@ brand.
 ## Landing page
 
 `src/pages/Landing.tsx` is the only public page besides the auth screen. It is
-light from top to bottom (the mist page, white and petal-coloured panels) and
-its job is to explain the product, so every section answers one question a
-visitor has, in this order:
+built from the app's own hero, the number and the window (see "The number and
+the window" under Color), at a larger size (`PageHero size="display"`), so a
+visitor sees the product rather than pictures of it. Every section answers one
+question a visitor has, in this order:
 
 | Section | Component | What it answers |
 |---|---|---|
-| Hero | `Landing.tsx` | What is this? A serif headline, one paragraph, two ways in (patient and practitioner), and the meadow photograph with real tiles from the app resting on it. |
-| What Prakriva does | `Summary.tsx` | Four colour blocks (plans meals, sets targets, follows your body, keeps your doctor in step), each with a small drawing of the thing rather than an icon. |
-| Your day is a flower | `DayFlower.tsx` | The app's progress mark, with a sample day in it. Pressing a petal or a meal fills it, exactly as on Today, so a visitor has used the app before signing up. |
-| How it works | `HowItWorks.tsx` | Five steps. From `lg` the heading, step list and one coloured card are pinned while the section scrolls, and the card swaps to that step's screen; on a phone the steps simply stack. Clicking a step scrolls to it. |
+| Hero | `TryToday.tsx` | What is this? The headline and two ways in (patient and practitioner), on the app's real Today hero with a sample day. Ticking meals off fills the number and moves Up next, exactly as in the app. Nothing is saved. |
+| Why food comes first | `WhyFood.tsx` | Why does it matter? The one number from outside the app, 57 of every 100 women in India aged 15 to 49 are anaemic (NFHS-5, 2019 to 2021), with its source printed under it. |
+| How it works | `Steps.tsx` | Four steps. They really are a sequence, so they are numbered, each numeral cut from a photograph. |
 | Built for the stage you're in | `StageExplorer.tsx` | The guidance the app gives for pregnancy, postpartum, menopause and general wellness. |
-| Everything in the app | `Inside.tsx` | The rest of the features, each as the tile it is in the app, plus Circles and the language list. |
-| Practitioners | `Landing.tsx` | The doctor's side, on a lilac panel: the dashboard, patient analysis and a shared plan. |
+| Everything in the app | `Landing.tsx` | The rest of the features in a sentence each, and the Circles. |
+| Practitioners | `ForPractitioners.tsx` | The doctor's side, with a sample health check: choosing a condition in `RiskBars` changes the figure, as on Patient analysis. |
 | Where the advice comes from | `Landing.tsx` | The sources behind every number: the constitution model, Mifflin-St Jeor with ACOG, WHO and NAMS guidance, the meal rules and the health-check models. |
 | Privacy | `Landing.tsx` | Who can see what, as a slow row of setting chips (`animate-marquee`, 60s, in `tailwind.config.ts`; it stands still and wraps under `prefers-reduced-motion`). |
 | Questions | `Landing.tsx` | Six FAQs as native `<details>`. |
 
-All copy, alt text and picture sizes live in
-`src/components/landing/landingContent.ts`, so the page itself is layout.
-The headings use **Newsreader** (`font-serif`), which is loaded only for this
-page's look and isn't used inside the app.
-
-**The pictures are real screens.** `public/landing/` holds WebP captures of the
-app running on the local seed data: phone screens for the steps, the doctor
-dashboard, and tiles cut out of real pages with their corners made transparent.
-If a screen changes a lot, retake its picture; `Landing.test.tsx` checks that
-every picture the content names exists and has meaningful alt text. The hero
-and closing photographs come from `public/photos/`.
+All copy lives in `src/components/landing/landingContent.ts`, so the page
+itself is layout. Headings are Rethink Sans, like the app. There are no
+screenshots to keep in step: the sample sections render the real components.
+A number from outside the app must name its source (`ANAEMIA.source`), and
+`Landing.test.tsx` checks the copy keeps to the house style.
 
 Two things are load-bearing:
 
@@ -2040,8 +2033,7 @@ says its label in words.
 **Typography.** Rethink Sans for all app text, with Anek Devanagari for Hindi,
 Marathi, Sanskrit and Nepali and system faces for the other scripts. The type
 scale is named (`caption2` up to `title1` and the display sizes) in
-`tailwind.config.ts`. The landing page alone adds Newsreader (`font-serif`) for
-its headings.
+`tailwind.config.ts`. The landing page uses the same face.
 
 **Corners.** `rounded-3xl` (30px) for tiles and cards, `2xl` (24px) for
 panels inside them, `full` for buttons, chips and avatars.

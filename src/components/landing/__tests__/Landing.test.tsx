@@ -1,20 +1,16 @@
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
-
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
-import { DayFlower } from "@/components/landing/DayFlower";
-import { HowItWorks } from "@/components/landing/HowItWorks";
-import { DOCTOR, FEATURES, METHOD, PRIVACY_FACTS, QUESTIONS, STEPS } from "@/components/landing/landingContent";
+import { ForPractitioners } from "@/components/landing/ForPractitioners";
+import { ANAEMIA, DOCTOR, FEATURES, METHOD, PRIVACY_FACTS, QUESTIONS, SAMPLE_DAY, STEPS } from "@/components/landing/landingContent";
+import { Steps } from "@/components/landing/Steps";
+import { TryToday } from "@/components/landing/TryToday";
 import { StageExplorer } from "@/components/landing/StageExplorer";
 import { I18nProvider } from "@/context/I18nContext";
 import { LIFE_STAGES } from "@/lib/lifeStage";
 import Landing from "@/pages/Landing";
-
-const pictures = [DOCTOR.dashboard, DOCTOR.bloom, DOCTOR.week, ...STEPS.map((s) => s.picture), ...FEATURES.flatMap((f) => (f.picture ? [f.picture] : []))];
 
 const copy = [
   ...STEPS.flatMap((s) => [s.title, s.text]),
@@ -23,14 +19,13 @@ const copy = [
   ...METHOD.flatMap((m) => [m.title, m.text]),
   ...PRIVACY_FACTS.flatMap((f) => [f.label, f.value]),
   ...QUESTIONS.flatMap((q) => [q.q, q.a]),
+  ...SAMPLE_DAY.map((m) => m.name),
+  ANAEMIA.source,
 ];
 
 describe("landing content", () => {
-  it("only shows screens that exist", () => {
-    for (const picture of pictures) {
-      expect(existsSync(resolve(process.cwd(), "public", picture.src.slice(1))), picture.src).toBe(true);
-      expect(picture.alt.length).toBeGreaterThan(20);
-    }
+  it("names a source for the one outside number", () => {
+    expect(ANAEMIA.source).toMatch(/NFHS-5/);
   });
 
   it("keeps to the house style for copy", () => {
@@ -51,27 +46,43 @@ describe("Landing", () => {
       </I18nProvider>,
     );
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Food that follows your body");
-    for (const id of ["how", "inside", "practitioners", "privacy", "questions"]) expect(document.getElementById(id)).not.toBeNull();
+    for (const id of ["why", "how", "stages", "inside", "practitioners", "privacy", "questions"]) expect(document.getElementById(id)).not.toBeNull();
     expect(screen.getAllByRole("link", { name: "I'm a practitioner" })[0]).toHaveAttribute("href", "/auth/doctor");
   });
 });
 
-describe("HowItWorks", () => {
-  it("names every step", () => {
-    render(<HowItWorks heading={<h2>How it works</h2>} />);
-    for (const step of STEPS) expect(screen.getAllByText(step.title).length).toBeGreaterThan(0);
+const inRouter = (node: React.ReactNode) => render(<MemoryRouter>{node}</MemoryRouter>);
+
+describe("Steps", () => {
+  it("names every step, in order", () => {
+    render(<Steps />);
+    for (const [i, step] of STEPS.entries()) {
+      expect(screen.getByText(step.title)).toBeInTheDocument();
+      expect(screen.getByRole("img", { name: `Step ${i + 1}` })).toBeInTheDocument();
+    }
   });
 });
 
-describe("DayFlower", () => {
-  it("fills a petal when it or its meal is pressed, and says so once the day is done", async () => {
-    render(<DayFlower />);
-    const petals = within(screen.getByRole("group", { name: "A sample day of meals" })).getAllByRole("button");
-    expect(petals).toHaveLength(5);
-    for (const petal of petals.filter((p) => p.getAttribute("aria-pressed") === "false")) await userEvent.click(petal);
-    expect(screen.getByText("That's a day in full bloom.")).toBeInTheDocument();
-    await userEvent.click(screen.getAllByRole("button", { name: /Roasted makhana/ }).find((el) => el.tagName === "BUTTON")!);
-    expect(screen.getByText("4 of 5 eaten")).toBeInTheDocument();
+describe("TryToday", () => {
+  it("ticks meals off the sample day and says when it's done", async () => {
+    inRouter(<TryToday />);
+    expect(screen.getByRole("img", { name: "2 of 5 meals eaten in the sample day" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Mark as eaten/ }));
+    expect(screen.getByRole("img", { name: "3 of 5 meals eaten in the sample day" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Roasted makhana/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Palak dal/ }));
+    expect(screen.getByText("Every meal is logged")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Start the day again" }));
+    expect(screen.getByRole("img", { name: "2 of 5 meals eaten in the sample day" })).toBeInTheDocument();
+  });
+});
+
+describe("ForPractitioners", () => {
+  it("shows the chosen condition's score", async () => {
+    inRouter(<ForPractitioners />);
+    expect(screen.getByRole("img", { name: /Anaemia: 56 out of 100/ })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Thyroid/ }));
+    expect(screen.getByRole("img", { name: /Thyroid: 11 out of 100/ })).toBeInTheDocument();
   });
 });
 
