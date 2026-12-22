@@ -248,7 +248,7 @@ export function PlanBoard({ patient, plan }: { patient: DoctorPatient; plan: Sav
         day={day}
         onDay={setDay}
         onMode={changeMode}
-        className="col-span-2 md:col-span-6 xl:col-span-8"
+        className="col-span-2 md:col-span-6 xl:col-span-12"
       />
 
       <Tile tone="marigold" title={mode === "Daily" ? "Energy a day" : `Energy on ${day}`} note={energy} className="col-span-2 md:col-span-6 xl:col-span-4">
@@ -282,7 +282,7 @@ export function PlanBoard({ patient, plan }: { patient: DoctorPatient; plan: Sav
             </Button>
           ) : undefined
         }
-        className="col-span-2 md:col-span-6 xl:col-span-12"
+        className="col-span-2 md:col-span-6 xl:col-span-8"
       >
         <DayMenu
           menu={menu}

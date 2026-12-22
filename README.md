@@ -157,7 +157,8 @@ listed under "Language and translation" below.
   menu) — one screen that combines dosha-based generation with hand editing.
   `ChoosePatient` picks the patient; `usePlanBrief` loads their dosha profile,
   targets and restrictions (via `dietChartService.ts`) and `BriefTiles` shows
-  them. `WeekWindow` is the week as seven flowers, `DayMenu` the chosen day's
+  them. `WeekWindow` is the plan's hero (meals planned, and the week as seven
+  stacks of four blocks), `DayMenu` the chosen day's
   meals, `FoodPicker` the search to add a food, and `PlanBoard` the
   drag-and-drop board (`src/lib/mealBoard.ts` holds its pure rules). Generate
   composes a plan with Gemini and drops the days onto the same board, so the
@@ -174,7 +175,7 @@ listed under "Language and translation" below.
   See "Caching" below.
 - `src/index.css` — the design system: shadcn/Tailwind CSS variables for a
   light page (`--background`, a pale lilac mist), white cards, berry
-  `--primary` and a night plum `--accent`, plus the four petal tile fills
+  `--primary` and a night plum `--accent`, plus the four tile fills
   (`--tile-rose`, `--tile-marigold`, `--tile-lilac`, `--tile-leaf`) and the
   `--mark-*` colours drawn on top of them. Type is Rethink Sans (with Anek
   Devanagari for Devanagari scripts); the landing page alone adds the
@@ -182,6 +183,10 @@ listed under "Language and translation" below.
 - `src/lib/chartColors.ts` — the palette for Recharts, which takes raw color
   strings and so can't use Tailwind classes. Tuned to the berry family, with
   adjacent series separated by lightness as well as hue.
+- `src/components/ui/page-hero.tsx` + `hero-figure.tsx` — the top of every
+  app page: the number cut from a photograph and the photo window beside it.
+  See "The number and the window" below. `src/lib/dayCopy.ts` holds the
+  greeting, short times and the next-meal sentence used on Today and My plan.
 - `src/components/illustrations/LineArt.tsx` — the app's line-art marks
   (`Bloom`, `Expecting`, `Cradle`, `Cycle`, `Plate`), which draw their own
   strokes on mount. `lifeStageArt.tsx` maps a life stage to one of them. See
@@ -857,8 +862,10 @@ different places:
   page header switches between them. For pregnancy
   (`src/components/doctor/analysis/ScreeningAnalysis.tsx`) the page opens on a
   verdict for the latest check ("Anaemia needs a follow-up", or "Nothing over
-  the threshold") next to `RiskBloom`, one petal per condition whose length is
-  its score of 100. Pressing a condition opens its tile: the score over time,
+  the threshold"), the chosen condition's score of 100 as the hero figure, and
+  `RiskBars`, every condition as a bar across the low, moderate and high bands
+  (30 and 60, the backend's cut-offs). Pressing a condition changes the figure
+  and opens its tile: the score over time,
   the change since the previous check, why it scored that way and the next
   steps. Under it, each measurement (haemoglobin, blood pressure, BMI, HbA1c,
   glucose, thyroid, urine, PHQ-9, Edinburgh) is a tile with its trend drawn
@@ -1986,11 +1993,23 @@ JavaScript runs, so native controls and Android's auto-darkening leave the page
 alone. If the app ever looks dark unexpectedly, check the stored choice first
 (`localStorage` key `prakriva:theme`).
 
-**Petal tiles in a garden window.** Two ideas carry every screen. Structure is
-a bento of colour-filled tiles in mixed sizes, one clear hero and the rest
-supporting it (`src/components/ui/tile.tsx`). Atmosphere comes from the
-flower photographs in `public/photos/`, used full-bleed behind a hero panel
-(`PagePhoto`).
+**The number and the window.** Every page that has one reading that matters
+opens on `PageHero` (`src/components/ui/page-hero.tsx`): one white card in two
+halves. The left half holds a short context line, the title, the number (meals
+eaten, risk score, parts filled in, visits today) cut out of a flower
+photograph and filled to its share by `HeroFigure`
+(`src/components/ui/hero-figure.tsx`, maths in `src/lib/heroFigure.ts`), one
+plain sentence, and a breakdown along the bottom (`HeroStats`, `HeroTrack`, or
+the day's meals in `DayMeals`). The right half is a window onto the same
+photograph, holding the one thing to do next and its buttons. On a phone the
+window comes first, under the title. The figure rises once when it appears and
+again only when its share changes; with reduced motion it stays put. Padding is
+the same everywhere: 20px on a phone, 28px from `sm`, 36px from `lg`.
+
+Below the hero, structure is a bento of colour-filled tiles in mixed sizes
+(`src/components/ui/tile.tsx`). Pages whose photo card is itself the tool (Food
+pairing's plate, Community's chat, Consult's doctor) keep a full-bleed photo
+panel (`PagePhoto`).
 
 | Name | Hex | Token | Role |
 |---|---|---|---|

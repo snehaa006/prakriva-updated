@@ -4,7 +4,7 @@
 import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
-import { PagePhoto } from "@/components/ui/page-header";
+import { HeroTrack, PageHero } from "@/components/ui/page-hero";
 import { Tile } from "@/components/ui/tile";
 import { RISK_STYLES } from "@/lib/riskLevels";
 import { cn } from "@/lib/utils";
@@ -36,6 +36,20 @@ const GUIDANCE: Record<Audience, Record<RiskLevel, string>> = {
     low: "No condition crossed the moderate threshold on the entered data.",
     moderate: "At least one condition warrants follow-up testing.",
     high: "At least one condition needs prompt clinical attention.",
+  },
+};
+
+/** What to do about it, on the photo. */
+const NEXT: Record<Audience, Record<RiskLevel, string>> = {
+  patient: {
+    low: "Check again in a month",
+    moderate: "Show this to your doctor",
+    high: "Call your doctor today",
+  },
+  clinician: {
+    low: "Rescreen at the next visit",
+    moderate: "Order follow-up tests",
+    high: "Act on this today",
   },
 };
 
@@ -134,7 +148,7 @@ export const ScreeningResultsView = ({
 }: {
   result: ScreeningResult;
   audience?: Audience;
-  /** Buttons on the summary, coloured with `ON_PHOTO`. */
+  /** Buttons on the photo, coloured with `ON_PHOTO`. */
   actions?: React.ReactNode;
 }) => {
   const overall = result.overall_risk_level;
@@ -142,25 +156,59 @@ export const ScreeningResultsView = ({
     .filter((c) => c.risk_level !== "low")
     .sort((a, b) => RISK_ORDER[a.risk_level] - RISK_ORDER[b.risk_level] || b.score - a.score);
   const steady = result.conditions.filter((c) => c.risk_level === "low").sort((a, b) => b.score - a.score);
+  const byScore = [...result.conditions].sort((a, b) => b.score - a.score);
+  const top = byScore[0];
   // One thing to look at sits next to the list; more get a row of their own.
   const beside = attention.length === 1 && steady.length > 2;
   const when = new Date(result.generated_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <div className="space-y-stack">
-      <section className="relative isolate flex min-h-64 flex-col justify-between gap-8 overflow-hidden rounded-3xl bg-night p-5 text-white sm:p-7 lg:p-8">
-        <PagePhoto photo="garden" />
-        <p className="text-footnote text-white/90">
-          {RISK_STYLES[overall].label} overall, checked {when}
-        </p>
-        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div className="min-w-0">
-            <h2 className="font-airy text-display-sm lg:text-display-md">{HEADLINE[audience][overall]}</h2>
-            <p className="mt-2 max-w-prose text-subhead text-white/90">{GUIDANCE[audience][overall]}</p>
-          </div>
-          {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
-        </div>
-      </section>
+      <PageHero
+        context={`Checked ${when}`}
+        title={HEADLINE[audience][overall]}
+        titleAs="h2"
+        photo="garden"
+        figure={
+          top && {
+            value: String(Math.round(top.score)),
+            share: top.score / 100,
+            label: `Highest risk score ${Math.round(top.score)} out of 100, for ${top.label}`,
+            unit: (
+              <>
+                out of 100,
+                <br />
+                {top.label.toLowerCase()}
+              </>
+            ),
+          }
+        }
+        statement={GUIDANCE[audience][overall]}
+        breakdown={
+          <ul className="grid gap-3">
+            {byScore.slice(0, 4).map((condition) => (
+              <li key={condition.condition} className="grid grid-cols-[minmax(0,1fr)_2.5rem] items-center gap-x-4 gap-y-1.5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_2.5rem]">
+                <span className="truncate text-subhead font-semibold">{condition.label}</span>
+                <HeroTrack
+                  share={condition.score / 100}
+                  tone={condition.risk_level === "low" ? "night" : "marigold"}
+                  className="col-span-2 row-start-2 sm:col-span-1 sm:row-start-auto"
+                />
+                <span className="text-right text-subhead tabular-nums text-foreground-secondary sm:col-start-3 sm:row-start-1">{Math.round(condition.score)}%</span>
+              </li>
+            ))}
+          </ul>
+        }
+        window={{
+          kicker: `${RISK_STYLES[overall].label} overall`,
+          title: NEXT[audience][overall],
+          body:
+            attention.length > 0
+              ? `Keep an eye on ${attention.map((c) => c.label.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")}.`
+              : "Every risk came out low.",
+          actions,
+        }}
+      />
       <div className="bento">
         {attention.length > 0 && (
           <div className={cn("col-span-full grid gap-stack", beside ? "xl:col-span-6" : "xl:grid-cols-2")}>

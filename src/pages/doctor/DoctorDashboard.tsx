@@ -6,9 +6,11 @@ import { Link, useNavigate } from "react-router-dom";
 import { CalendarPlus, Check } from "lucide-react";
 import { toast } from "sonner";
 
-import { ArcGauge, BloomWeek, ShareBar } from "@/components/charts";
+import { ArcGauge, ShareBar, WeekMeals } from "@/components/charts";
 import { PersonMark } from "@/components/doctor/PersonMark";
 import { Button } from "@/components/ui/button";
+import { ON_PHOTO } from "@/components/ui/page-header";
+import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tile } from "@/components/ui/tile";
@@ -16,6 +18,7 @@ import { useApp } from "@/context/AppContext";
 import { useCachedPageData } from "@/hooks/useCachedPageData";
 import { useAppointments, usePracticeMeals, usePracticeRequests } from "@/hooks/usePractice";
 import { dayInSentence, describeDay, formatTime, MODE_LABELS, nextVisit, TYPE_LABELS, upcoming } from "@/lib/appointments";
+import { shareOf } from "@/lib/heroFigure";
 import { addDays, lastNDates, todayIso, weekdayInitial } from "@/lib/lifestyleLog";
 import { withDoctorTitle } from "@/services/doctorService";
 import {
@@ -58,7 +61,9 @@ const DoctorDashboard = () => {
   const pending = requests.filter((r) => r.status === "pending");
   const first = pending[0];
   const ahead = upcoming(appointments, today);
-  const todays = ahead.filter((a) => a.date === today);
+  const todays = appointments.filter((a) => a.date === today && a.status !== "cancelled");
+  const now = new Date().toTimeString().slice(0, 5);
+  const seen = todays.filter((a) => a.status === "completed" || a.time.slice(0, 5) < now).length;
   const next = nextVisit(appointments);
   const inRange = ahead.filter((a) => a.date <= addDays(today, RANGES[range]));
 
@@ -108,46 +113,64 @@ const DoctorDashboard = () => {
   return (
     <div className="page">
       <div className="bento">
-        {/* The day, over the lavender field. */}
-        <section className="relative isolate col-span-full flex min-h-[24rem] flex-col overflow-hidden rounded-3xl bg-night p-5 text-white sm:p-7 xl:col-span-7">
-          <div aria-hidden className="absolute inset-0 -z-10 bg-cover bg-center" style={{ backgroundImage: "url('/photos/lavender.webp')" }} />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-night/60 via-night/20 to-night/50" />
-          <h1 className="max-w-[16ch] font-airy text-display-md text-balance">
-            {greeting()}, {withDoctorTitle(name)}
-          </h1>
-          <p className="mt-2 text-subhead text-white/95">
-            {todays.length > 0 ? `${plural(todays.length, "visit")} today` : "No visits today"}
-            {pending.length > 0 ? `, ${plural(pending.length, "person", "people")} waiting for an answer.` : "."}
-          </p>
-          <div className="tile-glass mt-auto flex flex-wrap items-center gap-4 rounded-2xl p-4 sm:p-5">
-            {next ? (
+        {/* The day: how many visits, and who's next. */}
+        <PageHero
+          className="col-span-full"
+          context={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+          title={`${greeting()}, ${withDoctorTitle(name)}`}
+          photo="lavender"
+          figure={{
+            value: String(todays.length),
+            share: shareOf(seen, todays.length),
+            label: `${plural(todays.length, "visit")} today, ${seen} done`,
+            unit: (
               <>
-                <div className="min-w-0 flex-1">
-                  <p className="text-footnote text-white/90">
-                    Next, {dayInSentence(next.date, today)} at {formatTime(next.time)}
-                  </p>
-                  <p className="mt-0.5 text-title2">{next.patientName}</p>
-                  <p className="text-footnote text-white/90">
-                    {TYPE_LABELS[next.type]}, {MODE_LABELS[next.mode].toLowerCase()}, {next.duration} min
-                  </p>
-                </div>
-                <Button
-                  className="bg-white text-night hover:bg-rose-100"
-                  onClick={() => navigate(`/doctor/patients?patient=${next.patientId}`)}
-                >
-                  Open record
-                </Button>
+                {todays.length === 1 ? "visit" : "visits"}
+                <br />
+                today
               </>
-            ) : (
-              <>
-                <p className="min-w-0 flex-1 text-title3">Nothing booked yet</p>
-                <Button className="bg-white text-night hover:bg-rose-100" onClick={() => navigate("/doctor/appointments?new=1")}>
-                  <CalendarPlus /> Book a visit
-                </Button>
-              </>
-            )}
-          </div>
-        </section>
+            ),
+          }}
+          statement={
+            pending.length > 0
+              ? `${plural(pending.length, "person is", "people are")} waiting for an answer.`
+              : todays.length > 0
+                ? `${seen === todays.length ? "All done." : seen > 0 ? `${seen} done so far.` : "None started yet."} No one is waiting for an answer.`
+                : "A quiet day. No one is waiting for an answer."
+          }
+          breakdown={
+            <HeroStats
+              items={[
+                { label: "Patients", value: patients.length },
+                { label: "Waiting", value: pending.length },
+                { label: "Booked this week", value: ahead.filter((a) => a.date <= addDays(today, 7)).length },
+                { label: "Meals followed", value: average === null ? "None yet" : `${Math.round(average * 100)}%`, share: average ?? 0 },
+              ]}
+            />
+          }
+          window={
+            next
+              ? {
+                  kicker: `Next, ${dayInSentence(next.date, today)} at ${formatTime(next.time)}`,
+                  title: next.patientName,
+                  body: `${TYPE_LABELS[next.type]}, ${MODE_LABELS[next.mode].toLowerCase()}, ${next.duration} min`,
+                  actions: (
+                    <Button className={ON_PHOTO.solid} onClick={() => navigate(`/doctor/patients?patient=${next.patientId}`)}>
+                      Open record
+                    </Button>
+                  ),
+                }
+              : {
+                  kicker: "Next visit",
+                  title: "Nothing booked yet",
+                  actions: (
+                    <Button className={ON_PHOTO.solid} onClick={() => navigate("/doctor/appointments?new=1")}>
+                      <CalendarPlus /> Book a visit
+                    </Button>
+                  ),
+                }
+          }
+        />
 
         {/* The decision only the doctor can make. */}
         <Tile
@@ -242,7 +265,7 @@ const DoctorDashboard = () => {
           />
         </Tile>
 
-        <Tile title="Patients this week" note="One flower a day, one petal a meal" className="col-span-full xl:col-span-7">
+        <Tile title="Patients this week" note="A block for each meal, filled when eaten" className="col-span-full xl:col-span-7">
           {withMeals.length === 0 ? (
             <EmptyState
               title="No patients yet"
@@ -265,7 +288,7 @@ const DoctorDashboard = () => {
                       </span>
                     </span>
                     <span className="order-last col-span-3 sm:order-none sm:col-span-1">
-                      <BloomWeek days={days} className="mt-0" />
+                      <WeekMeals days={days} compact className="mt-0" />
                     </span>
                     <span className="text-right text-headline tabular-nums">
                       {week === null ? "" : `${Math.round(week * 100)}%`}

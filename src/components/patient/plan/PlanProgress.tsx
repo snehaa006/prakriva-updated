@@ -1,6 +1,6 @@
 // How the last seven days went against the plan.
 
-import { ArcGauge, BloomWeek, CapsuleChart } from "@/components/charts";
+import { ArcGauge, CapsuleChart, WeekMeals } from "@/components/charts";
 import { Figure, Tile } from "@/components/ui/tile";
 import type { DayTracking } from "@/context/DietPlanContext";
 import { dayKey, type TodayStats } from "@/lib/dietPlan";
@@ -35,8 +35,8 @@ export function PlanProgress({
 
   return (
     <div className="bento">
-      <Tile tone="rose" title="Your week in flowers" note="A petal for every meal eaten" className="col-span-full xl:col-span-8">
-        <BloomWeek
+      <Tile tone="rose" title="Your week" note="A block for each meal, filled when eaten" className="col-span-full xl:col-span-8">
+        <WeekMeals
           days={week.map(({ key, day }) => ({
             label: weekdayInitial(key),
             done: day?.eaten ?? 0,

@@ -6,9 +6,10 @@
 
 import { CloudOff, Minus, Plus } from "lucide-react";
 
-import { ArcGauge, CapsuleChart, PetalMeter, TrendLine } from "@/components/charts";
+import { ArcGauge, CapsuleChart, TrendLine } from "@/components/charts";
 import { Button } from "@/components/ui/button";
-import { PagePhoto } from "@/components/ui/page-header";
+import { ON_PHOTO } from "@/components/ui/page-header";
+import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { Slider } from "@/components/ui/slider";
 import { LoadingState } from "@/components/ui/state";
 import { Figure, Tile } from "@/components/ui/tile";
@@ -25,11 +26,11 @@ const SLEEP_QUALITIES: { value: SleepQuality; label: string }[] = [
   { value: "insufficient", label: "Too short" },
 ];
 
-/** Minutes of movement that fill the petal. */
+/** Minutes of movement that complete the day. */
 const MOVE_TARGET = 30;
 
 const headline = (done: number, started: boolean) =>
-  done === 3 ? "All three petals full" : done === 2 ? "Two full, one to go" : done === 1 ? "One petal full" : started ? "Off to a start" : "A fresh day";
+  done === 3 ? "All three done" : done === 2 ? "Two done, one to go" : done === 1 ? "One of three done" : started ? "Off to a start" : "A fresh day";
 
 const days = (count: number) => `${count} day${count === 1 ? "" : "s"}`;
 
@@ -75,36 +76,50 @@ const LifestyleTracker = () => {
   const { log, minutes, waterGoal, hydrationMet, adherence: food } = t.today;
   const exerciseTarget = t.recommendation.exercises.reduce((sum, e) => sum + e.minutes, 0);
   const eaten = food?.caloriesConsumed ?? 0;
-  const petals = [
-    { label: "Water", value: log.waterGlasses / waterGoal, text: `${log.waterGlasses} of ${waterGoal}` },
-    { label: "Sleep", value: (log.sleepHours ?? 0) / 7, text: log.sleepHours === null ? "Not yet" : formatHours(log.sleepHours) },
-    { label: "Movement", value: minutes / MOVE_TARGET, text: `${minutes} min` },
+  const meters = [
+    { id: "water", label: "Water", value: log.waterGlasses / waterGoal, text: `${log.waterGlasses} of ${waterGoal}` },
+    { id: "sleep", label: "Sleep", value: (log.sleepHours ?? 0) / 7, text: log.sleepHours === null ? "Not yet" : formatHours(log.sleepHours) },
+    { id: "movement", label: "Movement", value: minutes / MOVE_TARGET, text: `${minutes} min` },
   ];
+  const done = meters.filter((meter) => meter.value >= 1).length;
+  const nextUp = meters.find((meter) => meter.value < 1);
   const sleepHours = t.fortnight
     .map((date) => t.logByDate.get(date)?.sleepHours)
     .filter((hours): hours is number => typeof hours === "number" && hours > 0);
 
   return (
     <div className="page">
-      <header className="relative isolate overflow-hidden rounded-3xl bg-night p-5 text-white sm:p-7 lg:p-8">
-        <PagePhoto photo="lavender" />
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <div className="min-w-0 max-w-[26rem] self-stretch">
-            <h1 className="text-headline">Lifestyle</h1>
-            <p className="mt-2 font-airy text-display-sm">{headline(petals.filter((petal) => petal.value >= 1).length, petals.some((petal) => petal.value > 0))}</p>
-            <p className="mt-3 text-subhead text-white/90">
-              {t.streaks.activity > 1
-                ? `You've moved ${t.streaks.activity} days in a row.`
-                : "Fill the three petals. A minute a day is enough."}
-            </p>
-          </div>
-          <div className="grid grid-cols-3 gap-3 sm:gap-8 md:shrink-0 lg:pr-4">
-            {petals.map((petal) => (
-              <PetalMeter key={petal.label} {...petal} />
-            ))}
-          </div>
-        </div>
-      </header>
+      <PageHero
+        context={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+        title="Lifestyle"
+        photo="lavender"
+        figure={{
+          value: String(done),
+          share: done / 3,
+          label: `${done} of 3 done today`,
+          unit: (
+            <>
+              of 3 done
+              <br />
+              today
+            </>
+          ),
+        }}
+        statement={
+          t.streaks.activity > 1 ? `You've moved ${t.streaks.activity} days in a row.` : "Water, sleep and movement. A minute a day is enough."
+        }
+        breakdown={<HeroStats items={meters.map((meter) => ({ label: meter.label, value: meter.text, share: meter.value }))} />}
+        window={{
+          kicker: nextUp ? "Still to do" : "All done",
+          title: headline(done, meters.some((meter) => meter.value > 0)),
+          body: nextUp ? `${nextUp.label} is still to do.` : "That's everything for today.",
+          actions: nextUp && (
+            <Button asChild className={ON_PHOTO.solid}>
+              <a href={`#${nextUp.id}`}>Log {nextUp.label.toLowerCase()}</a>
+            </Button>
+          ),
+        }}
+      />
 
       {!t.isSynced && !t.demo.on && (
         <p className="flex items-center gap-3 rounded-2xl bg-tile-marigold px-5 py-3.5 text-footnote">
@@ -127,6 +142,7 @@ const LifestyleTracker = () => {
         <Tile
           tone="lilac"
           title="Water"
+          id="water"
           note={hydrationMet ? "That's today's target met" : `${waterGoal - log.waterGlasses} more to reach today's target`}
           className="col-span-full xl:col-span-7"
         >
@@ -166,7 +182,7 @@ const LifestyleTracker = () => {
           </div>
         </Tile>
 
-        <Tile tone="night" title="Sleep" note="Last night" className="col-span-full xl:col-span-5">
+        <Tile tone="night" title="Sleep" note="Last night" id="sleep" className="col-span-full scroll-mt-4 xl:col-span-5">
           <Figure
             className="mt-0"
             value={log.sleepHours === null ? "Not logged" : formatHours(log.sleepHours)}
@@ -215,6 +231,7 @@ const LifestyleTracker = () => {
         <Tile
           tone="leaf"
           title="Movement"
+          id="movement"
           note={
             t.recommendation.isGeneral
               ? "A balanced week to start with"

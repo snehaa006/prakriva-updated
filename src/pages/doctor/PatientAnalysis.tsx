@@ -9,13 +9,14 @@ import { ScreeningAnalysis } from "@/components/doctor/analysis/ScreeningAnalysi
 import { ChoosePatient } from "@/components/doctor/plan/ChoosePatient";
 import { PatientPicker } from "@/components/patients/PatientPicker";
 import { Button } from "@/components/ui/button";
-import { PageHeader, PagePhoto } from "@/components/ui/page-header";
+import { ON_PHOTO, PageHeader } from "@/components/ui/page-header";
+import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { useDoctorPatients, type DoctorPatient } from "@/hooks/useDoctorPatients";
 import { tracksOf } from "@/lib/doctorPatient";
 import { describeHealthTracks } from "@/lib/healthTrack";
 import { fetchScreenings, heightCmFromAssessment } from "@/services/diseaseDetectionService";
-import { fetchPcosAnalysis } from "@/services/pcosAnalysisService";
+import { fetchPcosAnalysis, type PcosAnalysis } from "@/services/pcosAnalysisService";
 
 const Empty = ({ title, description, action }: { title: string; description: string; action?: React.ReactNode }) => (
   <div className="col-span-full rounded-3xl bg-card">
@@ -73,18 +74,74 @@ function Analysis({ patient }: { patient: DoctorPatient }) {
           {pregnant ? (
             <h2 className="col-span-full px-1 pt-6 text-title2">Cycle, weight and movement</h2>
           ) : (
-            <section className="relative isolate col-span-full overflow-hidden rounded-3xl bg-night p-5 text-white sm:p-7">
-              <PagePhoto photo="lavender" />
-              <p className="text-subhead text-white/90">{patient.name}, {describeHealthTracks(tracks)}</p>
-              <h2 className="mt-1 max-w-[26ch] font-airy text-display-sm">
-                {logs.data?.insight.hasEnoughData ? "What their logs say about their plan" : "Their logs are still filling in"}
-              </h2>
-            </section>
+            <LogsHero patientId={patient.id} context={`${patient.name}, ${describeHealthTracks(tracks)}`} analysis={logs.data} />
           )}
           <LogAnalysis patientId={patient.id} analysis={logs.data} loading={logs.isPending} pregnant={pregnant} />
         </>
       )}
     </div>
+  );
+}
+
+/** The top of a PCOD/PCOS analysis: how much has been logged, and what it says. */
+function LogsHero({ patientId, context, analysis }: { patientId: string; context: string; analysis?: PcosAnalysis }) {
+  const sources = analysis
+    ? [
+        analysis.cycles.cycleCount > 0,
+        analysis.weight.entryCount > 0,
+        analysis.activity.activeDaysPerWeek > 0,
+        (analysis.acne?.entryCount ?? 0) > 0,
+      ].filter(Boolean).length
+    : 0;
+  const change = analysis?.weight.changeKgPerMonth;
+  return (
+    <PageHero
+      className="col-span-full"
+      context={context}
+      title={analysis?.insight.hasEnoughData ? "What their logs say about their plan" : "Their logs are still filling in"}
+      titleAs="h2"
+      photo="lavender"
+      figure={
+        analysis && {
+          value: String(sources),
+          share: sources / 4,
+          label: `${sources} of 4 logs have entries`,
+          unit: (
+            <>
+              of 4 logs
+              <br />
+              have entries
+            </>
+          ),
+        }
+      }
+      statement={analysis?.insight.summary ?? "Reading their cycle, weight, movement and skin logs."}
+      breakdown={
+        analysis && (
+          <HeroStats
+            items={[
+              { label: "Cycle", value: analysis.cycles.averageCycleLength ? `${Math.round(analysis.cycles.averageCycleLength)} days` : "No cycles" },
+              {
+                label: "Weight a month",
+                value: change == null ? "No readings" : `${change > 0 ? "+" : ""}${change.toFixed(1)} kg`,
+              },
+              { label: "Active days", value: `${analysis.activity.activeDaysPerWeek} of 7`, share: analysis.activity.activeDaysPerWeek / 7 },
+              { label: "Skin", value: analysis.acne?.severity ? analysis.acne.severity[0].toUpperCase() + analysis.acne.severity.slice(1) : "No check-ins" },
+            ]}
+          />
+        )
+      }
+      window={{
+        kicker: "Their plan",
+        title: analysis?.insight.hasEnoughData ? "Tune it to these logs" : "Start from their profile",
+        body: analysis?.insight.gaps[0],
+        actions: (
+          <Button asChild className={ON_PHOTO.solid}>
+            <Link to={`/doctor/recipes?patientId=${patientId}`}>Plan their meals</Link>
+          </Button>
+        ),
+      }}
+    />
   );
 }
 

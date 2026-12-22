@@ -73,7 +73,7 @@ function Charts({ patient, plans, chosenId, onChoose }: { patient: DoctorPatient
         mode={plan.mode}
         day={day}
         onDay={setDay}
-        className="col-span-2 md:col-span-6 xl:col-span-8"
+        className="col-span-2 md:col-span-6 xl:col-span-12"
       >
         <div className="flex shrink-0 flex-wrap gap-2">
           <Button asChild className={ON_PHOTO.solid}>
@@ -93,9 +93,17 @@ function Charts({ patient, plans, chosenId, onChoose }: { patient: DoctorPatient
         tone="rose"
         title={plans.length === 1 ? "1 plan" : `${plans.length} plans`}
         note={`${patient.name} follows the newest one`}
-        className="col-span-2 md:col-span-6 xl:col-span-4"
+        aside={
+          <Button asChild size="sm">
+            <Link to={`/doctor/recipes?patientId=${patient.id}`}>
+              <Plus />
+              New plan
+            </Link>
+          </Button>
+        }
+        className="col-span-full"
       >
-        <ul className="scroll-area -mx-1 max-h-64 space-y-1.5 overflow-y-auto px-1 xl:max-h-72">
+        <ul className="scroll-area -mx-1 grid max-h-64 gap-1.5 overflow-y-auto px-1 sm:grid-cols-2 xl:grid-cols-4">
           {plans.map((p) => {
             const on = p.id === plan.id;
             return (
@@ -106,7 +114,7 @@ function Charts({ patient, plans, chosenId, onChoose }: { patient: DoctorPatient
                   onClick={() => onChoose(p.id)}
                   className={cn(
                     "w-full rounded-2xl px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    on ? "bg-card" : "hover:bg-card/50",
+                    on ? "bg-card" : "bg-card/40 hover:bg-card/70",
                   )}
                 >
                   <span className="block text-subhead font-bold">{PLAN_GOALS[p.goal] ?? "Diet plan"}</span>
@@ -118,12 +126,6 @@ function Charts({ patient, plans, chosenId, onChoose }: { patient: DoctorPatient
             );
           })}
         </ul>
-        <Button asChild className="mt-auto w-fit">
-          <Link to={`/doctor/recipes?patientId=${patient.id}`}>
-            <Plus />
-            New plan
-          </Link>
-        </Button>
       </Tile>
 
       <Tile

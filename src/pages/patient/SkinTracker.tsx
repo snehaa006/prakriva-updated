@@ -12,7 +12,8 @@ import { Plus, Trash2 } from "lucide-react";
 import { FaceMap } from "@/components/patient/cycle/FaceMap";
 import { SkinForm } from "@/components/patient/cycle/SkinForm";
 import { Button } from "@/components/ui/button";
-import { ON_PHOTO, PagePhoto } from "@/components/ui/page-header";
+import { ON_PHOTO } from "@/components/ui/page-header";
+import { HeroTrack, PageHero } from "@/components/ui/page-hero";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Tile } from "@/components/ui/tile";
 import { useSkinTracker } from "@/hooks/useSkinTracker";
@@ -73,27 +74,57 @@ const SkinTracker = () => {
   if (t.isLoading) return <LoadingState label="Getting your check-ins" />;
 
   const { analysis, guidance } = t;
+  // The last few check-ins, oldest first, so the row reads left to right.
+  const recent = [...t.entries].sort((a, b) => a.date.localeCompare(b.date)).slice(-4);
 
   return (
     <div className="space-y-stack">
-      <section className="relative isolate grid items-center gap-x-8 gap-y-4 overflow-hidden rounded-3xl bg-night p-5 text-white sm:grid-cols-[1fr_auto] sm:p-7 lg:p-8">
-        <PagePhoto photo="meadow" />
-        <div className="order-2 flex min-w-0 flex-col gap-6 sm:order-none">
-          <div>
-            <h2 className="font-airy text-display-sm lg:text-display-md">
-              {analysis.severity === null ? "Start with today" : analysis.severity === "clear" ? "Clear skin right now" : `${SHORT[analysis.severity]} right now`}
-            </h2>
-            <p className="mt-3 max-w-prose text-subhead text-white/90">
-              {analysis.severity === null ? "Your first check-in is what every later one gets compared with." : TREND[analysis.trend]}
-              {analysis.persistentRegions.length > 0 && ` Mostly on the ${names(analysis.persistentRegions)}${analysis.isHormonalPattern ? ", which points to hormones" : ""}.`}
-            </p>
-          </div>
-          <Button className={cn("w-fit", ON_PHOTO.solid)} disabled={t.unavailable !== null} onClick={() => setAdding(true)}>
-            <Plus /> New check-in
-          </Button>
-        </div>
-        <FaceMap marked={analysis.persistentRegions} className="mx-auto w-36 sm:w-44 lg:mr-8 lg:w-52" />
-      </section>
+      <PageHero
+        context="Your skin"
+        title={analysis.severity === null ? "Start with today" : analysis.severity === "clear" ? "Clear skin right now" : `${SHORT[analysis.severity]} right now`}
+        titleAs="h2"
+        photo="meadow"
+        lead={{
+          art: <FaceMap marked={analysis.persistentRegions} />,
+          caption:
+            analysis.persistentRegions.length > 0 ? (
+              <>Mostly on the {names(analysis.persistentRegions)}</>
+            ) : analysis.entryCount > 0 ? (
+              "No one place stands out"
+            ) : (
+              "Nothing marked yet"
+            ),
+        }}
+        statement={
+          <>
+            {analysis.severity === null ? "Your first check-in is what every later one gets compared with." : TREND[analysis.trend]}
+            {analysis.isHormonalPattern && " Breakouts along the jaw, chin and neck point to hormones, which food can help with."}
+          </>
+        }
+        breakdown={
+          recent.length > 0 && (
+            <ol className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:gap-x-6" style={{ "--n": recent.length } as React.CSSProperties}>
+              {recent.map((entry) => (
+                <li key={entry.id} className="min-w-0">
+                  <HeroTrack share={SEVERITY_SCORE[entry.severity] / 3} tone="marigold" />
+                  <p className="mt-2.5 truncate text-caption1 text-foreground-secondary">{prettyDate(entry.date)}</p>
+                  <p className="truncate text-subhead font-semibold">{SHORT[entry.severity]}</p>
+                </li>
+              ))}
+            </ol>
+          )
+        }
+        window={{
+          kicker: analysis.latest ? `Last check-in, ${prettyDate(analysis.latest.date)}` : "Check in",
+          title: analysis.entryCount > 0 ? "How does it look today?" : "Take a minute to check in",
+          body: "A photo is optional. What you mark is what we compare.",
+          actions: (
+            <Button className={ON_PHOTO.solid} disabled={t.unavailable !== null} onClick={() => setAdding(true)}>
+              <Plus /> New check-in
+            </Button>
+          ),
+        }}
+      />
 
       {t.unavailable && <p className="rounded-3xl bg-tile-marigold px-card py-4 text-footnote">{t.unavailable}</p>}
 

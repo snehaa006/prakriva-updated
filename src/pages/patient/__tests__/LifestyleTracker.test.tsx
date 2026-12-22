@@ -69,7 +69,7 @@ describe("the merged tracker page", () => {
     await renderTracker();
 
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
-    // Each appears twice: as a petal in the hero and as its own tile.
+    // Each appears twice: as a figure in the hero and as its own tile.
     for (const section of ["Movement", "Water", "Sleep"]) expect(screen.getAllByText(section).length).toBeGreaterThan(0);
     expect(screen.getByText("Plan followed")).toBeInTheDocument();
     expect(screen.queryByText(/junk food/i)).not.toBeInTheDocument();
@@ -105,7 +105,7 @@ describe("the merged tracker page", () => {
 describe("demo data", () => {
   it("starts empty, with a zero streak", async () => {
     await renderTracker();
-    expect(screen.getByText("Fill the three petals. A minute a day is enough.")).toBeInTheDocument();
+    expect(screen.getByText("Water, sleep and movement. A minute a day is enough.")).toBeInTheDocument();
     expect(screen.queryByText(/moved \d+ days in a row/)).not.toBeInTheDocument();
   });
 

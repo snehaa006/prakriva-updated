@@ -1,19 +1,18 @@
 // "Today": the one screen a patient opens every day.
 //
 // It answers, in this order: how is my day going, what do I eat next, and how
-// am I doing otherwise. The garden window and the night tile hold the first
-// two; every other tile is one reading that opens the page it came from.
+// am I doing otherwise. The hero holds the first two; every other tile is one
+// reading that opens the page it came from.
 //
 // Detailed logging (how a meal was prepared, how digestion felt) lives under
 // My plan. Both read the same state, so a meal ticked here is ticked there.
 
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Check } from "lucide-react";
 import { toast } from "sonner";
 
-import { ArcGauge, BloomWeek, CapsuleChart } from "@/components/charts";
-import { DayWindow } from "@/components/patient/DayWindow";
+import { ArcGauge, CapsuleChart, WeekMeals } from "@/components/charts";
+import { TodayHero } from "@/components/patient/TodayHero";
 import { MealRow } from "@/components/patient/MealRow";
 import { useRecipeViewer } from "@/components/patient/RecipeViewer";
 import { ShopSuggestions } from "@/components/shop/ShopSuggestions";
@@ -90,8 +89,6 @@ function Macro({ label, eaten, planned }: { label: string; eaten: number; planne
     </div>
   );
 }
-
-const ON_NIGHT = "bg-white text-night hover:bg-rose-100";
 
 const Today = () => {
   const navigate = useNavigate();
@@ -183,7 +180,7 @@ const Today = () => {
   const visit = overview?.nextVisit;
   const check = overview?.lastCheck;
 
-  const weekBlooms = dates.map((date, i) => {
+  const weekMeals = dates.map((date, i) => {
     const label = weekdayInitial(date);
     if (i === 6) return { label, done: todayStats.eaten, planned: todayStats.total };
     const day = trackingHistory[date] ?? trackingHistory[dayKey(new Date(`${date}T12:00:00`))];
@@ -193,52 +190,17 @@ const Today = () => {
   return (
     <div className="page">
       <div className="bento">
-        <DayWindow
+        <TodayHero
           firstName={firstName}
-          stage={week ? `Week ${week}` : stageText}
+          context={`${new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}. ${week ? `Week ${week}` : stageText}`}
           meals={todaysMeals}
           stats={todayStats}
           onStatus={updateMealStatus}
-          className="col-span-full xl:col-span-6 xl:row-span-2"
+          planAction={{
+            label: hasMeals ? "Look at my plan" : plans.length > 0 ? "Choose a plan" : "Build a plan",
+            onClick: () => navigate(plans.length > 0 ? "/patient/plans" : "/patient/plans?tab=create"),
+          }}
         />
-
-        {/* The one thing to do now. */}
-        {nextMeal ? (
-          <Tile tone="night" title={`Up next, ${nextMeal.time}`} className="col-span-full min-h-52 xl:col-span-6">
-            <div className="mt-auto">
-              <p className="text-title1 text-balance">{nextMeal.name}</p>
-              <p className="mt-2 text-footnote text-night-muted">
-                {nextMeal.calories} kcal, {nextMeal.protein}g protein
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button className={ON_NIGHT} onClick={() => updateMealStatus(nextMeal.id, "eaten")}>
-                  <Check /> Mark as eaten
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="text-white hover:bg-white/10 hover:text-white"
-                  onClick={() => updateMealStatus(nextMeal.id, "skipped")}
-                >
-                  Skip
-                </Button>
-              </div>
-            </div>
-          </Tile>
-        ) : (
-          <Tile tone="night" title={hasMeals ? "That's the day" : "Start here"} className="col-span-full min-h-52 xl:col-span-6">
-            <div className="mt-auto">
-              <p className="max-w-[24ch] text-title1 text-balance">
-                {hasMeals ? "All your meals are logged. See you tomorrow." : "Choose what you'll eat this week."}
-              </p>
-              <Button
-                className={`mt-5 ${ON_NIGHT}`}
-                onClick={() => navigate(plans.length > 0 ? "/patient/plans" : "/patient/plans?tab=create")}
-              >
-                {hasMeals ? "Look at my plan" : plans.length > 0 ? "Choose a plan" : "Build a plan"}
-              </Button>
-            </div>
-          </Tile>
-        )}
 
         <Tile tone="marigold" title="Energy" className="md:col-span-3">
           <ArcGauge
@@ -288,8 +250,8 @@ const Today = () => {
           </Tile>
         )}
 
-        <Tile title="Your week" note="One flower a day, one petal a meal" className="col-span-full xl:col-span-5">
-          <BloomWeek days={weekBlooms} />
+        <Tile title="Your week" note="A block for each meal, filled when eaten" className="col-span-full xl:col-span-6">
+          <WeekMeals days={weekMeals} />
         </Tile>
 
         <Tile
@@ -300,7 +262,7 @@ const Today = () => {
               <span className="text-footnote font-semibold">{formatHours(avgSleepHours)} a night</span>
             )
           }
-          className="col-span-full sm:col-span-1 md:col-span-3 xl:col-span-4"
+          className="col-span-full sm:col-span-1 md:col-span-3 xl:col-span-7"
         >
           <CapsuleChart
             label="Hours slept, last seven nights"
@@ -317,7 +279,7 @@ const Today = () => {
           tone="leaf"
           title="Next visit"
           to="/patient/consult-doctor"
-          className="col-span-full min-h-44 sm:col-span-1 md:col-span-3"
+          className="col-span-full min-h-44 sm:col-span-1 md:col-span-3 xl:col-span-5"
         >
           <div className="mt-auto">
             <p className="text-title2 text-balance">{visit ? visit.doctorName : "Nothing booked"}</p>

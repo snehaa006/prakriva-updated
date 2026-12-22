@@ -7,14 +7,15 @@ import { TrendLine } from "@/components/charts";
 import { RichText } from "@/components/chat/RichText";
 import { ScreeningExercisePlan } from "@/components/wellness/ExercisePlan";
 import { Button } from "@/components/ui/button";
-import { ON_PHOTO, PagePhoto } from "@/components/ui/page-header";
+import { ON_PHOTO } from "@/components/ui/page-header";
+import { PageHero } from "@/components/ui/page-hero";
 import { Tile } from "@/components/ui/tile";
 import { RISK_STYLES } from "@/lib/riskLevels";
 import { byUrgency, changeSince, MEASURES, readings, scoreHistory, standing, verdict, weeksPregnant } from "@/lib/screeningTrends";
 import { cn } from "@/lib/utils";
 import { AnalysisUnavailableError, analyseScreenings, isAnalysisEnabled } from "@/services/analysisService";
 import type { RiskLevel, StoredScreening } from "@/types/diseaseDetection";
-import { RiskBloom } from "./RiskBloom";
+import { RiskBars } from "./RiskBars";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 const TRIMESTER: Record<string, string> = { first: "first trimester", second: "second trimester", third: "third trimester" };
@@ -23,6 +24,13 @@ const CONDITION_TONE: Record<RiskLevel, string> = {
   low: "bg-tile-leaf text-foreground",
   moderate: "bg-tile-marigold text-foreground",
   high: "bg-red-700 text-white [--track:rgb(255_255_255/.25)]",
+};
+
+/** What the chosen condition asks of the clinician, on the photo. */
+const NEXT_STEP: Record<RiskLevel, string> = {
+  low: "Rescreen at the next visit",
+  moderate: "Order follow-up tests",
+  high: "Act on this today",
 };
 
 const Points = ({ title, items }: { title: string; items: string[] }) =>
@@ -41,7 +49,7 @@ const Points = ({ title, items }: { title: string; items: string[] }) =>
   );
 
 /**
- * A pregnant patient's screenings: the latest picture as a flower of risks,
+ * A pregnant patient's screenings: the latest picture as bars of risk,
  * one condition open beside it, then each measurement over time.
  */
 export function ScreeningAnalysis({
@@ -90,25 +98,41 @@ export function ScreeningAnalysis({
 
   return (
     <>
-      <section className="relative isolate col-span-2 flex min-w-0 flex-col gap-6 overflow-hidden rounded-3xl bg-night p-5 text-white sm:p-7 md:col-span-6 xl:col-span-8">
-        <PagePhoto photo="lavender" />
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-subhead text-white/90">
-              {[name, stage].filter(Boolean).join(", ")}
-            </p>
-            <h2 className="mt-1 max-w-[22ch] font-airy text-display-sm">{verdict(conditions)}</h2>
-            <p className="mt-2 text-footnote text-white/85">
-              {screenings[0].id === viewing.id ? "Latest check" : "Check"} on {day(viewing.createdAt)}, filled in by{" "}
-              {viewing.submittedBy === "patient" ? "them" : "a clinician"}
-            </p>
-          </div>
-          <Button asChild className={cn(ON_PHOTO.solid, "shrink-0 self-start")}>
-            <Link to={`/doctor/recipes?patientId=${patientId}`}>Plan their meals</Link>
-          </Button>
-        </div>
-        <RiskBloom conditions={conditions} chosen={condition?.condition ?? ""} onChoose={setChosen} className="mt-auto" />
-      </section>
+      <PageHero
+        className="col-span-2 md:col-span-6 xl:col-span-12"
+        context={[name, stage].filter(Boolean).join(", ")}
+        title={verdict(conditions)}
+        titleAs="h2"
+        photo="lavender"
+        figure={
+          condition && {
+            value: String(Math.round(condition.score)),
+            share: condition.score / 100,
+            label: `${condition.label}: ${Math.round(condition.score)} out of 100`,
+            unit: (
+              <>
+                out of 100,
+                <br />
+                {condition.label.toLowerCase()}
+              </>
+            ),
+          }
+        }
+        statement={`${screenings[0].id === viewing.id ? "Latest check" : "Check"} on ${day(viewing.createdAt)}, filled in by ${
+          viewing.submittedBy === "patient" ? "them" : "a clinician"
+        }. Choose a condition below to read it.`}
+        breakdown={<RiskBars conditions={conditions} chosen={condition?.condition ?? ""} onChoose={setChosen} className="-mx-3 w-auto" />}
+        window={{
+          kicker: condition ? `${condition.label}, ${RISK_STYLES[condition.risk_level].label.toLowerCase()}` : "This check",
+          title: condition ? NEXT_STEP[condition.risk_level] : "Nothing to act on",
+          body: condition?.recommendations[0],
+          actions: (
+            <Button asChild className={ON_PHOTO.solid}>
+              <Link to={`/doctor/recipes?patientId=${patientId}`}>Plan their meals</Link>
+            </Button>
+          ),
+        }}
+      />
 
       {condition && (
         <section className={cn("col-span-2 flex min-w-0 flex-col gap-5 rounded-3xl p-card md:col-span-6 xl:col-span-4", CONDITION_TONE[condition.risk_level])}>
