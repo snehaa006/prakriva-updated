@@ -44,7 +44,7 @@ export function LanguageSelect({ className }: { className?: string }) {
   return (
     <div className={cn("space-y-2", className)}>
       <Select value={language} onValueChange={(value) => setLanguage(value as LanguageCode)}>
-        <SelectTrigger {...NO_TRANSLATE}>
+        <SelectTrigger translate="no" aria-label="Language" className="notranslate">
           <SelectValue />
         </SelectTrigger>
         <SelectContent {...NO_TRANSLATE}>
@@ -55,7 +55,7 @@ export function LanguageSelect({ className }: { className?: string }) {
                 <SelectItem key={option.code} value={option.code}>
                   {option.label}
                   {option.label !== option.englishLabel && (
-                    <span className="text-muted-foreground"> · {option.englishLabel}</span>
+                    <span className="text-muted-foreground"> ({option.englishLabel})</span>
                   )}
                 </SelectItem>
               ))}
@@ -97,7 +97,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         <Button
           variant="ghost"
           size="sm"
-          className={cn("h-8 gap-1.5 px-2 text-xs font-medium", className)}
+          className={cn("h-10 gap-1.5 px-2.5 text-footnote font-medium", className)}
           aria-label="Change language"
         >
           {isTranslating ? (

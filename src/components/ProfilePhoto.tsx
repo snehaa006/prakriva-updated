@@ -63,7 +63,7 @@ export function ProfilePhoto({
         title: "Profile photo updated",
         description: synced
           ? "Your new photo is saved to your account."
-          : "Saved on this device — photo storage isn't set up yet, so it won't follow you to another device.",
+          : "Saved on this device only for now.",
       });
     } catch (error) {
       toast({
@@ -109,9 +109,9 @@ export function ProfilePhoto({
           aria-label={user?.avatar ? "Change profile photo" : "Add a profile photo"}
           className="block rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Avatar className={cn(dimension, "shadow-sm ring-2 ring-border")}>
+          <Avatar className={cn(dimension, "ring-4 ring-white/90")}>
             {user?.avatar && <AvatarImage src={user.avatar} alt={displayName ?? "Profile photo"} />}
-            <AvatarFallback className="bg-accent-soft text-title3 font-semibold text-primary">
+            <AvatarFallback className="bg-tile-rose text-title2 text-foreground">
               {initialsOf(displayName) || <Camera className="h-6 w-6" />}
             </AvatarFallback>
           </Avatar>
@@ -125,7 +125,7 @@ export function ProfilePhoto({
           disabled={busy !== null}
           aria-hidden="true"
           tabIndex={-1}
-          className="absolute -bottom-1 -right-1 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md transition-transform duration-quick ease-ios hover:scale-105 active:scale-90 active:duration-press"
+          className="absolute -bottom-1 -right-1 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-marigold text-foreground transition-transform duration-quick ease-ios hover:scale-105 active:scale-90 active:duration-press"
         >
           {busy === "saving" ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -141,7 +141,7 @@ export function ProfilePhoto({
             disabled={busy !== null}
             title="Remove profile photo"
             aria-label="Remove profile photo"
-            className="absolute -bottom-1 -left-1 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-border bg-background text-destructive shadow-sm transition-transform duration-quick ease-ios hover:scale-105 active:scale-90 active:duration-press"
+            className="absolute -bottom-1 -left-1 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-white text-foreground transition-transform duration-quick ease-ios hover:scale-105 active:scale-90 active:duration-press"
           >
             {busy === "removing" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -178,7 +178,7 @@ export function ProfilePhoto({
               </Button>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-caption1 text-foreground-secondary">
             JPEG, PNG, WebP or GIF, up to 8 MB. Cropped to a square and resized for you.
           </p>
         </div>

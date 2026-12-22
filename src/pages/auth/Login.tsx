@@ -1,16 +1,10 @@
 import { useState, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/ui/logo";
+import { cn } from "@/lib/utils";
 import AccountFields, { type AccountFormData } from "./AccountFields";
 import DoctorSignupSteps from "./DoctorSignupSteps";
 import PatientSignupSteps from "./PatientSignupSteps";
@@ -41,6 +35,20 @@ import {
 const TOTAL_DOCTOR_STEPS = 4;
 const STEP_LABELS = ["Basic Info", "License", "Expertise", "Practice"];
 
+/** What the photograph's side says to each role. */
+const SIDES = {
+  patient: {
+    photo: "/photos/meadow.webp",
+    line: "Food that knows where you are in life",
+    detail: "Your plan, your logs and your doctor, together in one place.",
+  },
+  doctor: {
+    photo: "/photos/lavender.webp",
+    line: "See how every patient is really eating",
+    detail: "Diet charts, adherence, screening history and appointments in one record.",
+  },
+} as const;
+
 const emptyFormData = (): AccountFormData => ({
   name: "",
   email: "",
@@ -51,7 +59,7 @@ const emptyFormData = (): AccountFormData => ({
 /**
  * Combined sign-in / sign-up screen for both roles, mounted at `/auth/:role`.
  *
- * Patients get a single form. Doctors get a four-step wizard that collects
+ * Patients get a two-step form. Doctors get a four-step wizard that collects
  * credentials, license verification, Ayurvedic expertise and practice details.
  * The auth calls themselves live in `@/services/authService`, and the license
  * rules in `@/lib/licenseVerification`.
@@ -359,50 +367,89 @@ const Login = () => {
     resetForm();
   };
 
-  return (
-    <div className="relative min-h-screen bg-background flex items-center justify-center p-4 overflow-hidden">
-      <div
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            "radial-gradient(700px 500px at 25% 30%, hsl(158, 38%, 28% / 0.06) 0%, transparent 55%), radial-gradient(500px 400px at 80% 65%, hsl(20, 90%, 52% / 0.04) 0%, transparent 50%)",
-        }}
-      />
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="text-center">
-          <CardTitle className="flex items-center justify-center mb-2">
-            <span className="flex flex-col items-center gap-3 text-primary">
-              <Logo size="lg" alt="" />
-              <Logo variant="wordmark" alt="Prakriva" className="h-6" />
-            </span>
-          </CardTitle>
-          <CardDescription>
-            {isSignup ? "Create your account" : "Sign in to your account"} as a{" "}
-            <span className="font-semibold capitalize text-primary">{role}</span>
-            {/* A block element here would be invalid — CardDescription is a <p>. */}
-            {isWizard && (
-              <span className="mt-2 block text-caption1 text-muted-foreground">
-                Step {currentStep} of {totalSteps}
-              </span>
-            )}
-          </CardDescription>
-        </CardHeader>
+  const isDoctor = role === "doctor";
+  const side = SIDES[isDoctor ? "doctor" : "patient"];
 
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+  return (
+    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* The photograph: a short band on a phone, a full column beside the form
+          on a desktop, where it stays put while a long signup step scrolls. */}
+      <aside className="relative isolate flex flex-col justify-between overflow-hidden bg-night p-page-x py-5 text-white lg:sticky lg:top-0 lg:h-screen lg:p-10">
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-cover bg-center"
+          style={{ backgroundImage: `url('${side.photo}')` }}
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-night/70 via-night/35 to-night/85"
+        />
+        <Link
+          to="/"
+          aria-label="Prakriva home"
+          className="inline-flex items-center gap-2.5 self-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <Logo alt="" className="h-8" />
+          <Logo variant="wordmark" alt="" className="h-[1.45rem]" />
+        </Link>
+        <div className="mt-12 lg:mt-0">
+          <p className="max-w-[16ch] font-display text-display-sm lg:text-display-md">{side.line}</p>
+          <p className="mt-3 hidden max-w-[44ch] text-subhead text-white/90 sm:block lg:mt-5">{side.detail}</p>
+        </div>
+      </aside>
+
+      <main className="flex flex-col px-page-x py-8 sm:py-12 lg:min-h-screen">
+        <div className={cn("m-auto w-full", isWizard ? "max-w-[34rem]" : "max-w-[25rem]")}>
+          <h1 className="font-display text-page text-foreground">
+            {isSignup ? "Create your account" : "Welcome back"}
+          </h1>
+          <p className="mt-1.5 text-subhead text-foreground-secondary">
+            {isSignup ? "You're joining as a " : "Sign in to your account as a "}
+            <span>{role}</span>.{" "}
+            <Link
+              to={isDoctor ? "/auth/patient" : "/auth/doctor"}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {isDoctor ? "I'm a patient" : "I'm a practitioner"}
+            </Link>
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             {isWizard && (
-              <div className="mb-6">
-                <div className="flex items-center justify-between text-caption1 text-muted-foreground mb-2">
-                  {stepLabels.map((label) => (
-                    <span key={label}>{label}</span>
-                  ))}
-                </div>
-                <div className="w-full bg-muted rounded-full h-2">
-                  <div
-                    className="bg-primary h-2 rounded-full transition-[width] duration-sweep ease-ios-smooth"
-                    style={{ width: `${(currentStep / totalSteps) * 100}%` }}
-                  />
-                </div>
+              <div>
+                <p className="text-footnote text-foreground-secondary">
+                  Step {currentStep} of {totalSteps}
+                </p>
+                <ol className="mt-2 flex gap-2">
+                  {stepLabels.map((label, index) => {
+                    const reached = index < currentStep;
+                    return (
+                      <li
+                        key={label}
+                        aria-current={index + 1 === currentStep ? "step" : undefined}
+                        className="min-w-0 flex-1"
+                      >
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "block h-1.5 rounded-full transition-colors duration-sweep",
+                            reached ? "bg-primary" : "bg-muted",
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            "mt-1.5 block truncate text-caption1",
+                            index + 1 === currentStep
+                              ? "font-semibold text-foreground"
+                              : "text-foreground-secondary",
+                          )}
+                        >
+                          {label}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
               </div>
             )}
 
@@ -434,7 +481,7 @@ const Login = () => {
                   />
                 )}
 
-                <div className="flex justify-between pt-4">
+                <div className="flex justify-between gap-3 pt-3">
                   <Button
                     type="button"
                     variant="outline"
@@ -452,7 +499,7 @@ const Login = () => {
                     <Button type="submit" disabled={isLoading}>
                       {isLoading ? (
                         <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          <Loader2 className="animate-spin" />
                           Creating Account...
                         </>
                       ) : (
@@ -471,10 +518,10 @@ const Login = () => {
                   disabled={isLoading}
                 />
 
-                <Button type="submit" className="w-full" disabled={isLoading}>
+                <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      <Loader2 className="animate-spin" />
                       {isSignup ? "Creating Account..." : "Signing In..."}
                     </>
                   ) : isSignup ? (
@@ -486,11 +533,11 @@ const Login = () => {
               </>
             )}
 
-            <div className="text-center pt-4">
+            <div className="border-t border-border pt-5 text-center">
               <button
                 type="button"
                 onClick={toggleMode}
-                className="text-sm text-primary hover:text-primary/80 underline"
+                className="min-h-control rounded-lg px-3 text-subhead font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 disabled={isLoading}
               >
                 {isSignup
@@ -499,8 +546,8 @@ const Login = () => {
               </button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </main>
     </div>
   );
 };

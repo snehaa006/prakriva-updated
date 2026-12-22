@@ -68,9 +68,7 @@ describe("FoodOScope key rotation", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(api.fetchFoodoscopePath("/recipe/recipesinfo?page=1&limit=12")).resolves.toEqual(
-      RECIPES
-    );
+    await expect(api.getRecipesInfo(1, 12)).resolves.toMatchObject({ data: [{ Recipe_id: "1" }] });
     expect(keysTried(fetchMock)).toEqual(["old-exhausted", "new-key"]);
   });
 
@@ -82,9 +80,9 @@ describe("FoodOScope key rotation", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await api.fetchFoodoscopePath("/recipe/recipesinfo?page=1&limit=12");
+    await api.getRecipesInfo(1, 12);
     fetchMock.mockClear();
-    await api.fetchFoodoscopePath("/recipe/recipesinfo?page=2&limit=12");
+    await api.getRecipesInfo(2, 12);
 
     expect(keysTried(fetchMock)).toEqual(["new-key"]);
   });
@@ -97,7 +95,7 @@ describe("FoodOScope key rotation", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(api.fetchFoodoscopePath("/recipe/recipesinfo?page=x")).rejects.toThrow(
+    await expect(api.getRecipesInfo(NaN)).rejects.toThrow(
       "page must be a number"
     );
     expect(keysTried(fetchMock)).toEqual(["old-exhausted"]);
@@ -114,7 +112,7 @@ describe("FoodOScope key rotation", () => {
     );
 
     const error = await api
-      .fetchFoodoscopePath("/recipe/recipesinfo?page=1&limit=12")
+      .getRecipesInfo(1, 12)
       .catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(api.FoodoscopeApiError);

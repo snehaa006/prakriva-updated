@@ -72,7 +72,7 @@ export interface ConsultationRequest {
   doctorEmail: string;
   
   // Request Details
-  requestType: 'consultation' | 'dietitian' | 'general';
+  requestType: 'consultation' | 'follow-up' | 'second-opinion' | 'dietitian' | 'general';
   urgency: 'low' | 'medium' | 'high';
   message?: string; // Added optional field
   preferredConsultationMode?: string; // Added optional field
@@ -92,7 +92,7 @@ export interface ConsultationRequest {
 
 export interface CreateConsultationRequest {
   doctorId: string;
-  requestType: 'consultation' | 'dietitian' | 'general';
+  requestType: 'consultation' | 'follow-up' | 'second-opinion' | 'dietitian' | 'general';
   urgency: 'low' | 'medium' | 'high';
   message?: string;
   preferredConsultationMode?: string;

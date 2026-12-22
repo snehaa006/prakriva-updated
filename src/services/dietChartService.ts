@@ -595,36 +595,24 @@ export const ALLERGY_INGREDIENT_MAP: Record<string, string[]> = {
 
 // --- Build exclude ingredients list from patient profile ---
 
+/** What this person can't or won't eat: allergies and their own avoidances. */
+export function personalExclusions(
+  profile: Pick<PatientProfile, "allergies" | "allergiesOther" | "foodAvoidances">
+): string[] {
+  const typed = (value?: string) =>
+    (value ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  // Older records hold "Peanuts" where the map has "peanuts"; a missed match
+  // here would put an allergen in the plan.
+  const allergies = (profile.allergies ?? []).map((a) => a.toLowerCase()).filter((a) => a !== "none");
+  return [
+    ...allergies.flatMap((allergy) => ALLERGY_INGREDIENT_MAP[allergy] ?? [allergy]),
+    ...typed(profile.allergiesOther),
+    ...typed(profile.foodAvoidances),
+  ];
+}
+
 export function buildExcludeIngredients(profile: PatientProfile): string[] {
-  const excludes: string[] = [];
-
-  // From allergies
-  if (profile.allergies && !profile.allergies.includes("none")) {
-    for (const allergy of profile.allergies) {
-      const mapped = ALLERGY_INGREDIENT_MAP[allergy];
-      if (mapped) excludes.push(...mapped);
-    }
-  }
-
-  // From allergiesOther
-  if (profile.allergiesOther) {
-    excludes.push(
-      ...profile.allergiesOther
-        .split(",")
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean)
-    );
-  }
-
-  // From food avoidances
-  if (profile.foodAvoidances) {
-    excludes.push(
-      ...profile.foodAvoidances
-        .split(",")
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean)
-    );
-  }
+  const excludes: string[] = personalExclusions(profile);
 
   // From life stage medical guidelines
   const targets = getNutritionalTargets(

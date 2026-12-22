@@ -13,7 +13,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  Leaf,
   Shield,
   Star,
   Loader2,
@@ -57,15 +56,15 @@ interface CheckboxGridProps {
 
 /** A labelled multi-select rendered as a grid of checkboxes. */
 const CheckboxGrid = ({ options, selected, columns, onToggle }: CheckboxGridProps) => (
-  <div className={`grid ${columns === 1 ? "grid-cols-1" : "grid-cols-2"} gap-2 mt-2`}>
+  <div className={`grid gap-x-4 ${columns === 1 ? "" : "sm:grid-cols-2"}`}>
     {options.map((option) => (
-      <div key={option} className="flex items-center space-x-2">
+      <div key={option} className="flex min-h-10 items-center gap-2.5">
         <Checkbox
           id={option}
           checked={selected.includes(option)}
           onCheckedChange={(checked) => onToggle(option, checked as boolean)}
         />
-        <Label htmlFor={option} className="text-sm">
+        <Label htmlFor={option} className="flex-1 cursor-pointer py-2 text-subhead font-normal">
           {option}
         </Label>
       </div>
@@ -81,22 +80,22 @@ const CheckboxGrid = ({ options, selected, columns, onToggle }: CheckboxGridProp
  * claim. A human still has to approve the doctor server-side.
  */
 const TestDoctorIds = () => (
-  <Alert className="mb-4 border-plum-200 bg-plum-50">
+  <Alert className="border-transparent bg-lilac-soft">
     <AlertTriangle className="w-4 h-4" />
     <AlertDescription>
       <div className="text-sm">
-        <p className="font-medium text-plum-700 mb-2">Test Doctor License Numbers:</p>
-        <div className="grid grid-cols-1 gap-1 text-plum-600 text-xs">
+        <p className="font-medium text-foreground mb-2">Test Doctor License Numbers:</p>
+        <div className="grid grid-cols-1 gap-1 text-foreground-secondary text-caption1">
           {Object.entries(MOCK_LICENSE_REGISTRY).map(([number, entry]) => (
             <div key={number}>
               <code>{number}</code> - {entry.doctorName}
               {!entry.isValid && (
-                <span className="text-plum-500"> (rejected: {entry.status})</span>
+                <span className="text-foreground-secondary"> (rejected: {entry.status})</span>
               )}
             </div>
           ))}
         </div>
-        <p className="text-plum-500 text-xs mt-2">
+        <p className="text-foreground-secondary text-caption1 mt-2">
           Passing this check records your claim only. Your account stays pending
           until it is verified.
         </p>
@@ -138,8 +137,8 @@ const DoctorSignupSteps = ({
   switch (step) {
     case 1:
       return (
-        <div className="space-y-4">
-          <div className="text-center mb-4">
+        <div className="space-y-5">
+          <div>
             <h3 className="text-title3">Basic Information</h3>
             <p className="text-subhead text-muted-foreground">Let's start with your basic details</p>
           </div>
@@ -156,10 +155,9 @@ const DoctorSignupSteps = ({
 
     case 2:
       return (
-        <div className="space-y-4">
-          <div className="text-center mb-4">
-            <h3 className="text-title3 flex items-center justify-center gap-2">
-              <Shield className="w-5 h-5" />
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-title3">
               License Verification
             </h3>
             <p className="text-subhead text-muted-foreground">Verify your medical credentials</p>
@@ -167,7 +165,7 @@ const DoctorSignupSteps = ({
 
           <TestDoctorIds />
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="medicalCouncil">Medical Council *</Label>
             <Select
               value={verificationData.medicalCouncil}
@@ -186,9 +184,9 @@ const DoctorSignupSteps = ({
             </Select>
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="licenseNumber">Medical License Number *</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 id="licenseNumber"
                 value={verificationData.licenseNumber}
@@ -211,12 +209,12 @@ const DoctorSignupSteps = ({
               >
                 {isVerifyingLicense ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className="animate-spin" />
                     Verifying...
                   </>
                 ) : (
                   <>
-                    <Shield className="w-4 h-4 mr-2" />
+                    <Shield />
                     Verify
                   </>
                 )}
@@ -231,13 +229,13 @@ const DoctorSignupSteps = ({
             <Alert
               className={
                 verificationResult.isValid
-                  ? "border-rose-200 bg-rose-50"
+                  ? "border-transparent bg-leaf-soft"
                   : "border-destructive/30 bg-destructive/5"
               }
             >
               <div className="flex items-start gap-2">
                 {verificationResult.isValid ? (
-                  <CheckCircle className="w-4 h-4 text-rose-500" />
+                  <CheckCircle className="w-4 h-4 text-success" />
                 ) : (
                   <XCircle className="w-4 h-4 text-destructive" />
                 )}
@@ -245,10 +243,10 @@ const DoctorSignupSteps = ({
                   <AlertDescription>
                     {verificationResult.isValid ? (
                       <div>
-                        <p className="font-medium text-rose-700">
+                        <p className="font-medium text-foreground">
                           License Verified Successfully
                         </p>
-                        <div className="mt-2 text-sm text-rose-600">
+                        <div className="mt-2 text-sm text-foreground-secondary">
                           <p>
                             <strong>Doctor:</strong> {verificationResult.doctorName}
                           </p>
@@ -275,7 +273,7 @@ const DoctorSignupSteps = ({
             </Alert>
           )}
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="medicalDegree">Medical Degree *</Label>
             <Select
               value={verificationData.medicalDegree}
@@ -294,7 +292,7 @@ const DoctorSignupSteps = ({
             </Select>
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="graduationYear">Graduation Year *</Label>
             <Input
               id="graduationYear"
@@ -312,10 +310,9 @@ const DoctorSignupSteps = ({
 
     case 3:
       return (
-        <div className="space-y-4">
-          <div className="text-center mb-4">
-            <h3 className="text-title3 flex items-center justify-center gap-2">
-              <Leaf className="w-5 h-5" />
+        <div className="space-y-5">
+          <div>
+            <h3 className="text-title3">
               Ayurvedic Expertise
             </h3>
             <p className="text-subhead text-muted-foreground">
@@ -323,7 +320,7 @@ const DoctorSignupSteps = ({
             </p>
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="ayurvedicCertification">Ayurvedic Certification</Label>
             <Input
               id="ayurvedicCertification"
@@ -333,7 +330,7 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label>Specialization Areas</Label>
             <CheckboxGrid
               options={SPECIALIZATION_OPTIONS}
@@ -345,7 +342,7 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="traditionalTraining">Traditional Training Background</Label>
             <Textarea
               id="traditionalTraining"
@@ -356,7 +353,7 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="yearsOfExperience">Years of Experience *</Label>
             <Input
               id="yearsOfExperience"
@@ -378,13 +375,13 @@ const DoctorSignupSteps = ({
       const BadgeIcon = BADGE_ICONS[badge.tone];
 
       return (
-        <div className="space-y-4">
-          <div className="text-center mb-4">
+        <div className="space-y-5">
+          <div>
             <h3 className="text-title3">Practice Details</h3>
             <p className="text-subhead text-muted-foreground">Complete your professional profile</p>
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="clinicName">Clinic/Practice Name *</Label>
             <Input
               id="clinicName"
@@ -395,7 +392,7 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="clinicAddress">Clinic Address</Label>
             <Textarea
               id="clinicAddress"
@@ -406,7 +403,7 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="consultationFee">Consultation Fee (₹)</Label>
             <Input
               id="consultationFee"
@@ -418,7 +415,7 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label>Languages Spoken</Label>
             <CheckboxGrid
               options={LANGUAGE_OPTIONS}
@@ -428,7 +425,7 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label>Special Conditions Treated</Label>
             <CheckboxGrid
               options={CONDITION_OPTIONS}
@@ -440,7 +437,7 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div>
+          <div className="space-y-1.5">
             <Label>Consultation Modes Available</Label>
             <CheckboxGrid
               options={CONSULTATION_MODE_OPTIONS}
@@ -452,15 +449,15 @@ const DoctorSignupSteps = ({
             />
           </div>
 
-          <div className="mt-6 p-4 bg-muted/50 rounded-xl border">
+          <div className="rounded-2xl bg-muted p-5">
             <h4 className="font-medium mb-3">Profile Verification Status</h4>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-sm">Verification Score:</span>
                 <div className="flex items-center gap-2">
-                  <div className="w-24 bg-muted rounded-full h-2">
+                  <div className="w-24 bg-card rounded-full h-2">
                     <div
-                      className="bg-plum-600 h-2 rounded-full transition-[width] duration-sweep ease-ios-smooth"
+                      className="bg-primary h-2 rounded-full transition-[width] duration-sweep ease-ios-smooth"
                       style={{ width: `${score}%` }}
                     />
                   </div>

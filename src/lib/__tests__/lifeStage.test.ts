@@ -58,7 +58,16 @@ describe("every stage is renderable", () => {
 
 describe("describeLifeStage", () => {
   it("qualifies pregnancy with the trimester when there is one", () => {
-    expect(describeLifeStage("pregnancy", "2")).toBe("Pregnancy · T2");
+    expect(describeLifeStage("pregnancy", "2")).toBe("Pregnancy, second trimester");
+  });
+
+  it("reads the word form the questionnaire saves", () => {
+    // This used to render as "Pregnancy · Tsecond".
+    expect(describeLifeStage("pregnancy", "second")).toBe("Pregnancy, second trimester");
+  });
+
+  it("ignores a trimester it does not recognise", () => {
+    expect(describeLifeStage("pregnancy", "unknown")).toBe("Pregnancy");
   });
 
   it("omits the trimester when it is not recorded", () => {
@@ -69,7 +78,7 @@ describe("describeLifeStage", () => {
 
   it("never attaches a trimester to a stage that cannot have one", () => {
     // A stale trimester left on the record after a birth must not produce
-    // "Postpartum · T3".
+    // "Postpartum, third trimester".
     expect(describeLifeStage("postpartum", "3")).toBe("Postpartum");
     expect(describeLifeStage("menopause", "1")).toBe("Menopause");
     expect(describeLifeStage("not_applicable", "2")).toBe("General wellness");

@@ -105,10 +105,10 @@ export const buildPcosInsight = ({
       key: "pregnancy-first",
       label: "Pregnancy takes precedence",
       detail:
-        "She is pregnant as well as managing PCOD/PCOS, so her plan follows the pregnancy targets and nothing here restricts her intake. What carries over is the low-glycaemic emphasis — PCOS is the largest single risk factor for gestational diabetes — and the iron focus.",
+        "This is a pregnancy as well as PCOD/PCOS, so the plan follows the pregnancy targets and nothing here restricts how much is eaten. The low-glycaemic emphasis stays, because PCOS is the largest single risk factor for gestational diabetes, and so does the iron focus.",
     });
     notes.push(
-      "Pregnancy targets apply — PCOS adjustments are limited to food quality, never restriction"
+      "Pregnancy targets apply. PCOS adjustments are limited to food quality, never restriction"
     );
   }
 
@@ -118,17 +118,17 @@ export const buildPcosInsight = ({
     // weight is managed by an obstetrician against her booking weight, not by
     // a diet generator reading a home scale. Deliberately silent here.
     gaps.push(
-      "Weight is not used to tune a pregnancy plan — gestational weight gain belongs with her obstetrician."
+      "Weight isn't used to tune a pregnancy plan. Weight gain in pregnancy is for the obstetrician to judge."
     );
   } else if (weight.latest === null) {
-    gaps.push("No weight logged yet — the calorie target is the population default.");
+    gaps.push("No weight logged yet, so the calorie target is the population default.");
   } else if (needsWeightReduction(weight)) {
     calorieDelta -= WEIGHT_LOSS_DEFICIT_KCAL;
     drivers.push({
       key: "weight-reduction",
       label: weight.isRapidGain ? "Gaining weight" : "Weight in the reduction range",
       detail: weight.isRapidGain
-        ? `Up ${weight.changeKgPerMonth} kg/month recently. A modest ${WEIGHT_LOSS_DEFICIT_KCAL} kcal/day deficit with a low-glycaemic pattern, not a crash diet — sharp restriction raises cortisol and makes PCOS worse.`
+        ? `Up ${weight.changeKgPerMonth} kg/month recently. A modest ${WEIGHT_LOSS_DEFICIT_KCAL} kcal/day deficit with a low-glycaemic pattern, not a crash diet. Sharp restriction raises cortisol and makes PCOS worse.`
         : `BMI ${weight.bmi} sits in the ${weight.band} range. Losing 5% of body weight is the intervention with the strongest evidence for restoring ovulation, so the plan runs a ${WEIGHT_LOSS_DEFICIT_KCAL} kcal/day deficit.`,
     });
     notes.push(
@@ -141,9 +141,9 @@ export const buildPcosInsight = ({
     drivers.push({
       key: "underweight",
       label: "Underweight",
-      detail: `BMI ${weight.bmi}. Lean PCOS is real and does not want a deficit — the plan adds calories from nutrient-dense food rather than restricting.`,
+      detail: `BMI ${weight.bmi}. Lean PCOS is real and does not want a deficit. The plan adds calories from nutrient-dense food rather than restricting.`,
     });
-    notes.push("Calorie target raised — lean PCOS is managed by food quality, not restriction");
+    notes.push("Calorie target raised. Lean PCOS is managed by food quality, not restriction");
     focusIngredients.push("almond", "date", "banana", "peanut", "sesame", "ghee");
   } else if (weight.trend === "losing") {
     drivers.push({
@@ -155,10 +155,10 @@ export const buildPcosInsight = ({
 
   // --- Cycles -------------------------------------------------------------
   if (cycles.cycleCount === 0) {
-    gaps.push("No cycles logged yet — log a couple of periods to tune this properly.");
+    gaps.push("No cycles logged yet. Log a couple of periods to tune this properly.");
   } else if (cycles.regularity === "insufficient-data") {
     gaps.push(
-      `Only ${cycles.cycleCount} cycle${cycles.cycleCount === 1 ? "" : "s"} logged — three is the point a regularity verdict means anything.`
+      `Only ${cycles.cycleCount} cycle${cycles.cycleCount === 1 ? "" : "s"} logged. Regularity can be judged from three.`
     );
   }
 
@@ -170,7 +170,7 @@ export const buildPcosInsight = ({
         "Long gaps between periods point at cycles that aren't ovulating, which is the insulin-resistance end of PCOS. The plan leans hard on low-glycaemic carbohydrate, fibre at every meal, and the spices with the best insulin-sensitivity evidence.",
     });
     notes.push(
-      "Cycle log shows infrequent or missed periods — low glycaemic load prioritised over calorie count"
+      "Cycle log shows infrequent or missed periods, so low glycaemic load prioritised over calorie count"
     );
     focusIngredients.push(
       "cinnamon",
@@ -191,7 +191,7 @@ export const buildPcosInsight = ({
         "Bleeding this often or this heavily costs iron faster than an ordinary diet replaces it. Iron-rich food is weighted up and paired with vitamin C, which is what actually gets plant iron absorbed.",
     });
     notes.push(
-      "Iron intake prioritised and paired with vitamin C — the cycle log shows heavy, prolonged or frequent bleeding"
+      "Iron intake prioritised and paired with vitamin C, because the cycle log shows heavy, prolonged or frequent bleeding"
     );
     focusIngredients.push(
       "spinach",
@@ -207,7 +207,7 @@ export const buildPcosInsight = ({
   }
 
   if (cycles.shortCycles > 0 && cycles.twiceInAMonth === 0) {
-    notes.push("Short cycles logged — iron and B12 kept high across the plan");
+    notes.push("Short cycles logged, so iron and B12 kept high across the plan");
     focusIngredients.push("spinach", "egg", "yogurt");
   }
 
@@ -218,10 +218,10 @@ export const buildPcosInsight = ({
     drivers.push({
       key: "sedentary",
       label: "Little movement logged",
-      detail: `${activity.avgMinutesPerDay} min/day on average. The calorie band assumes a sedentary week, and the plan lifts protein and fibre so the deficit is felt as fullness rather than hunger. Movement is the other half of insulin sensitivity — the exercise tracker has the specifics.`,
+      detail: `${activity.avgMinutesPerDay} min/day on average. The calorie band assumes a sedentary week, and the plan lifts protein and fibre so the deficit is felt as fullness rather than hunger. Movement is the other half of insulin sensitivity. The exercise tracker has the specifics.`,
     });
     notes.push(
-      "Calorie band assumes a sedentary week — revise upward as her activity log fills in"
+      "Calorie band assumes a sedentary week. Revise it upward as the activity log fills in"
     );
     focusIngredients.push("lentil", "paneer", "egg", "oat");
   } else if (activity.avgMinutesPerDay >= ACTIVE_MINUTES) {
@@ -249,7 +249,7 @@ export const buildPcosInsight = ({
         "PCOS acne is androgen-driven and responds to the same insulin-facing changes. Omega-3 and zinc go up; milk comes out for a trial period, since skim milk in particular is the dairy most consistently linked with acne.",
     });
     notes.push(
-      "Skin log shows active acne — omega-3 and zinc prioritised, milk excluded for a three-week trial"
+      "Skin log shows active acne, so omega-3 and zinc prioritised, milk excluded for a three-week trial"
     );
     focusIngredients.push("flaxseed", "chia", "walnut", "pumpkin seed", "turmeric", "green tea");
     avoidIngredients.push("milk", "skim milk", "whey", "fried");
@@ -258,8 +258,8 @@ export const buildPcosInsight = ({
   const hasEnoughData = drivers.length > 0;
 
   const summary = hasEnoughData
-    ? drivers.map((d) => d.label).join(" · ")
-    : "Not enough logged yet to tune the plan — it will use the standard PCOS targets.";
+    ? `${drivers.map((d) => d.label).join(". ")}.`
+    : "Not enough logged yet to tune the plan, so it will use the standard PCOS targets.";
 
   // A food ruled out by one driver stays out even if another wanted it in —
   // ghee is added for lean PCOS and removed for weight reduction, and the

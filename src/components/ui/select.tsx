@@ -229,13 +229,13 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttrib
           }
         }}
         className={cn(
-          "flex h-10 w-full items-center justify-between rounded-xl border border-input bg-background-elevated px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
+          "flex h-control w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-input bg-card px-3.5 py-2 text-left text-sm text-foreground transition-[border-color,box-shadow] duration-quick focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
           className,
         )}
         {...props}
       >
         {children}
-        <ChevronDown className="h-4 w-4 opacity-50" />
+        <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
       </button>
     );
   },
@@ -353,7 +353,7 @@ const SelectContent = React.forwardRef<HTMLDivElement, SelectContentProps>(
         role="listbox"
         style={{ ...styles, minWidth: triggerWidth || undefined }}
         className={cn(
-          "glass z-50 min-w-[8rem] overflow-hidden rounded-2xl shadow-lg text-popover-foreground",
+          "glass z-50 min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl shadow-lg text-popover-foreground",
           floatingSurfaceMotion("bottom-start", styles),
           className,
         )}
@@ -407,7 +407,7 @@ const SelectItem = React.forwardRef<HTMLDivElement, SelectItemProps>(
           triggerRef.current?.focus();
         }}
         className={cn(
-          "relative flex w-full cursor-default select-none items-center rounded-xl py-2 pl-8 pr-3 text-sm outline-none hover:bg-accent-soft focus:bg-accent-soft",
+          "relative flex w-full cursor-default select-none items-center rounded-lg py-2.5 pl-8 pr-3 text-sm outline-none hover:bg-accent-soft focus:bg-accent-soft",
           disabled && "pointer-events-none opacity-50",
           className,
         )}

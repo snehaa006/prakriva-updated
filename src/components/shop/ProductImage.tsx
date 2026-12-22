@@ -49,7 +49,7 @@ export function ProductImage({
   return (
     <div
       className={cn(
-        "relative isolate overflow-hidden bg-accent-soft",
+        "relative isolate overflow-hidden bg-secondary",
         "aspect-[4/3] w-full",
         className,
       )}
@@ -72,7 +72,7 @@ export function ProductImage({
       ) : (
         // Decorative: the tile always names the product in text beside this,
         // so a screen reader announcing the shelf glyph too is just noise.
-        <span className="flex h-full w-full items-center justify-center text-primary/70">
+        <span className="flex h-full w-full items-center justify-center text-foreground-secondary">
           <Icon className="h-8 w-8" aria-hidden="true" />
         </span>
       )}

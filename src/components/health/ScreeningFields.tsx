@@ -7,7 +7,6 @@ import React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
 import {
   Select,
@@ -21,6 +20,7 @@ import {
   SYMPTOM_LABELS,
   SymptomKey,
 } from "@/types/diseaseDetection";
+import { cn } from "@/lib/utils";
 import { MEASUREMENT_RANGES, type FieldRange } from "@/lib/screeningValidation";
 
 /** Applies one field change to the screening form. */
@@ -41,9 +41,15 @@ export const BoolField: React.FC<{
   checked: boolean;
   onChange: (value: boolean) => void;
 }> = ({ id, label, checked, onChange }) => (
-  <div className="flex items-center space-x-2">
-    <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} />
-    <Label htmlFor={id} className="text-sm font-normal cursor-pointer">
+  // The whole row is the target, so it can be hit with a thumb.
+  <div
+    className={cn(
+      "flex min-h-12 items-center gap-3 rounded-2xl pl-4 pr-3 transition-colors",
+      checked ? "bg-tile-rose" : "bg-secondary",
+    )}
+  >
+    <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="h-5 w-5 rounded-[6px] border-border-strong bg-card" />
+    <Label htmlFor={id} className="flex-1 cursor-pointer py-3 text-footnote font-medium leading-snug">
       {label}
     </Label>
   </div>
@@ -81,8 +87,8 @@ export const NumberField: React.FC<{
     (value < range.min || value > range.max);
 
   return (
-    <div className="space-y-1">
-      <Label htmlFor={id} className="text-xs text-muted-foreground">
+    <div className="space-y-2">
+      <Label htmlFor={id} className="text-footnote font-medium">
         {label}
       </Label>
       <Input
@@ -98,7 +104,7 @@ export const NumberField: React.FC<{
         onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
       />
       {invalid && (
-        <p className="text-xs text-destructive">
+        <p className="text-caption1 text-destructive">
           Enter a value between {range.min} and {range.max}
           {range.unit ? ` ${range.unit}` : ""}.
         </p>
@@ -117,7 +123,7 @@ export const ScaleField: React.FC<{
 }> = ({ label, value, max, onChange, hint }) => (
   <div className="space-y-2">
     <div className="flex items-center justify-between">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
+      <Label className="text-footnote font-medium">{label}</Label>
       <span className="text-sm font-medium">
         {value}/{max}
       </span>
@@ -129,20 +135,20 @@ export const ScaleField: React.FC<{
       step={1}
       onValueChange={([v]) => onChange(v)}
     />
-    {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    {hint && <p className="text-footnote text-foreground-secondary">{hint}</p>}
   </div>
 );
 
 /**
  * Age, trimester and pregnancy counts.
  *
- * `variant="clinician"` adds BMI and blood pressure — measurements taken at the
+ * `variant="clinician"` adds BMI and blood pressure, measurements taken at the
  * clinic rather than things a patient reports from memory.
  */
 export const BasicsSection: React.FC<
   SectionProps & { variant?: "patient" | "clinician" }
 > = ({ form, update, variant = "clinician" }) => (
-  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+  <div className="grid grid-cols-2 items-end gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4">
     <NumberField
       id="age"
       label="Age (years)"
@@ -150,8 +156,8 @@ export const BasicsSection: React.FC<
       onChange={(v) => update("age", (v ?? 28) as number)}
       placeholder="28"
     />
-    <div className="space-y-1">
-      <Label className="text-xs text-muted-foreground">Trimester</Label>
+    <div className="space-y-2">
+      <Label className="text-footnote font-medium">Trimester</Label>
       <Select
         value={form.trimester}
         onValueChange={(v) => update("trimester", v as ScreeningInput["trimester"])}
@@ -172,7 +178,7 @@ export const BasicsSection: React.FC<
       label="Weeks pregnant"
       value={form.gestational_week}
       onChange={(v) => update("gestational_week", v)}
-      placeholder="e.g. 24"
+      placeholder="24"
     />
     <NumberField
       id="gravida"
@@ -227,7 +233,7 @@ export const computeBmi = (
 };
 
 /**
- * The measurements a patient can report at each health check — weight (turned
+ * The measurements a patient can report at each health check, weight (turned
  * into BMI with the height captured at onboarding), haemoglobin and blood
  * pressure. These feed the maternal anaemia / pregnancy-risk model.
  */
@@ -241,13 +247,13 @@ export const MaternalVitalsSection: React.FC<{
   const bmi = computeBmi(heightCm, weightKg);
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 items-end gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4">
         <NumberField
           id="gestational_week"
           label="Weeks pregnant"
           value={form.gestational_week}
           onChange={(v) => update("gestational_week", v)}
-          placeholder="e.g. 24"
+          placeholder="24"
           range={MEASUREMENT_RANGES.gestational_week}
         />
         <NumberField
@@ -256,17 +262,17 @@ export const MaternalVitalsSection: React.FC<{
           step="0.1"
           value={weightKg}
           onChange={onWeightKg}
-          placeholder="e.g. 62"
+          placeholder="62"
           range={{ label: "Weight", min: 30, max: 250, unit: "kg" }}
         />
-        <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">BMI (calculated)</Label>
-          <div className="flex h-10 items-center rounded-md border border-input bg-muted/40 px-3 text-sm">
+        <div className="space-y-2">
+          <Label className="text-footnote font-medium">BMI (calculated)</Label>
+          <div className="flex min-h-control items-center rounded-2xl bg-secondary px-4 text-footnote">
             {bmi !== null ? (
               bmi
             ) : (
               <span className="text-muted-foreground">
-                {heightCm ? "Enter weight" : "Add height in your questionnaire"}
+                {heightCm ? "Add your weight" : "Needs your height"}
               </span>
             )}
           </div>
@@ -277,7 +283,7 @@ export const MaternalVitalsSection: React.FC<{
           step="0.1"
           value={form.hemoglobin}
           onChange={(v) => update("hemoglobin", v)}
-          placeholder="e.g. 11.5"
+          placeholder="11.5"
           range={MEASUREMENT_RANGES.hemoglobin}
         />
         <NumberField
@@ -285,7 +291,7 @@ export const MaternalVitalsSection: React.FC<{
           label="Systolic BP (mmHg)"
           value={form.bp_systolic}
           onChange={(v) => update("bp_systolic", v)}
-          placeholder="e.g. 118"
+          placeholder="118"
           range={MEASUREMENT_RANGES.bp_systolic}
         />
         <NumberField
@@ -293,7 +299,7 @@ export const MaternalVitalsSection: React.FC<{
           label="Diastolic BP (mmHg)"
           value={form.bp_diastolic}
           onChange={(v) => update("bp_diastolic", v)}
-          placeholder="e.g. 76"
+          placeholder="76"
           range={MEASUREMENT_RANGES.bp_diastolic}
         />
       </div>
@@ -303,36 +309,32 @@ export const MaternalVitalsSection: React.FC<{
         checked={form.iron_supplement}
         onChange={(v) => update("iron_supplement", v)}
       />
-      <p className="text-xs text-muted-foreground">
-        Enter the most recent readings from your antenatal check-up. Leave a field
-        blank if you do not have it — the check still runs on what you provide.
-      </p>
     </div>
   );
 };
 
 /**
  * Blood-test values from a recent antenatal panel, feeding the gestational
- * diabetes model. All optional — a missing value is filled with the population
+ * diabetes model. All optional, a missing value is filled with the population
  * median and the result says so, rather than blocking the check.
  */
 export const BloodResultsSection: React.FC<SectionProps> = ({ form, update }) => (
   <div className="space-y-4">
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 items-end gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4">
       <NumberField
         id="hba1c"
         label="HbA1c (%)"
         step="0.1"
         value={form.hba1c}
         onChange={(v) => update("hba1c", v)}
-        placeholder="e.g. 5.2"
+        placeholder="5.2"
       />
       <NumberField
         id="hdl"
         label="HDL cholesterol (mg/dL)"
         value={form.hdl}
         onChange={(v) => update("hdl", v)}
-        placeholder="e.g. 55"
+        placeholder="55"
         range={MEASUREMENT_RANGES.hdl}
       />
       <NumberField
@@ -340,13 +342,13 @@ export const BloodResultsSection: React.FC<SectionProps> = ({ form, update }) =>
         label="Triglycerides (mg/dL)"
         value={form.triglycerides}
         onChange={(v) => update("triglycerides", v)}
-        placeholder="e.g. 150"
+        placeholder="150"
         range={MEASUREMENT_RANGES.triglycerides}
       />
     </div>
-    <p className="text-xs text-muted-foreground">
+    <p className="text-footnote text-foreground-secondary">
       From your most recent blood test report. Leave blank if you do not have
-      them — your diabetes risk is still estimated from everything else.
+      them, your diabetes risk is still estimated from everything else.
     </p>
   </div>
 );
@@ -358,7 +360,7 @@ export const BloodResultsSection: React.FC<SectionProps> = ({ form, update }) =>
  */
 export const DiabetesRiskFactorsSection: React.FC<SectionProps> = ({ form, update }) => (
   <div className="space-y-4">
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
       <BoolField
         id="patient_prior_gdm"
         label="Gestational diabetes in a previous pregnancy"
@@ -402,7 +404,7 @@ export const DiabetesRiskFactorsSection: React.FC<SectionProps> = ({ form, updat
         onChange={(v) => update("sedentary_lifestyle", v)}
       />
     </div>
-    <p className="text-xs text-muted-foreground">
+    <p className="text-footnote text-foreground-secondary">
       Leave anything unticked that does not apply to you.
     </p>
   </div>
@@ -415,14 +417,14 @@ export const DiabetesRiskFactorsSection: React.FC<SectionProps> = ({ form, updat
  */
 export const ThyroidSection: React.FC<SectionProps> = ({ form, update }) => (
   <div className="space-y-4">
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 items-end gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4">
       <NumberField
         id="tsh_thyroid"
         label="TSH (mIU/L)"
         step="0.01"
         value={form.tsh}
         onChange={(v) => update("tsh", v)}
-        placeholder="e.g. 2.1"
+        placeholder="2.1"
       />
       <NumberField
         id="t3_thyroid"
@@ -430,7 +432,7 @@ export const ThyroidSection: React.FC<SectionProps> = ({ form, update }) => (
         step="0.01"
         value={form.t3}
         onChange={(v) => update("t3", v)}
-        placeholder="e.g. 2.0"
+        placeholder="2.0"
       />
       <NumberField
         id="tt4"
@@ -438,7 +440,7 @@ export const ThyroidSection: React.FC<SectionProps> = ({ form, update }) => (
         step="0.1"
         value={form.tt4}
         onChange={(v) => update("tt4", v)}
-        placeholder="e.g. 103"
+        placeholder="103"
       />
       <NumberField
         id="t4u"
@@ -446,7 +448,7 @@ export const ThyroidSection: React.FC<SectionProps> = ({ form, update }) => (
         step="0.01"
         value={form.t4u}
         onChange={(v) => update("t4u", v)}
-        placeholder="e.g. 0.97"
+        placeholder="0.97"
       />
       <NumberField
         id="fti"
@@ -454,11 +456,10 @@ export const ThyroidSection: React.FC<SectionProps> = ({ form, update }) => (
         step="0.1"
         value={form.fti}
         onChange={(v) => update("fti", v)}
-        placeholder="e.g. 107"
+        placeholder="107"
       />
     </div>
-    <Separator />
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
       <BoolField
         id="on_thyroxine"
         label="Taking thyroxine"
@@ -538,8 +539,8 @@ export const ThyroidSection: React.FC<SectionProps> = ({ form, update }) => (
         onChange={(v) => update("psych_history", v)}
       />
     </div>
-    <p className="text-xs text-muted-foreground">
-      TSH alone is enough to run the check — the other values sharpen it.
+    <p className="text-footnote text-foreground-secondary">
+      TSH alone is enough to run the check, the other values sharpen it.
     </p>
   </div>
 );
@@ -551,14 +552,14 @@ export const ThyroidSection: React.FC<SectionProps> = ({ form, update }) => (
  */
 export const PreeclampsiaSection: React.FC<SectionProps> = ({ form, update }) => (
   <div className="space-y-4">
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 items-end gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4">
       <NumberField
         id="fetal_weight_kg"
         label="Baby's estimated weight (kg)"
         step="0.01"
         value={form.fetal_weight_kg}
         onChange={(v) => update("fetal_weight_kg", v)}
-        placeholder="e.g. 1.4"
+        placeholder="1.4"
       />
       <NumberField
         id="amniotic_fluid_cm"
@@ -566,10 +567,10 @@ export const PreeclampsiaSection: React.FC<SectionProps> = ({ form, update }) =>
         step="0.1"
         value={form.amniotic_fluid_cm}
         onChange={(v) => update("amniotic_fluid_cm", v)}
-        placeholder="e.g. 13"
+        placeholder="13"
       />
-      <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">Protein in urine</Label>
+      <div className="space-y-2">
+        <Label className="text-footnote font-medium">Protein in urine</Label>
         <Select
           value={form.proteinuria}
           onValueChange={(v) => update("proteinuria", v as ScreeningInput["proteinuria"])}
@@ -585,8 +586,7 @@ export const PreeclampsiaSection: React.FC<SectionProps> = ({ form, update }) =>
         </Select>
       </div>
     </div>
-    <Separator />
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
       <BoolField
         id="hypertension_history"
         label="History of high blood pressure"
@@ -600,8 +600,8 @@ export const PreeclampsiaSection: React.FC<SectionProps> = ({ form, update }) =>
         onChange={(v) => update("diabetes", v)}
       />
     </div>
-    <p className="text-xs text-muted-foreground">
-      The scan values come from your latest ultrasound report — leave them blank
+    <p className="text-footnote text-foreground-secondary">
+      The scan values come from your latest ultrasound report, leave them blank
       if you do not have it.
     </p>
   </div>
@@ -630,8 +630,7 @@ export const SymptomsSection: React.FC<SectionProps> = ({ form, update }) => {
           />
         ))}
       </div>
-      <Separator />
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <BoolField
           id="weight_gain"
           label="Unexplained weight gain"
@@ -777,28 +776,28 @@ export const ScalesSection: React.FC<SectionProps> = ({ form, update }) => (
       value={form.stress_level}
       max={3}
       onChange={(v) => update("stress_level", v)}
-      hint="0 minimal · 3 severe"
+      hint="0 minimal, 3 severe"
     />
     <ScaleField
       label="Sleep disturbance"
       value={form.sleep_disturbance}
       max={3}
       onChange={(v) => update("sleep_disturbance", v)}
-      hint="0 none · 3 severe"
+      hint="0 none, 3 severe"
     />
     <ScaleField
       label="Low mood symptoms"
       value={form.mood_symptoms}
       max={7}
       onChange={(v) => update("mood_symptoms", v)}
-      hint="0 none · 7 severe"
+      hint="0 none, 7 severe"
     />
     <ScaleField
       label="Social support"
       value={form.social_support}
       max={5}
       onChange={(v) => update("social_support", v)}
-      hint="0 low · 5 high"
+      hint="0 low, 5 high"
     />
     <ScaleField
       label="Edinburgh Postnatal Depression Scale (EPDS)"
@@ -819,7 +818,7 @@ export const ScalesSection: React.FC<SectionProps> = ({ form, update }) => (
 
 /** Laboratory values, entered by the clinician from a report. */
 export const LabsSection: React.FC<SectionProps> = ({ form, update }) => (
-  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+  <div className="grid grid-cols-2 items-end gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4">
     <NumberField
       id="hemoglobin"
       label="Haemoglobin (g/dL)"
@@ -902,8 +901,8 @@ export const LabsSection: React.FC<SectionProps> = ({ form, update }) => (
       value={form.urine_wbc}
       onChange={(v) => update("urine_wbc", v)}
     />
-    <div className="space-y-1">
-      <Label className="text-xs text-muted-foreground">Urine nitrite</Label>
+    <div className="space-y-2">
+      <Label className="text-footnote font-medium">Urine nitrite</Label>
       <Select
         value={form.urine_nitrite}
         onValueChange={(v) =>
@@ -920,8 +919,8 @@ export const LabsSection: React.FC<SectionProps> = ({ form, update }) => (
         </SelectContent>
       </Select>
     </div>
-    <div className="space-y-1">
-      <Label className="text-xs text-muted-foreground">Proteinuria</Label>
+    <div className="space-y-2">
+      <Label className="text-footnote font-medium">Proteinuria</Label>
       <Select
         value={form.proteinuria}
         onValueChange={(v) => update("proteinuria", v as ScreeningInput["proteinuria"])}

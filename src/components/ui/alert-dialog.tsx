@@ -164,9 +164,10 @@ const AlertDialogContent = React.forwardRef<HTMLDivElement, AlertDialogContentPr
     return createPortal(
       <dialog
         ref={dialogRef}
+        role="alertdialog"
         data-visible={visible}
         className={cn(
-          "m-auto max-w-lg w-full rounded-2xl border border-border bg-card p-6 shadow-xl backdrop:bg-foreground/40 backdrop:backdrop-blur-sm",
+          "m-auto flex w-[calc(100%-1.5rem)] max-w-md flex-col gap-5 rounded-3xl bg-card p-5 text-card-foreground shadow-xl backdrop:bg-night/50 sm:p-6",
           "transition-[opacity,transform] will-change-[opacity,transform]",
           visible
             ? "opacity-100 scale-100 translate-y-0 duration-settle ease-ios-spring"
@@ -184,12 +185,12 @@ const AlertDialogContent = React.forwardRef<HTMLDivElement, AlertDialogContentPr
 AlertDialogContent.displayName = "AlertDialogContent";
 
 const AlertDialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-2 text-center sm:text-left", className)} {...props} />
+  <div className={cn("flex flex-col space-y-2 text-left", className)} {...props} />
 );
 AlertDialogHeader.displayName = "AlertDialogHeader";
 
 const AlertDialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+  <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
 );
 AlertDialogFooter.displayName = "AlertDialogFooter";
 

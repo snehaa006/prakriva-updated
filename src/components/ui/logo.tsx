@@ -53,8 +53,8 @@ const sources: Record<LogoVariant, string> = {
  * declared here or every `ink` logo collapses to a square.
  */
 const ratios: Record<LogoVariant, string> = {
-  butterfly: "936 / 676",
-  wordmark: "4344 / 1452",
+  butterfly: "599 / 445",
+  wordmark: "866 / 193",
   badge: "288 / 266",
 };
 

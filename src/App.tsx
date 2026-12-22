@@ -23,14 +23,12 @@ import AppointmentScheduler from "./pages/doctor/AppointmentScheduler";
 // PatientAlerts, CommunicationPortal, PatientFeedback, TeamManagement removed —
 // these had routes but no sidebar entries, so they were unreachable in normal use.
 import FoodExplorer from "./pages/doctor/FoodExplorer";
-import RecipeBuilder from "./pages/doctor/RecipeBuilder";
+import PlanBuilder from "./pages/doctor/PlanBuilder";
 import DietChart from "./pages/doctor/DietChart";
-import DiseaseDetection from "./pages/doctor/DiseaseDetection";
+import PatientAnalysis from "./pages/doctor/PatientAnalysis";
 import HealthRisks from "./pages/patient/HealthRisks";
 import NotFound from "./pages/NotFound";
 import Questionnaire from "./pages/patient/Questionnaire";
-import PeriodTracker from "./pages/patient/PeriodTracker";
-import SkinTracker from "./pages/patient/SkinTracker";
 import TrackerHub from "./pages/patient/TrackerHub";
 import {
   requiresQuestionnaire,
@@ -45,7 +43,7 @@ import ShopProduct from "./pages/patient/ShopProduct";
 import Settings from "./pages/patient/Settings";
 import DoctorSettings from "./pages/doctor/Settings";
 import DoctorProfile from "./pages/doctor/DoctorProfile";
-import ConsultDoctor from "./components/ConsultDoctor";
+import ConsultDoctor from "@/pages/patient/ConsultDoctor";
 
 // Shared cache for every `useQuery` in the app. The defaults matter: without
 // them React Query refetches on every mount and window focus, which is what
@@ -170,10 +168,10 @@ const AppRoutes = () => (
       <Route path="patients" element={<Patients />} />
       <Route path="add-patient" element={<AddPatient />} />
       <Route path="appointments" element={<AppointmentScheduler />} />
-      <Route path="patient-analysis" element={<DiseaseDetection />} />
+      <Route path="patient-analysis" element={<PatientAnalysis />} />
       <Route path="disease-detection" element={<Navigate to="/doctor/patient-analysis" replace />} />
       <Route path="food-explorer" element={<FoodExplorer />} />
-      <Route path="recipes" element={<RecipeBuilder />} />
+      <Route path="recipes" element={<PlanBuilder />} />
       <Route path="diet-charts" element={<DietChart />} />
       <Route path="personalized-diet" element={<Navigate to="/doctor/recipes" replace />} />
       <Route path="profile" element={<DoctorProfile />} />
@@ -220,24 +218,9 @@ const AppRoutes = () => (
             </TrackRoute>
           }
         />
-        <Route
-          path="period-tracker"
-          element={
-            <TrackRoute allow={showsCycleTracking}>
-              <PeriodTracker />
-            </TrackRoute>
-          }
-        />
-        <Route
-          path="skin-tracker"
-          element={
-            <TrackRoute allow={showsCycleTracking}>
-              <SkinTracker />
-            </TrackRoute>
-          }
-        />
         <Route path="tracker" element={<TrackerHub />} />
-        {/* Kept as deep links (e.g. from Reminders); day-to-day nav now goes through the "Track" hub above. */}
+        <Route path="period-tracker" element={<Navigate to="/patient/tracker" replace />} />
+        <Route path="skin-tracker" element={<Navigate to="/patient/tracker?tab=skin" replace />} />
         <Route path="lifestyle-tracker" element={<LifestyleTracker />} />
         <Route path="community" element={<Community />} />
         {/* Social Support was replaced by Community; keep old links working. */}

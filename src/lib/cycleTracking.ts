@@ -312,7 +312,7 @@ export const analyseCycles = (
       key: "pregnant",
       label: "Cycles paused",
       detail:
-        "Your periods stop while you're pregnant, so we're not reading anything into the gap since your last one. Your history before this is still what shapes your plan — PCOD/PCOS is worth your team knowing about during a pregnancy.",
+        "Your periods stop while you're pregnant, so we're not reading anything into the gap since your last one. Your history before this is still what shapes your plan, and PCOD/PCOS is worth your team knowing about during a pregnancy.",
       severity: "low",
     });
   }
@@ -331,7 +331,11 @@ export const analyseCycles = (
     flags.push({
       key: "missed-cycles",
       label: "Missed periods",
-      detail: `${total} stretch${total === 1 ? "" : "es"} with no period for months at a time. Worth raising with your doctor — the lining still needs to shed periodically.`,
+      detail: `${
+        missedCycles > 0
+          ? `${total} stretch${total === 1 ? "" : "es"} with no period for three months or more`
+          : `${total} month${total === 1 ? "" : "s"} you marked as having no period`
+      }. Worth raising with your doctor, as the lining still needs to shed periodically.`,
       severity: "high",
     });
   }
@@ -356,7 +360,7 @@ export const analyseCycles = (
         prolongedPeriods > 0
           ? ` and ${prolongedPeriods} lasting over ${PROLONGED_PERIOD_DAYS} days`
           : ""
-      }. This often follows a long gap, and it depletes iron — expect the diet plan to lean on iron and vitamin C.`,
+      }. This often follows a long gap, and it depletes iron, so expect the diet plan to lean on iron and vitamin C.`,
       severity: prolongedPeriods > 0 ? "high" : "moderate",
     });
   }
@@ -375,7 +379,7 @@ export const analyseCycles = (
       key: "regular",
       label: "Cycles look regular",
       detail:
-        "Your logged cycles are consistent in length. Keep logging — regularity is the clearest sign that what you're doing is working.",
+        "Your logged cycles are consistent in length. Keep logging: regularity is the clearest sign that what you're doing is working.",
       severity: "low",
     });
   }

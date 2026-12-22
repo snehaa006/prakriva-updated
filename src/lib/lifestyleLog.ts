@@ -154,3 +154,15 @@ export const weeklyAverages = (
       Math.round((recent.reduce((sum, l) => sum + l.waterGlasses, 0) / 7) * 10) / 10,
   };
 };
+
+const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "narrow", timeZone: "UTC" });
+
+/** "M", "T"… for a calendar date, for the foot of a seven-day chart. */
+export const weekdayInitial = (isoDate: string): string =>
+  WEEKDAY.format(new Date(`${isoDate}T00:00:00Z`));
+
+/** 7.33 as "7h 20m". */
+export const formatHours = (hours: number): string => {
+  const total = Math.round(hours * 60);
+  return total % 60 ? `${Math.floor(total / 60)}h ${total % 60}m` : `${total / 60}h`;
+};

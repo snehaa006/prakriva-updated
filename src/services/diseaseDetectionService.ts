@@ -315,6 +315,12 @@ export interface HealthCheckSnapshot {
  * Everything the patient's Health Check needs, gathered so it can be cached as
  * one snapshot and re-rendered instantly when she returns to the tab.
  */
+/** The questionnaire answers on one patient's row, or null without any. */
+export const fetchAssessment = async (patientId: string): Promise<AssessmentData> => {
+  const { data } = await supabase.from("patients").select("assessment_data").eq("id", patientId).maybeSingle();
+  return (data?.assessment_data as AssessmentData) ?? null;
+};
+
 export const loadHealthCheck = async (
   patientId: string
 ): Promise<HealthCheckSnapshot> => {

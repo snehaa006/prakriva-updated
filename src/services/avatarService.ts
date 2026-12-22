@@ -178,9 +178,9 @@ export const resolveAvatar = (
   metadataUrl?: string | null
 ): string | undefined => metadataUrl ?? readCachedAvatar(userId) ?? undefined;
 
-/** Initials for the fallback circle when there is no photo. */
+/** Initials for the fallback circle when there is no photo. "Dr. Asha Rao" is AR. */
 export const initialsOf = (name?: string): string => {
-  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  const parts = (name ?? "").trim().replace(/^dr\.?\s+/i, "").split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "";
   return (parts[0][0] + (parts[1]?.[0] ?? "")).toUpperCase();
 };

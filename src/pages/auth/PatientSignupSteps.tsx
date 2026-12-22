@@ -94,7 +94,7 @@ const PatientSignupSteps = ({
       <fieldset>
         <legend className="text-sm font-medium">What are you here for? *</legend>
         <p className="mb-2 text-caption1 text-muted-foreground">
-          Tick everything that applies — many people are both pregnant and
+          Tick everything that applies. Many people are both pregnant and
           managing PCOD/PCOS.
         </p>
         <div className="space-y-2">
@@ -104,9 +104,9 @@ const PatientSignupSteps = ({
             return (
               <label
                 key={track}
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-4 transition-colors ${
                   checked
-                    ? "border-primary bg-primary/5"
+                    ? "border-primary bg-accent-soft"
                     : "border-border hover:bg-muted/50"
                 }`}
               >
@@ -151,8 +151,8 @@ const PatientSignupSteps = ({
               patient who genuinely wants no condition tracking gives an answer
               instead of leaving the question blank. */}
           <label
-            className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
-              isGeneral ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
+            className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-4 transition-colors ${
+              isGeneral ? "border-primary bg-accent-soft" : "border-border hover:bg-muted/50"
             }`}
           >
             <input
@@ -195,7 +195,7 @@ const PatientSignupSteps = ({
       {/* Asked of everyone who answered: BMI needs both, and the weight log
           starts here. */}
       {tracks !== null && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="heightCm">Height (cm)</Label>
             <Input
@@ -252,12 +252,12 @@ const PatientSignupSteps = ({
               value={details.diagnosisStatus ?? ""}
               onChange={(e) => onDetailChange("diagnosisStatus", e.target.value)}
               disabled={isLoading}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-control w-full rounded-lg border border-input bg-card px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
               <option value="">Select...</option>
-              <option value="diagnosed-pcos">Yes — diagnosed with PCOS</option>
-              <option value="diagnosed-pcod">Yes — diagnosed with PCOD</option>
-              <option value="suspected">Not yet — I suspect it</option>
+              <option value="diagnosed-pcos">Yes, diagnosed with PCOS</option>
+              <option value="diagnosed-pcod">Yes, diagnosed with PCOD</option>
+              <option value="suspected">Not yet, but I suspect it</option>
               <option value="under-investigation">Under investigation</option>
             </select>
           </div>
@@ -279,7 +279,7 @@ const PatientSignupSteps = ({
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="typicalCycleLength">Usual cycle length (days)</Label>
               <Input
@@ -322,7 +322,7 @@ const PatientSignupSteps = ({
                 return (
                   <label
                     key={concern.value}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl border p-2 text-sm hover:bg-muted/50"
+                    className="flex cursor-pointer items-center gap-2 min-h-control rounded-xl border bg-card px-3 py-2 text-sm hover:bg-muted/50"
                   >
                     <input
                       type="checkbox"
@@ -351,10 +351,10 @@ const PatientSignupSteps = ({
       )}
 
       {selected.includes("pregnancy") && selected.includes("pcos") && (
-        <p className="rounded-xl border border-plum-100 bg-plum-50/50 p-3 text-caption1 text-plum-900">
+        <p className="rounded-xl bg-lilac-soft p-4 text-footnote text-foreground">
           You'll get both: the maternal health check and your cycle, weight and
-          skin trackers. Your nutrition follows pregnancy guidelines — those
-          come first — with your PCOD/PCOS logs shaping what goes in the plan.
+          skin trackers. Pregnancy guidelines come first in your nutrition, and
+          your PCOD/PCOS logs shape what goes in the plan.
         </p>
       )}
     </div>

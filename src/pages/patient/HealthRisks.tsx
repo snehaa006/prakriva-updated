@@ -1,30 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { endOfDay, format, isSameDay, startOfDay } from "date-fns";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Link } from "react-router-dom";
+
 import { Button } from "@/components/ui/button";
+import { ON_PHOTO, PageHeader } from "@/components/ui/page-header";
+import { EmptyState, LoadingState } from "@/components/ui/state";
+import { Tile } from "@/components/ui/tile";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Activity,
-  Baby,
-  CalendarRange,
-  ClipboardList,
-  HeartPulse,
-  History,
-  Loader2,
-  Watch,
-} from "lucide-react";
+import { CalendarRange, ChevronDown, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuthUserId } from "@/hooks/useAuthUserId";
 import { useCachedPageData } from "@/hooks/useCachedPageData";
@@ -75,13 +64,25 @@ const RANGE_PRESETS = [
   { value: 0, label: "All" },
 ] as const;
 
+/** An optional part of the form, folded until it's wanted. */
+const FormSection = ({ title, note, children }: { title: string; note: string; children: React.ReactNode }) => (
+  <details className="group rounded-3xl bg-card">
+    <summary className="flex min-h-[4.75rem] cursor-pointer list-none items-center justify-between gap-4 rounded-3xl px-card py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <span>
+        <span className="block text-headline">{title}</span>
+        <span className="block text-footnote text-foreground-secondary">{note}. Optional.</span>
+      </span>
+      <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
+    </summary>
+    <div className="px-card pb-card">{children}</div>
+  </details>
+);
+
 /**
  * The patient's own maternal health check.
  *
- * She answers what only she can answer — symptoms, history and wellbeing
- * scales — and gets her risk results straight away. Lab values are not asked
- * for here; her doctor adds those on the clinician screening page, where this
- * submission arrives prefilled.
+ * It opens on the last result when there is one. A new check asks first for what
+ * people know by heart, and keeps the lab and scan values folded away.
  */
 const HealthRisks: React.FC = () => {
   const { toast } = useToast();
@@ -95,7 +96,7 @@ const HealthRisks: React.FC = () => {
   const [history, setHistory] = useState<StoredScreening[]>([]);
 
   // History filter — defaults to "All" so nothing is hidden the first time
-  // this tab opens, regardless of how sparse or dense her check history is.
+  // this tab opens, regardless of how sparse or dense the check history is.
   const [rangeDays, setRangeDays] = useState<number>(0);
   const [customRange, setCustomRange] = useState<DateRange | undefined>(undefined);
   const [useCustomRange, setUseCustomRange] = useState(false);
@@ -104,7 +105,7 @@ const HealthRisks: React.FC = () => {
 
   const [isPregnant, setIsPregnant] = useState(true);
   const [isScreening, setIsScreening] = useState(false);
-  const [activeTab, setActiveTab] = useState("check");
+  const [activeTab, setActiveTab] = useState("results");
 
   // Raw profile JSON, kept so the pregnancy setup can merge into it rather than
   // overwrite it. The setup fields below let a patient open the check without
@@ -128,7 +129,7 @@ const HealthRisks: React.FC = () => {
     };
   }, []);
 
-  // Cached, so returning to this tab re-renders her last check rather than
+  // Cached, so returning to this tab re-renders the last check rather than
   // spinning while the same rows are read again.
   const { data, error, isFirstLoad } = useCachedPageData(
     ["health-check", patientId],
@@ -140,8 +141,8 @@ const HealthRisks: React.FC = () => {
     if (error) console.error("Error loading health check:", error);
   }, [error]);
 
-  // Seeded once per patient: the form below is hers to edit, so a background
-  // refresh must never overwrite what she is part-way through typing.
+  // Seeded once per patient: the form below is being edited, so a background
+  // refresh must never overwrite what is half typed.
   const hasSeededForm = useRef(false);
   useEffect(() => {
     if (!data || hasSeededForm.current) return;
@@ -162,6 +163,7 @@ const HealthRisks: React.FC = () => {
       setResult(screenings[0].result);
     } else {
       setForm(buildScreeningInputFromAssessment(assessment));
+      setActiveTab("check");
     }
   }, [data]);
 
@@ -179,8 +181,8 @@ const HealthRisks: React.FC = () => {
     };
   }, [patientId]);
 
-  // Seeded once, and only into fields she has not answered herself. Measured
-  // data beats recall, but it does not beat what she just typed.
+  // Seeded once, and only into fields the patient has not answered herself. Measured
+  // data beats recall, but it does not beat what was just typed.
   const hasSeededSignals = useRef(false);
   useEffect(() => {
     if (!hasSeededForm.current || hasSeededSignals.current) return;
@@ -189,7 +191,7 @@ const HealthRisks: React.FC = () => {
 
     if (signals.weightKg !== null) setWeightKg((current) => current ?? signals.weightKg);
     // Onboarding height wins: it was entered deliberately, and a stray Health
-    // app entry should not silently move the denominator of her BMI.
+    // app entry should not silently move the denominator of the BMI.
     if (signals.heightCm !== null) setHeightCm((current) => current ?? signals.heightCm);
     if (signals.sedentary !== null) {
       setForm((current) => ({ ...current, sedentary_lifestyle: signals.sedentary as boolean }));
@@ -224,7 +226,7 @@ const HealthRisks: React.FC = () => {
       const to = customRange.to ?? customRange.from;
       return isSameDay(customRange.from, to)
         ? format(customRange.from, "MMM d, yyyy")
-        : `${format(customRange.from, "MMM d, yyyy")} – ${format(to, "MMM d, yyyy")}`;
+        : `${format(customRange.from, "MMM d, yyyy")} to ${format(to, "MMM d, yyyy")}`;
     }
     if (rangeDays === 0) return "all your recorded checks";
     if (rangeDays === 1) return "today";
@@ -281,7 +283,7 @@ const HealthRisks: React.FC = () => {
     const bmi = computeBmi(heightCm, weightKg) ?? form.bmi ?? null;
     const payload: ScreeningInput = { ...form, bmi };
 
-    // Catch impossible readings here so the patient gets a sentence she can act
+    // Catch impossible readings here so the patient gets a sentence to act
     // on, rather than the backend's raw pydantic validation error.
     const problems = validateMeasurements(payload);
     if (problems.length > 0) {
@@ -306,6 +308,7 @@ const HealthRisks: React.FC = () => {
       ]);
       setResult(screening);
       setActiveTab("results");
+      window.scrollTo({ top: 0 });
 
       let persisted = false;
       if (patientId) {
@@ -322,7 +325,7 @@ const HealthRisks: React.FC = () => {
         title: "Health check complete",
         description: persisted
           ? `Overall: ${RISK_STYLES[screening.overall_risk_level].label}. Your doctor can see these answers.`
-          : `Overall: ${RISK_STYLES[screening.overall_risk_level].label}. Your results were not saved — please tell your doctor.`,
+          : `Overall: ${RISK_STYLES[screening.overall_risk_level].label}. Your results were not saved, so please tell your doctor.`,
       });
     } catch (error) {
       console.error("Health check failed:", error);
@@ -339,300 +342,177 @@ const HealthRisks: React.FC = () => {
     }
   };
 
-  // First visit only — a return to this tab renders from the cached snapshot.
-  if (isFirstLoad) {
-    return (
-      <div className="flex-1 p-6">
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <div className="text-center">
-            <Loader2 className="mx-auto mb-4 h-9 w-9 animate-spin text-primary" />
-            <p className="text-subhead text-foreground-secondary">Getting your health check ready…</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  // First visit only: coming back renders from the cached snapshot.
+  if (isFirstLoad) return <LoadingState label="Getting your health check ready" />;
 
-  // The whole screening is pregnancy-specific — every score is calibrated on
-  // maternal conditions, so offering it outside pregnancy would be misleading.
-  // Rather than a dead end, let her confirm she is pregnant (and capture the
-  // one-off details) right here so the check opens without re-doing onboarding.
+  // Every score is calibrated on pregnancy, so the check isn't offered outside
+  // it. Rather than a dead end, the one-off details can be given right here.
   if (!isPregnant) {
     return (
-      <div className="flex-1 p-6 sm:p-10">
-        <div className="mx-auto max-w-lg pt-10 text-center sm:pt-16">
-          <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-primary">
-            <Baby className="h-8 w-8" />
-          </span>
-          <h1 className="text-title2 text-foreground">Set up your pregnancy health check</h1>
-          <p className="mx-auto mt-3 max-w-sm text-body text-foreground-secondary">
-            Every risk score here is calibrated for pregnancy. If that's you, confirm
-            below to open your check — these details are only asked once.
-          </p>
-
-          <div className="mx-auto mt-10 max-w-sm space-y-5 text-left">
-            <div className="space-y-1.5">
-              <Label htmlFor="setup-due-date">Estimated due date (optional)</Label>
-              <Input
-                id="setup-due-date"
-                type="date"
-                value={setupDueDate}
-                onChange={(e) => setSetupDueDate(e.target.value)}
-              />
-              <p className="text-caption1 text-foreground-tertiary">
-                Used to work out how many weeks along you are.
-              </p>
+      <div className="page">
+        <PageHeader title="Health check" description="For pregnancy: anaemia, diabetes, thyroid and preeclampsia." />
+        <div className="bento">
+          <Tile photo="/photos/garden.webp" className="col-span-full min-h-60 justify-end xl:col-span-6">
+            <p className="font-airy text-display-sm">Are you expecting?</p>
+            <p className="max-w-prose text-subhead text-white/90">
+              Every score here is made for pregnancy. Tell us you're pregnant and the check opens. We only ask once.
+            </p>
+          </Tile>
+          <Tile title="Your details" className="col-span-full xl:col-span-6">
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="setup-due-date">Due date (optional)</Label>
+                <Input id="setup-due-date" type="date" value={setupDueDate} onChange={(e) => setSetupDueDate(e.target.value)} />
+                <p className="text-caption1 text-foreground-secondary">To work out how many weeks along you are.</p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="setup-height">Height in cm (optional)</Label>
+                <Input
+                  id="setup-height"
+                  type="number"
+                  min={100}
+                  max={220}
+                  placeholder="160"
+                  value={setupHeightCm}
+                  onChange={(e) => setSetupHeightCm(e.target.value)}
+                />
+                <p className="text-caption1 text-foreground-secondary">Used with your weight to work out BMI.</p>
+              </div>
+              <Button onClick={savePregnancySetup} disabled={savingSetup} size="lg" className="w-full">
+                {savingSetup && <Loader2 className="animate-spin" />} I'm pregnant, start my check
+              </Button>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="setup-height">Height in cm (optional)</Label>
-              <Input
-                id="setup-height"
-                type="number"
-                min={100}
-                max={220}
-                placeholder="e.g. 160"
-                value={setupHeightCm}
-                onChange={(e) => setSetupHeightCm(e.target.value)}
-              />
-              <p className="text-caption1 text-foreground-tertiary">
-                Used with your weight to work out BMI.
-              </p>
-            </div>
-            <Button
-              onClick={savePregnancySetup}
-              disabled={savingSetup}
-              size="lg"
-              className="w-full gap-2"
-            >
-              {savingSetup ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving…
-                </>
-              ) : (
-                <>
-                  <Baby className="h-4 w-4" />
-                  Yes, I'm pregnant — start my health check
-                </>
-              )}
-            </Button>
-          </div>
+          </Tile>
         </div>
       </div>
     );
   }
 
+  // A tab is a page of its own, so it opens at its top.
+  const openTab = (tab: string) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0 });
+  };
+
+  const TABS = [
+    { id: "results", label: "Results" },
+    { id: "check", label: "New check" },
+    { id: "history", label: "Past checks" },
+    { id: "watch", label: "Watch" },
+  ];
+
   return (
-    <div className="flex-1 space-y-8 p-4 sm:p-8">
-      <div className="flex items-start gap-4">
-        <span className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary sm:flex">
-          <HeartPulse className="h-6 w-6" />
-        </span>
-        <div>
-          <h1 className="text-title1 text-foreground">Pregnancy Health Check</h1>
-          <p className="mt-1.5 max-w-2xl text-body text-foreground-secondary">
-            A calm, at-your-pace look at your anaemia, pregnancy risk, gestational
-            diabetes, thyroid and preeclampsia picture — based on what you share below.
-          </p>
-        </div>
-      </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        {/* Below `sm`, 3 icon+label tabs don't fit the default inline-flex
-            list without crowding — scroll horizontally instead of wrapping
-            or truncating labels. */}
-        <TabsList className="flex w-full justify-start gap-1 overflow-x-auto sm:inline-flex sm:w-auto sm:justify-center">
-          <TabsTrigger value="check" className="shrink-0 gap-1.5 whitespace-nowrap">
-            <ClipboardList className="h-4 w-4 shrink-0" />
-            Health check
-          </TabsTrigger>
-          <TabsTrigger value="results" className="shrink-0 gap-1.5 whitespace-nowrap">
-            <Activity className="h-4 w-4 shrink-0" />
-            My results
-          </TabsTrigger>
-          <TabsTrigger value="history" className="shrink-0 gap-1.5 whitespace-nowrap">
-            <History className="h-4 w-4 shrink-0" />
-            Past checks
-          </TabsTrigger>
-          <TabsTrigger value="watch" className="shrink-0 gap-1.5 whitespace-nowrap">
-            <Watch className="h-4 w-4 shrink-0" />
-            Apple Watch
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Passive device data, alongside — not instead of — the symptom entry
-            on the other tabs. The two answer different questions: what she is
-            feeling, and what her body has been doing. */}
-        <TabsContent value="watch" className="space-y-5">
-          {/* Risk first, charts underneath: the screening is the answer she
-              came for, and the readings behind it are the supporting detail. */}
-          <WatchRiskCard signals={signals} assessment={assessmentData} />
-          <AppleHealthPanel patientId={patientId} />
-        </TabsContent>
-
-        <TabsContent value="check" className="space-y-5">
-          <WatchSignalsCard signals={signals} bmi={computeBmi(heightCm, weightKg)} />
-          {canReadReports && <ReportUploadCard onApply={update} />}
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-title3">Your latest measurements</CardTitle>
-              <CardDescription>
-                Enter the readings from your most recent antenatal check-up. Leave
-                a field blank if you do not have it — the check still runs on what
-                you provide.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <MaternalVitalsSection
-                form={form}
-                update={update}
-                weightKg={weightKg}
-                onWeightKg={setWeightKg}
-                heightCm={heightCm}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-title3">Blood test results</CardTitle>
-              <CardDescription>
-                Optional — these sharpen your gestational diabetes estimate.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <BloodResultsSection form={form} update={update} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-title3">Blood pressure &amp; scan</CardTitle>
-              <CardDescription>
-                Optional — these sharpen your preeclampsia estimate.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <PreeclampsiaSection form={form} update={update} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-title3">Thyroid</CardTitle>
-              <CardDescription>
-                Optional — your thyroid blood results and history.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <ThyroidSection form={form} update={update} />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-title3">Diabetes risk factors</CardTitle>
-              <CardDescription>
-                Tick anything that applies to you. Some may already be filled in
-                from your questionnaire.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <DiabetesRiskFactorsSection form={form} update={update} />
-
-              <div className="flex justify-end border-t border-border pt-6 mt-6">
-                <Button onClick={runCheck} disabled={isScreening} size="lg" className="gap-2">
-                  {isScreening ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Checking…
-                    </>
-                  ) : (
-                    <>
-                      <Activity className="h-4 w-4" />
-                      See my results
-                    </>
-                  )}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+    <div className="page">
+      <Tabs value={activeTab} onValueChange={openTab}>
+        <PageHeader
+          title="Health check"
+          className="md:items-center"
+          actions={
+            <TabsList className="flex w-full md:inline-flex md:w-auto">
+              {TABS.map(({ id, label }) => (
+                <TabsTrigger key={id} value={id} className="flex-1 px-2 sm:px-5">
+                  {label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          }
+        />
 
         <TabsContent value="results">
           {!result ? (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-muted/30 px-6 py-16 text-center">
-              <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-primary">
-                <Activity className="h-7 w-7" />
-              </span>
-              <h3 className="text-title3 text-foreground">No results yet</h3>
-              <p className="mt-1.5 max-w-sm text-subhead text-foreground-secondary">
-                Fill in the health check and your results will appear here.
-              </p>
-            </div>
+            <Tile tone="lilac">
+              <EmptyState
+                title="No results yet"
+                description="Answer a few questions and see how you're doing on anaemia, diabetes, thyroid and blood pressure."
+                action={<Button onClick={() => openTab("check")}>Start a check</Button>}
+              />
+            </Tile>
           ) : (
-            <div className="space-y-5">
-              <Card className="border-accent-soft bg-accent-soft/50">
-                <CardContent className="p-5 text-footnote leading-relaxed text-accent-soft-foreground">
-                  These results are a guide, not a diagnosis. They're based only
-                  on what you entered — a blood or urine test can change them.
-                  Share them with your doctor, and seek care straight away if you
-                  have bleeding, severe pain, a bad headache or blurred vision.
-                </CardContent>
-              </Card>
-              <ScreeningResultsView result={result} audience="patient" />
-
-              {/* What to *do* about the risks above. Kept on the same tab as the
-                  results so a flagged condition and its exercises are read
-                  together rather than a page apart. */}
-              <div className="mt-5">
-                <ScreeningExercisePlan
-                  result={result}
-                  isPregnant={isPregnant}
-                  audience="patient"
-                />
-              </div>
+            <div className="space-y-stack">
+              <ScreeningResultsView
+                result={result}
+                audience="patient"
+                actions={
+                  <>
+                    <Button className={ON_PHOTO.solid} onClick={() => openTab("check")}>
+                      Check again
+                    </Button>
+                    <Button asChild variant="outline" className={ON_PHOTO.ghost}>
+                      <Link to="/patient/consult-doctor">Ask a doctor</Link>
+                    </Button>
+                  </>
+                }
+              />
+              <Tile tone="night" title="Get help straight away if you have">
+                <ul className="grid gap-x-8 gap-y-2 text-subhead sm:grid-cols-2 xl:grid-cols-4">
+                  {["Bleeding", "Severe pain", "A bad headache", "Blurred vision"].map((sign) => (
+                    <li key={sign} className="flex items-center gap-3">
+                      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-marigold" /> {sign}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-footnote text-night-muted">
+                  These results are a guide, not a diagnosis. A blood or urine test can change them.
+                </p>
+              </Tile>
+              <ScreeningExercisePlan result={result} isPregnant={isPregnant} audience="patient" />
             </div>
           )}
         </TabsContent>
 
-        <TabsContent value="history" className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-title3 text-foreground">Past Checks</h3>
-              <p className="text-footnote text-foreground-secondary">
-                Checks you have completed, and screenings your doctor has run.
-              </p>
-            </div>
+        <TabsContent value="check" className="space-y-stack">
+          <WatchSignalsCard signals={signals} bmi={computeBmi(heightCm, weightKg)} />
+          {canReadReports && <ReportUploadCard onApply={update} />}
+          <Tile title="From your last check-up" note="Leave out anything you don't have. The check still runs.">
+            <MaternalVitalsSection form={form} update={update} weightKg={weightKg} onWeightKg={setWeightKg} heightCm={heightCm} />
+          </Tile>
+          <Tile title="Tap what applies to you" note="Some may be filled in from your questionnaire.">
+            <DiabetesRiskFactorsSection form={form} update={update} />
+          </Tile>
+          <FormSection title="Blood test results" note="Sharpens the diabetes score">
+            <BloodResultsSection form={form} update={update} />
+          </FormSection>
+          <FormSection title="Blood pressure history and scan" note="Sharpens the preeclampsia score">
+            <PreeclampsiaSection form={form} update={update} />
+          </FormSection>
+          <FormSection title="Thyroid" note="Sharpens the thyroid score">
+            <ThyroidSection form={form} update={update} />
+          </FormSection>
+          <div className="sticky bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-10 flex justify-end md:bottom-4">
+            <Button onClick={runCheck} disabled={isScreening} size="lg" className="w-full shadow-lg sm:w-auto">
+              {isScreening && <Loader2 className="animate-spin" />}
+              {isScreening ? "Checking" : "See my results"}
+            </Button>
+          </div>
+        </TabsContent>
 
-            {history.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-border bg-muted/40 p-1">
-                {RANGE_PRESETS.map((opt) => (
-                  <Button
-                    key={opt.value}
-                    type="button"
-                    size="sm"
-                    variant={!useCustomRange && rangeDays === opt.value ? "default" : "ghost"}
-                    onClick={() => selectPreset(opt.value)}
-                    className="h-9 px-3"
-                  >
-                    {opt.label}
-                  </Button>
-                ))}
+        <TabsContent value="history" className="space-y-stack">
+          {history.length === 0 ? (
+            <Tile tone="lilac">
+              <EmptyState
+                title="No checks yet"
+                description="You have not completed a health check yet."
+                action={<Button onClick={() => openTab("check")}>Start a check</Button>}
+              />
+            </Tile>
+          ) : (
+            <>
+              <div role="group" aria-label="Time range" className="flex flex-wrap gap-1.5">
+                {RANGE_PRESETS.map((opt) => {
+                  const on = !useCustomRange && rangeDays === opt.value;
+                  return (
+                    <Button key={opt.value} variant={on ? "default" : "outline"} aria-pressed={on} onClick={() => selectPreset(opt.value)} className="px-4">
+                      {opt.label}
+                    </Button>
+                  );
+                })}
                 <Popover>
                   <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={useCustomRange ? "default" : "ghost"}
-                      className="h-9 px-3 gap-1.5"
-                    >
-                      <CalendarRange className="w-3.5 h-3.5" />
-                      {useCustomRange && customRange?.from ? rangeLabel : "Custom"}
+                    <Button variant={useCustomRange ? "default" : "outline"} className="px-4">
+                      <CalendarRange /> {useCustomRange && customRange?.from ? rangeLabel : "Choose dates"}
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="end">
+                  <PopoverContent className="w-auto max-w-[calc(100vw-1.5rem)] overflow-x-auto rounded-3xl p-2" align="start">
                     <Calendar
                       mode="range"
                       selected={customRange}
@@ -641,89 +521,71 @@ const HealthRisks: React.FC = () => {
                         setCustomRange(range);
                         setUseCustomRange(!!range?.from);
                       }}
-                      numberOfMonths={2}
+                      numberOfMonths={1}
                     />
                   </PopoverContent>
                 </Popover>
               </div>
-            )}
-          </div>
-
-          {history.length === 0 ? (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-muted/30 px-6 py-16 text-center">
-              <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-primary">
-                <History className="h-7 w-7" />
-              </span>
-              <h3 className="text-title3 text-foreground">No checks yet</h3>
-              <p className="mt-1.5 max-w-sm text-subhead text-foreground-secondary">
-                You have not completed a health check yet.
-              </p>
-            </div>
-          ) : filteredHistory.length === 0 ? (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-muted/30 px-6 py-16 text-center">
-              <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-primary">
-                <History className="h-7 w-7" />
-              </span>
-              <h3 className="text-title3 text-foreground">Nothing found for {rangeLabel}</h3>
-              <p className="mt-1.5 max-w-sm text-subhead text-foreground-secondary">
-                You have {history.length} recorded check{history.length === 1 ? "" : "s"},
-                just none within this window.
-              </p>
-              <Button variant="outline" className="mt-5" onClick={() => selectPreset(0)}>
-                Show all
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              <RiskScoreTrend screenings={filteredHistory} rangeLabel={rangeLabel} />
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-subhead font-semibold">
-                    {filteredHistory.length === history.length
-                      ? `All ${history.length} check${history.length === 1 ? "" : "s"}`
-                      : `${filteredHistory.length} of ${history.length} checks`}
-                  </CardTitle>
-                  <CardDescription>
-                    Showing {rangeLabel}. Tap any check to reopen its results.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2.5">
-                    {filteredHistory.map((entry) => (
-                      <button
-                        key={entry.id}
-                        type="button"
-                        onClick={() => {
-                          setResult(entry.result);
-                          setForm(entry.inputs);
-                          setActiveTab("results");
-                        }}
-                        className="flex w-full items-center justify-between gap-4 rounded-2xl border border-border p-4 text-left transition-colors hover:bg-muted/50"
-                      >
-                        <div>
-                          <p className="text-subhead font-medium text-foreground">
-                            {new Date(entry.createdAt).toLocaleString()}
-                          </p>
-                          <p className="mt-0.5 text-caption1 text-foreground-tertiary">
-                            {entry.submittedBy === "patient"
-                              ? "Your health check"
-                              : "Screening by your doctor"}
-                          </p>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={RISK_STYLES[entry.result.overall_risk_level].badge}
-                        >
-                          {RISK_STYLES[entry.result.overall_risk_level].label}
-                        </Badge>
-                      </button>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+              {filteredHistory.length === 0 ? (
+                <Tile>
+                  <EmptyState
+                    title={`Nothing found for ${rangeLabel}`}
+                    description={`You have ${history.length} check${history.length === 1 ? "" : "s"}, just none in this window.`}
+                    action={
+                      <Button variant="outline" onClick={() => selectPreset(0)}>
+                        Show all
+                      </Button>
+                    }
+                  />
+                </Tile>
+              ) : (
+                <>
+                  <RiskScoreTrend screenings={filteredHistory} rangeLabel={rangeLabel} />
+                  <Tile
+                    title={
+                      filteredHistory.length === history.length
+                        ? `All ${history.length} check${history.length === 1 ? "" : "s"}`
+                        : `${filteredHistory.length} of ${history.length} checks`
+                    }
+                    note="Tap one to see its results again"
+                  >
+                    <ul className="-mx-3 -mb-2">
+                      {filteredHistory.map((entry) => (
+                        <li key={entry.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResult(entry.result);
+                              setForm(entry.inputs);
+                              openTab("results");
+                            }}
+                            className="press flex min-h-16 w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-subhead font-semibold">
+                                {new Date(entry.createdAt).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                              </span>
+                              <span className="block text-footnote text-foreground-secondary">
+                                {entry.submittedBy === "patient" ? "Your check" : "Run by your doctor"}
+                              </span>
+                            </span>
+                            <Badge variant="outline" className={RISK_STYLES[entry.result.overall_risk_level].badge}>
+                              {RISK_STYLES[entry.result.overall_risk_level].label}
+                            </Badge>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </Tile>
+                </>
+              )}
+            </>
           )}
+        </TabsContent>
+
+        <TabsContent value="watch" className="space-y-stack">
+          <WatchRiskCard signals={signals} assessment={assessmentData} />
+          <AppleHealthPanel patientId={patientId} />
         </TabsContent>
       </Tabs>
     </div>

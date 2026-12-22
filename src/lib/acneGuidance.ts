@@ -24,9 +24,9 @@ export const ACNE_SEVERITIES: AcneSeverity[] = ["clear", "mild", "moderate", "se
 
 export const ACNE_SEVERITY_LABELS: Record<AcneSeverity, string> = {
   clear: "Clear or nearly clear",
-  mild: "Mild — a few spots",
-  moderate: "Moderate — inflamed spots most days",
-  severe: "Severe — painful, deep or scarring",
+  mild: "Mild: a few spots",
+  moderate: "Moderate: inflamed spots most days",
+  severe: "Severe: painful, deep or scarring",
 };
 
 /** Ordinal value, so trends can be compared without a lookup table. */
@@ -178,7 +178,7 @@ const BASE_NUTRITION: AcneRecommendation[] = [
     key: "low-gi",
     title: "Swap high-glycaemic carbs for low-GI ones",
     detail:
-      "White rice, maida and sugary drinks spike insulin, which raises androgens, which raises sebum. Millets, whole dals, barley and steel-cut oats do the same job without the spike — this is the single biggest dietary lever for PCOS acne.",
+      "White rice, maida and sugary drinks spike insulin, which raises androgens, which raises sebum. Millets, whole dals, barley and steel-cut oats do the same job without the spike, and this is the single biggest dietary lever for PCOS acne.",
   },
   {
     key: "omega3",
@@ -199,7 +199,7 @@ const BASE_SKINCARE: AcneRecommendation[] = [
     key: "gentle-cleanse",
     title: "Cleanse twice a day, gently",
     detail:
-      "A mild, non-foaming cleanser morning and night. Scrubbing harder makes inflammatory acne worse, not better — you are not washing off dirt, you are managing oil and inflammation.",
+      "A mild, non-foaming cleanser morning and night. Scrubbing harder makes inflammatory acne worse, not better, as you are not washing off dirt, you are managing oil and inflammation.",
   },
   {
     key: "moisturise",
@@ -258,7 +258,7 @@ export const buildAcneGuidance = (analysis: AcneAnalysis): AcneGuidance => {
       key: "dairy-trial",
       title: "Try three weeks without milk",
       detail:
-        "Skim and low-fat milk in particular are linked with acne; curd and paneer usually are not. Cut milk for three weeks and note whether it changes anything — if it doesn't, put it back rather than losing the calcium for nothing.",
+        "Skim and low-fat milk in particular are linked with acne; curd and paneer usually are not. Cut milk for three weeks and note whether it changes anything. If it doesn't, put it back rather than losing the calcium for nothing.",
     });
     avoidIngredients.push("milk", "whey", "skim milk");
 
@@ -275,7 +275,7 @@ export const buildAcneGuidance = (analysis: AcneAnalysis): AcneGuidance => {
       key: "hormonal-pattern",
       title: "Your pattern is the insulin-facing one",
       detail:
-        "Breakouts sitting along the jaw, chin and neck are the hormonal distribution. That is the pattern that responds to the low-GI, high-fibre, resistance-training side of PCOS management — worth being consistent with those rather than changing face washes.",
+        "Breakouts sitting along the jaw, chin and neck are the hormonal distribution. That is the pattern that responds to the low-GI, high-fibre, resistance-training side of PCOS management, so it's worth being consistent with those rather than changing face washes.",
     });
     focusIngredients.push("cinnamon", "fenugreek", "barley", "millet");
   }
@@ -285,7 +285,7 @@ export const buildAcneGuidance = (analysis: AcneAnalysis): AcneGuidance => {
       key: "worsening",
       title: "Track what changed",
       detail:
-        "Your last few check-ins are worse than the ones before. Note anything that shifted — a new supplement, more sugar, a stressful stretch, a new product — before changing several things at once.",
+        "Your last few check-ins are worse than the ones before. Note anything that shifted (a new supplement, more sugar, a stressful stretch, a new product) before changing several things at once.",
     });
   }
 
@@ -307,7 +307,7 @@ export const buildAcneGuidance = (analysis: AcneAnalysis): AcneGuidance => {
       key: "see-a-doctor",
       title: "This needs a doctor, not a diet change",
       detail:
-        "Painful, deep or scarring acne responds to prescription treatment, and scarring is far easier to prevent than to fix. Keep the nutrition changes going — they help — but book an appointment rather than waiting them out.",
+        "Painful, deep or scarring acne responds to prescription treatment, and scarring is far easier to prevent than to fix. Keep the nutrition changes going, as they help, but book an appointment rather than waiting them out.",
     });
   }
 
