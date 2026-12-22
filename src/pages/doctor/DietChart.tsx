@@ -1,814 +1,249 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow
-} from "@/components/ui/table";
-import {
-  FileText,
-  Plus,
-  Edit,
-  Trash2,
-  Download,
-  Clock,
-  AlertCircle,
-  CheckCircle,
-  Search,
-  RefreshCw,
-  FileEdit
-} from "lucide-react";
+// Every plan a patient has been given: read it, print it, change it.
+
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { PencilLine, Plus, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-// Firebase imports
-import { supabase } from "@/lib/supabase";
+
+import { CapsuleChart, ShareBar } from "@/components/charts";
+import { ChoosePatient } from "@/components/doctor/plan/ChoosePatient";
+import { PlanPrintSheet, PlanTable } from "@/components/doctor/plan/PlanTable";
+import { WeekWindow } from "@/components/doctor/plan/WeekWindow";
 import { PatientPicker } from "@/components/patients/PatientPicker";
-import { usePersistentState } from "@/hooks/usePersistentState";
-import { CACHE_KEYS } from "@/lib/localCache";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { ON_PHOTO, PageHeader } from "@/components/ui/page-header";
+import { EmptyState, LoadingState } from "@/components/ui/state";
+import { Tile } from "@/components/ui/tile";
+import { useDoctorPatients, type DoctorPatient } from "@/hooks/useDoctorPatients";
+import { toPatientProfile } from "@/lib/doctorPatient";
+import { dayTotals, menuFor, WEEK, type WeekDay } from "@/lib/mealBoard";
+import { cn } from "@/lib/utils";
+import { getNutritionalTargets, personalExclusions, type LifeStage } from "@/services/dietChartService";
+import { deletePlan, fetchPlans, PLAN_GOALS, type SavedPlan } from "@/services/dietPlanService";
 
-interface DietPlanRow {
-  id: string;
-  time: string;
-  meal: string;
-  foodItem: string;
-  preparation: string;
-  quantity: string;
-  benefits: string;
-  doshaBalance: "vata" | "pitta" | "kapha" | "tridosh";
-  restrictions?: string;
-}
+const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-interface SavedDietPlan {
-  id: string;
-  patientName: string;
-  planDuration: string;
-  planType: string;
-  meals: any;
-  createdAt: string;
-  totalMeals: number;
-  activeFilter?: string;
+function Charts({ patient, plans, chosenId, onChoose }: { patient: DoctorPatient; plans: SavedPlan[]; chosenId: string | null; onChoose: (id: string | null) => void }) {
+  const queryClient = useQueryClient();
+  const plan = plans.find((p) => p.id === chosenId) ?? plans[0];
+  const [day, setDay] = useState<WeekDay>("Monday");
+  const [deleting, setDeleting] = useState(false);
+
+  const profile = toPatientProfile(patient);
+  const avoid = [...new Set(personalExclusions(profile))];
+  const { min, max } = getNutritionalTargets(
+    profile.lifeStage as LifeStage,
+    profile.pregnancyTrimester,
+    profile.isBreastfeeding,
+    profile.menopauseStage,
+  ).calories;
+  const menu = menuFor(plan.board, plan.mode, day);
+  const sum = dayTotals(menu);
+  const notes = Array.isArray(plan.meta?.medicalNotes) ? (plan.meta.medicalNotes as string[]) : [];
+
+  const remove = async () => {
+    try {
+      await deletePlan(patient.id, plan.id);
+      await queryClient.invalidateQueries({ queryKey: ["plans", patient.id] });
+      onChoose(null);
+      toast.success("Plan deleted");
+    } catch (error) {
+      console.error("Could not delete the plan:", error);
+      toast.error("The plan wasn't deleted. Try again in a moment.");
+    }
+  };
+
+  return (
+    <div className="bento">
+      <WeekWindow
+        name={PLAN_GOALS[plan.goal] ?? "Diet plan"}
+        line={`${plan.duration.toLowerCase()}, shared on ${date(plan.createdAt)}`}
+        board={plan.board}
+        mode={plan.mode}
+        day={day}
+        onDay={setDay}
+        className="col-span-2 md:col-span-6 xl:col-span-8"
+      >
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button asChild className={ON_PHOTO.solid}>
+            <Link to={`/doctor/recipes?patientId=${patient.id}&planId=${plan.id}`}>
+              <PencilLine />
+              Change it
+            </Link>
+          </Button>
+          <Button className={ON_PHOTO.ghost} onClick={() => window.print()}>
+            <Printer />
+            Print or save
+          </Button>
+        </div>
+      </WeekWindow>
+
+      <Tile
+        tone="rose"
+        title={plans.length === 1 ? "1 plan" : `${plans.length} plans`}
+        note={`${patient.name} follows the newest one`}
+        className="col-span-2 md:col-span-6 xl:col-span-4"
+      >
+        <ul className="scroll-area -mx-1 max-h-64 space-y-1.5 overflow-y-auto px-1 xl:max-h-72">
+          {plans.map((p) => {
+            const on = p.id === plan.id;
+            return (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => onChoose(p.id)}
+                  className={cn(
+                    "w-full rounded-2xl px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    on ? "bg-card" : "hover:bg-card/50",
+                  )}
+                >
+                  <span className="block text-subhead font-bold">{PLAN_GOALS[p.goal] ?? "Diet plan"}</span>
+                  <span className="block text-footnote">
+                    {date(p.createdAt)}, {p.duration.toLowerCase()}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <Button asChild className="mt-auto w-fit">
+          <Link to={`/doctor/recipes?patientId=${patient.id}`}>
+            <Plus />
+            New plan
+          </Link>
+        </Button>
+      </Tile>
+
+      <Tile
+        title={plan.mode === "Daily" ? "The day" : "The week"}
+        aside={
+          <Button variant="ghost" size="sm" className="-mr-2 -mt-1.5 text-foreground-secondary" onClick={() => setDeleting(true)}>
+            <Trash2 />
+            Delete plan
+          </Button>
+        }
+        className="col-span-2 md:col-span-6 xl:col-span-12"
+      >
+        <PlanTable plan={plan} avoid={avoid} />
+      </Tile>
+
+      {plan.mode === "Weekly" && (
+        <Tile
+          tone="marigold"
+          title="Energy across the week"
+          note={`The line is the least they need, ${min.toLocaleString("en-IN")} kcal`}
+          className="col-span-2 md:col-span-6 xl:col-span-7"
+        >
+          <CapsuleChart
+            className="min-h-48"
+            label="Energy planned for each day"
+            data={WEEK.map((d) => {
+              const { calories } = dayTotals(plan.board.Weekly[d]);
+              return { label: d.slice(0, 3), value: calories || null, text: `${calories} kcal` };
+            })}
+            max={max}
+            target={min}
+            highlight={WEEK.indexOf(day)}
+          />
+        </Tile>
+      )}
+      <Tile
+        tone="lilac"
+        title={plan.mode === "Daily" ? "In a day" : `On ${day}`}
+        note={`${sum.calories.toLocaleString("en-IN")} kcal`}
+        className={cn("col-span-2 md:col-span-6", plan.mode === "Weekly" ? "xl:col-span-5" : "xl:col-span-12")}
+      >
+        {notes.length > 0 && (
+          <ul className="space-y-2 text-subhead">
+            {notes.slice(0, 3).map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        )}
+        <ShareBar
+          parts={[
+            { label: "Protein", value: sum.protein * 4, text: `${sum.protein} g`, className: "bg-night" },
+            { label: "Carbs", value: sum.carbs * 4, text: `${sum.carbs} g`, className: "bg-primary" },
+            { label: "Fat", value: sum.fat * 9, text: `${sum.fat} g`, className: "bg-marigold" },
+          ]}
+        />
+      </Tile>
+
+      <PlanPrintSheet plan={plan} patientName={patient.name} avoid={avoid} />
+
+      <AlertDialog open={deleting} onOpenChange={setDeleting}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this plan?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {plans.length > 1 && plan.id === plans[0].id
+                ? `${patient.name} is following it now, and would go back to the plan from ${date(plans[1].createdAt)}. This can't be undone.`
+                : `${patient.name} won't be able to see it any more. This can't be undone.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void remove()}>Delete plan</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
 }
 
 const DietChart = () => {
-  const navigate = useNavigate();
-  // The patients.id UUID of the patient whose plans are being viewed; the
-  // P001-style code is display-only. Cached so a refresh keeps the selection.
-  const [patientId, setPatientId] = usePersistentState(
-    CACHE_KEYS.dietChartViewerPatient + ":id",
-    ""
-  );
-  const [patientCode, setPatientCode] = usePersistentState(
-    CACHE_KEYS.dietChartViewerPatient + ":code",
-    ""
-  );
-  const [savedPlans, setSavedPlans] = useState<SavedDietPlan[]>([]);
-  const [selectedPlan, setSelectedPlan] = useState<SavedDietPlan | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [patientName, setPatientName] = useState("Patient Name");
-  const [planDuration, setPlanDuration] = useState("7 days");
-  const [planType, setPlanType] = useState("weight-management");
-  const [dietRows, setDietRows] = useState<DietPlanRow[]>([]);
+  const [params, setParams] = useSearchParams();
+  const patientId = params.get("patientId");
+  const { patients, isLoading } = useDoctorPatients();
+  const patient = patients.find((p) => p.id === patientId) ?? null;
+  const plans = useQuery({ queryKey: ["plans", patientId], queryFn: () => fetchPlans(patientId!), enabled: Boolean(patient) });
+  const choosePlan = (id: string | null) => setParams({ patientId: patientId!, ...(id && { planId: id }) }, { replace: true });
 
-  const [newRow, setNewRow] = useState<Partial<DietPlanRow>>({
-    time: "",
-    meal: "",
-    foodItem: "",
-    preparation: "",
-    quantity: "",
-    benefits: "",
-    doshaBalance: "tridosh"
-  });
-
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [editingRow, setEditingRow] = useState<string | null>(null);
-
-  // Tinted dosha tokens rather than palette ramps, so a "Vata" badge here is
-  // the same colour as vata anywhere else in the app.
-  const doshaColors = {
-    vata: "bg-vata/10 text-vata",
-    pitta: "bg-pitta/10 text-pitta",
-    kapha: "bg-kapha/10 text-kapha",
-    tridosh: "bg-accent-soft text-accent-soft-foreground"
-  };
-
-  // Convert Firebase meal plans to DietPlanRow format
-  // Handles both the Manual Builder format { Daily, Weekly } and the Personalized Generator format { days[] }
-  const convertMealPlanToRows = (plan: any, activeFilter: string = "Daily"): DietPlanRow[] => {
-    const rows: DietPlanRow[] = [];
-    let rowCounter = 1;
-
-    const timeSlotMappings: { [key: string]: string } = {
-      "Breakfast": "8:00 AM",
-      "breakfast": "8:00 AM",
-      "Lunch": "12:30 PM",
-      "lunch": "12:30 PM",
-      "Dinner": "7:30 PM",
-      "dinner": "7:30 PM",
-      "Snack": "4:00 PM",
-      "mid_morning": "10:30 AM",
-      "afternoon_snack": "4:00 PM",
-    };
-
-    // Guard: if plan data is missing, return empty
-    if (!plan) return rows;
-
-    // RecipeBuilder format: { Daily: {...}, Weekly: {...} }
-    if (plan.Daily || plan.Weekly) {
-      if (activeFilter === "Daily" && plan.Daily) {
-        Object.entries(plan.Daily).forEach(([mealType, foods]: [string, any]) => {
-          if (Array.isArray(foods)) {
-            foods.forEach((food: any) => {
-              rows.push({
-                id: `${rowCounter++}`,
-                time: timeSlotMappings[mealType] || "9:00 AM",
-                meal: mealType,
-                foodItem: food.Food_Item || food.recipeName || "Unknown Food",
-                preparation: food.preparation || `Prepare as needed`,
-                quantity: food.quantity || `1 serving (${food.Calories || food.calories || 0} cal)`,
-                benefits: `${food.Protein || food.protein || 0}g protein, ${food.Fat || food.fat || 0}g fat, ${food.Carbs || food.carbs || 0}g carbs`,
-                doshaBalance: food.Dosha_Vata === "Pacifying" ? "vata" :
-                             food.Dosha_Pitta === "Pacifying" ? "pitta" :
-                             food.Dosha_Kapha === "Pacifying" ? "kapha" : "tridosh",
-                restrictions: food.restrictions || undefined
-              });
-            });
+  let body: React.ReactNode;
+  if (patientId && isLoading) body = <LoadingState label="Loading their plans" />;
+  else if (!patient) body = <ChoosePatient title="Whose plans?" onChoose={(p) => setParams({ patientId: p.id })} />;
+  else if (plans.isPending) body = <LoadingState label="Loading their plans" />;
+  else if (plans.error || plans.data.length === 0)
+    body = (
+      <div className="rounded-3xl bg-card">
+        <EmptyState
+          title={plans.error ? "Their plans didn't load" : `${patient.name} has no plan yet`}
+          description={plans.error ? "Check your connection and try again." : "Build one and it appears on their Today page straight away."}
+          action={
+            plans.error ? (
+              <Button onClick={() => void plans.refetch()}>Try again</Button>
+            ) : (
+              <Button asChild>
+                <Link to={`/doctor/recipes?patientId=${patient.id}`}>Build a plan</Link>
+              </Button>
+            )
           }
-        });
-      } else if (plan.Weekly) {
-        Object.entries(plan.Weekly).forEach(([day, dayMeals]: [string, any]) => {
-          Object.entries(dayMeals).forEach(([mealType, foods]: [string, any]) => {
-            if (Array.isArray(foods)) {
-              foods.forEach((food: any) => {
-                rows.push({
-                  id: `${rowCounter++}`,
-                  time: timeSlotMappings[mealType] || "9:00 AM",
-                  meal: `${day} — ${mealType}`,
-                  foodItem: food.Food_Item || food.recipeName || "Unknown Food",
-                  preparation: food.preparation || `Prepare as needed`,
-                  quantity: food.quantity || `1 serving (${food.Calories || food.calories || 0} cal)`,
-                  benefits: `${food.Protein || food.protein || 0}g protein, ${food.Fat || food.fat || 0}g fat, ${food.Carbs || food.carbs || 0}g carbs`,
-                  doshaBalance: food.Dosha_Vata === "Pacifying" ? "vata" :
-                               food.Dosha_Pitta === "Pacifying" ? "pitta" :
-                               food.Dosha_Kapha === "Pacifying" ? "kapha" : "tridosh",
-                  restrictions: food.restrictions || undefined
-                });
-              });
-            }
-          });
-        });
-      }
-      return rows;
-    }
-
-    return rows;
-  };
-
-  // Convert personalized-diet-chart days[] format to rows
-  const convertDaysToRows = (days: any[]): DietPlanRow[] => {
-    const rows: DietPlanRow[] = [];
-    let rowCounter = 1;
-
-    for (const day of days) {
-      for (const meal of day.meals || []) {
-        rows.push({
-          id: `${rowCounter++}`,
-          time: meal.time || "—",
-          meal: `${day.dayLabel} — ${meal.label || meal.mealType}`,
-          foodItem: meal.recipeName || "Unknown Recipe",
-          preparation: `Prepare as needed`,
-          quantity: `1 serving (${meal.calories || meal.actualCalories || 0} cal)`,
-          benefits: `${meal.protein || 0}g protein, ${meal.fat || 0}g fat, ${meal.carbs || 0}g carbs`,
-          doshaBalance: "tridosh",
-          restrictions: undefined,
-        });
-      }
-    }
-
-    return rows;
-  };
-
-  // Fetch saved diet plans for a patient
-  const fetchDietPlans = async () => {
-    if (!patientId.trim()) {
-      toast.error("Select a patient first");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const { data, error } = await supabase
-        .from("diet_plans")
-        .select("*")
-        .eq("patient_id", patientId)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      const plans: SavedDietPlan[] = (data ?? []).map((row) => ({
-        id: row.id,
-        patientName: row.patient_name,
-        planDuration: row.plan_duration,
-        planType: row.plan_type,
-        meals: row.meals,
-        totalMeals: row.total_meals,
-        activeFilter: row.active_filter,
-        createdAt: row.created_at,
-        // loadDietPlan also looks for a days[] payload produced by the
-        // Personalized Generator, which lives inside the meals document.
-        ...(row.meals?.days ? { days: row.meals.days } : {}),
-      }));
-
-      setSavedPlans(plans);
-      
-      if (plans.length === 0) {
-        toast.info("No diet plans found for this patient");
-      } else {
-        toast.success(`Found ${plans.length} diet plan(s)`);
-      }
-    } catch (error) {
-      console.error("Error fetching diet plans:", error);
-      toast.error("Failed to fetch diet plans. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Load a specific diet plan
-  const loadDietPlan = (plan: SavedDietPlan) => {
-    setSelectedPlan(plan);
-    setPatientName(plan.patientName);
-    setPlanDuration(plan.planDuration);
-    setPlanType(plan.planType);
-
-    const planData = plan as any;
-    let rows: DietPlanRow[] = [];
-
-    if (planData.days && Array.isArray(planData.days)) {
-      // Personalized Generator format: days[].meals[]
-      rows = convertDaysToRows(planData.days);
-    } else if (plan.meals) {
-      // RecipeBuilder format: { Daily, Weekly }
-      rows = convertMealPlanToRows(plan.meals, plan.activeFilter);
-    }
-
-    setDietRows(rows);
-
-    if (rows.length === 0) {
-      toast.info("Plan loaded but no meal rows could be extracted.");
-    } else {
-      toast.success(`Loaded diet plan with ${rows.length} meals`);
-    }
-  };
-
-  // Delete a diet plan
-  const deleteDietPlan = async (planId: string) => {
-    if (!patientId.trim()) return;
-    
-    try {
-      const { error } = await supabase
-        .from("diet_plans")
-        .delete()
-        .eq("id", planId)
-        .eq("patient_id", patientId);
-
-      if (error) throw error;
-
-      setSavedPlans(prev => prev.filter(plan => plan.id !== planId));
-      
-      if (selectedPlan?.id === planId) {
-        setSelectedPlan(null);
-        setDietRows([]);
-      }
-      
-      toast.success("Diet plan deleted successfully");
-    } catch (error) {
-      console.error("Error deleting diet plan:", error);
-      toast.error("Failed to delete diet plan");
-    }
-  };
-
-  const handleAddRow = () => {
-    if (!newRow.time || !newRow.meal || !newRow.foodItem) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
-
-    const rowToAdd: DietPlanRow = {
-      ...newRow,
-      id: Date.now().toString(),
-    } as DietPlanRow;
-
-    setDietRows(prev => [...prev, rowToAdd]);
-    setNewRow({
-      time: "",
-      meal: "",
-      foodItem: "",
-      preparation: "",
-      quantity: "",
-      benefits: "",
-      doshaBalance: "tridosh"
-    });
-    setShowAddForm(false);
-    toast.success("Meal added to diet plan");
-  };
-
-  const handleDeleteRow = (id: string) => {
-    setDietRows(prev => prev.filter(row => row.id !== id));
-    toast.success("Meal removed from diet plan");
-  };
-
-  const handleEditRow = (id: string) => {
-    setEditingRow(editingRow === id ? null : id);
-  };
-
-  const handleSaveEdit = (id: string, updatedRow: Partial<DietPlanRow>) => {
-    setDietRows(prev => 
-      prev.map(row => 
-        row.id === id ? { ...row, ...updatedRow } : row
-      )
+        />
+      </div>
     );
-    setEditingRow(null);
-    toast.success("Meal updated successfully");
-  };
-
-  const exportDietPlan = () => {
-    toast.success("Diet plan exported successfully");
-  };
-
-  // Auto-fetch when component mounts if patientId is provided
-  useEffect(() => {
-    if (patientId.trim()) {
-      fetchDietPlans();
-    }
-  }, []);
+  else body = <Charts key={patient.id} patient={patient} plans={plans.data} chosenId={params.get("planId")} onChoose={choosePlan} />;
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Diet Chart Viewer</h1>
-          <p className="text-muted-foreground">View and manage saved Ayurvedic diet plans</p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={exportDietPlan} className="gap-2">
-            <Download className="w-4 h-4" />
-            Export PDF
-          </Button>
-          <Button onClick={() => setShowAddForm(true)} className="gap-2">
-            <Plus className="w-4 h-4" />
-            Add Meal
-          </Button>
-        </div>
-      </div>
-
-      {/* Patient Search */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Search Patient Diet Plans</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <PatientPicker
-                label="Patient"
-                value={patientId}
-                onSelect={(patient) => {
-                  setPatientId(patient?.id ?? "");
-                  setPatientCode(patient?.code ?? "");
-                  setSavedPlans([]);
-                  setSelectedPlan(null);
-                  setDietRows([]);
-                }}
-              />
-            </div>
-            <div className="flex items-end">
-              <Button onClick={fetchDietPlans} disabled={loading} className="gap-2">
-                {loading ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    Searching...
-                  </>
-                ) : (
-                  <>
-                    <Search className="w-4 h-4" />
-                    Search Plans
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Saved Plans List */}
-      {savedPlans.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Saved Diet Plans</CardTitle>
-            <CardDescription>Found {savedPlans.length} diet plan(s) for patient {patientCode || patientId}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {savedPlans.map((plan) => (
-                <div key={plan.id} className="flex items-center justify-between p-4 border border-border rounded-2xl">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold">{plan.patientName}</h3>
-                      <Badge variant="outline">{plan.planType.replace('-', ' ')}</Badge>
-                      <Badge variant="secondary">{plan.planDuration}</Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">
-                      Created: {new Date(plan.createdAt).toLocaleDateString()} • 
-                      {plan.totalMeals} meals • 
-                      View: {plan.activeFilter || 'Daily'}
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      size="sm"
-                      onClick={() => loadDietPlan(plan)}
-                      variant={selectedPlan?.id === plan.id ? "default" : "outline"}
-                    >
-                      {selectedPlan?.id === plan.id ? "Loaded" : "Load"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="gap-1"
-                      onClick={() => navigate(`/doctor/recipes?editPlanId=${plan.id}&patientId=${patientId}`)}
-                    >
-                      <FileEdit className="w-3 h-3" />
-                      Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="destructive"
-                      onClick={() => deleteDietPlan(plan.id)}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Plan Details */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Diet Plan Details</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <Label htmlFor="patient-name">Patient Name</Label>
-              <Input
-                id="patient-name"
-                value={patientName}
-                onChange={(e) => setPatientName(e.target.value)}
-                placeholder="Enter patient name"
-                disabled={!!selectedPlan}
-              />
-            </div>
-            <div>
-              <Label htmlFor="plan-duration">Plan Duration</Label>
-              <Select value={planDuration} onValueChange={setPlanDuration} disabled={!!selectedPlan}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="7 days">7 Days</SelectItem>
-                  <SelectItem value="14 days">14 Days</SelectItem>
-                  <SelectItem value="21 days">21 Days</SelectItem>
-                  <SelectItem value="30 days">30 Days</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="plan-type">Plan Type</Label>
-              <Select value={planType} onValueChange={setPlanType} disabled={!!selectedPlan}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="weight-management">Weight Management</SelectItem>
-                  <SelectItem value="detox">Detox Plan</SelectItem>
-                  <SelectItem value="digestive-health">Digestive Health</SelectItem>
-                  <SelectItem value="immunity-boost">Immunity Boost</SelectItem>
-                  <SelectItem value="diabetes-management">Diabetes Management</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          {selectedPlan && (
-            <div className="mt-4 p-3 bg-plum-50 rounded-xl">
-              <p className="text-sm text-plum-700">
-                <AlertCircle className="w-4 h-4 inline mr-1" />
-                Viewing saved plan from {new Date(selectedPlan.createdAt).toLocaleDateString()}. 
-                Plan details are read-only.
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Add New Meal Form */}
-      {showAddForm && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Add New Meal</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="time">Time</Label>
-                <Input
-                  id="time"
-                  value={newRow.time || ""}
-                  onChange={(e) => setNewRow(prev => ({...prev, time: e.target.value}))}
-                  placeholder="e.g., 8:00 AM"
-                />
-              </div>
-              <div>
-                <Label htmlFor="meal">Meal Type</Label>
-                <Select value={newRow.meal} onValueChange={(value) => setNewRow(prev => ({...prev, meal: value}))}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select meal type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Early Morning">Early Morning</SelectItem>
-                    <SelectItem value="Breakfast">Breakfast</SelectItem>
-                    <SelectItem value="Mid Morning">Mid Morning</SelectItem>
-                    <SelectItem value="Lunch">Lunch</SelectItem>
-                    <SelectItem value="Afternoon Snack">Afternoon Snack</SelectItem>
-                    <SelectItem value="Evening Snack">Evening Snack</SelectItem>
-                    <SelectItem value="Dinner">Dinner</SelectItem>
-                    <SelectItem value="Before Bed">Before Bed</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="food-item">Food Item</Label>
-                <Input
-                  id="food-item"
-                  value={newRow.foodItem || ""}
-                  onChange={(e) => setNewRow(prev => ({...prev, foodItem: e.target.value}))}
-                  placeholder="e.g., Oats with fruits"
-                />
-              </div>
-              <div>
-                <Label htmlFor="quantity">Quantity</Label>
-                <Input
-                  id="quantity"
-                  value={newRow.quantity || ""}
-                  onChange={(e) => setNewRow(prev => ({...prev, quantity: e.target.value}))}
-                  placeholder="e.g., 1 bowl (150g)"
-                />
-              </div>
-              <div className="md:col-span-2">
-                <Label htmlFor="preparation">Preparation Method</Label>
-                <Textarea
-                  id="preparation"
-                  value={newRow.preparation || ""}
-                  onChange={(e) => setNewRow(prev => ({...prev, preparation: e.target.value}))}
-                  placeholder="Describe how to prepare this meal..."
-                  rows={2}
-                />
-              </div>
-              <div className="md:col-span-2">
-                <Label htmlFor="benefits">Health Benefits</Label>
-                <Textarea
-                  id="benefits"
-                  value={newRow.benefits || ""}
-                  onChange={(e) => setNewRow(prev => ({...prev, benefits: e.target.value}))}
-                  placeholder="Describe the health benefits..."
-                  rows={2}
-                />
-              </div>
-              <div>
-                <Label htmlFor="dosha-balance">Dosha Balance</Label>
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                <Select value={newRow.doshaBalance} onValueChange={(value) => setNewRow(prev => ({...prev, doshaBalance: value as any}))}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="vata">Vata Balancing</SelectItem>
-                    <SelectItem value="pitta">Pitta Balancing</SelectItem>
-                    <SelectItem value="kapha">Kapha Balancing</SelectItem>
-                    <SelectItem value="tridosh">Tridoshic (All Doshas)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="flex gap-2 mt-4">
-              <Button onClick={handleAddRow}>Add Meal</Button>
-              <Button variant="outline" onClick={() => setShowAddForm(false)}>Cancel</Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Diet Chart Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex justify-between items-center">
-            <div>
-              <CardTitle className="text-lg">Diet Plan for {patientName}</CardTitle>
-              <CardDescription>
-                Duration: {planDuration} • Type: {planType.replace('-', ' ')}
-                {selectedPlan && (
-                  <span className="ml-2 text-plum-600">
-                    (Loaded from {new Date(selectedPlan.createdAt).toLocaleDateString()})
-                  </span>
-                )}
-              </CardDescription>
-            </div>
-            <Badge variant="outline" className="gap-1">
-              <CheckCircle className="w-3 h-3" />
-              {dietRows.length} meals planned
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {dietRows.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <FileText className="w-12 h-12 mx-auto mb-2 opacity-50" />
-              <p>No meals in this diet plan yet.</p>
-              <p className="text-sm">Search for a patient to load their saved plans, or add meals manually.</p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[100px]">Time</TableHead>
-                    <TableHead className="w-[120px]">Meal</TableHead>
-                    <TableHead className="w-[200px]">Food Item</TableHead>
-                    <TableHead className="w-[250px]">Preparation</TableHead>
-                    <TableHead className="w-[120px]">Quantity</TableHead>
-                    <TableHead className="w-[200px]">Benefits</TableHead>
-                    <TableHead className="w-[100px]">Dosha</TableHead>
-                    <TableHead className="w-[80px]">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {dietRows.map((row) => (
-                    <TableRow key={row.id}>
-                      <TableCell className="font-medium">
-                        {editingRow === row.id ? (
-                          <Input 
-                            value={row.time} 
-                            onChange={(e) => handleSaveEdit(row.id, { time: e.target.value })}
-                            className="w-full"
-                          />
-                        ) : (
-                          <div className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-muted-foreground" />
-                            {row.time}
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {editingRow === row.id ? (
-                          <Input 
-                            value={row.meal}
-                            onChange={(e) => handleSaveEdit(row.id, { meal: e.target.value })}
-                          />
-                        ) : (
-                          <Badge variant="outline">{row.meal}</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {editingRow === row.id ? (
-                          <Input 
-                            value={row.foodItem}
-                            onChange={(e) => handleSaveEdit(row.id, { foodItem: e.target.value })}
-                          />
-                        ) : (
-                          <div className="font-medium">{row.foodItem}</div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {editingRow === row.id ? (
-                          <Textarea 
-                            value={row.preparation}
-                            onChange={(e) => handleSaveEdit(row.id, { preparation: e.target.value })}
-                            rows={2}
-                          />
-                        ) : (
-                          <div className="text-sm text-muted-foreground">{row.preparation}</div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {editingRow === row.id ? (
-                          <Input 
-                            value={row.quantity}
-                            onChange={(e) => handleSaveEdit(row.id, { quantity: e.target.value })}
-                          />
-                        ) : (
-                          <div className="text-sm font-medium">{row.quantity}</div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {editingRow === row.id ? (
-                          <Textarea 
-                            value={row.benefits}
-                            onChange={(e) => handleSaveEdit(row.id, { benefits: e.target.value })}
-                            rows={2}
-                          />
-                        ) : (
-                          <div className="text-sm">{row.benefits}</div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <Badge className={doshaColors[row.doshaBalance]} variant="outline">
-                          {row.doshaBalance}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleEditRow(row.id)}
-                            className="h-6 w-6 p-0"
-                            disabled={!!selectedPlan}
-                          >
-                            <Edit className="w-3 h-3" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => handleDeleteRow(row.id)}
-                            className="h-6 w-6 p-0 text-destructive hover:text-destructive"
-                            disabled={!!selectedPlan}
-                          >
-                            <Trash2 className="w-3 h-3" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Diet Plan Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-primary" />
-              <div>
-                <div className="font-medium">Total Meals</div>
-                <div className="text-2xl font-bold">{dietRows.length}</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-primary" />
-              <div>
-                <div className="font-medium">Plan Duration</div>
-                <div className="text-2xl font-bold">{planDuration}</div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 text-primary" />
-              <div>
-                <div className="font-medium">Plan Status</div>
-                <div className="text-sm font-medium text-rose-600">
-                  {selectedPlan ? "Loaded from Firebase" : "Ready for Patient"}
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    <div className="page">
+      <PageHeader
+        className="md:items-center"
+        title="Diet charts"
+        description={patient ? undefined : "The plans your patients have been given."}
+        actions={patient && <PatientPicker value={patient.id} onSelect={(p) => setParams({ patientId: p.id })} />}
+      />
+      {body}
     </div>
   );
 };

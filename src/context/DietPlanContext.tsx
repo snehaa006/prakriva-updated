@@ -55,6 +55,13 @@ interface DietPlanContextValue {
   trackingHistory: Record<string, DayTracking>;
 }
 
+/**
+ * This device's copy of a day's ticks. Scoped to the account: without the id,
+ * the next person to sign in on a shared phone saw the last one's meals.
+ */
+const trackingKey = (userId: string | null, suffix: string) =>
+  `${TRACKING_STORAGE_KEY}_${userId ?? "guest"}_${suffix}`;
+
 const DietPlanContext = createContext<DietPlanContextValue | null>(null);
 
 const rowToPlan = (row: any): DietPlanDoc => ({
@@ -79,6 +86,8 @@ export function DietPlanProvider({ children }: { children: ReactNode }) {
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [todaysMeals, setTodaysMeals] = useState<TrackedMeal[]>([]);
   const [trackingHistory, setTrackingHistory] = useState<Record<string, DayTracking>>({});
+  /** The same week as the server has it: what makes Progress work on a new device. */
+  const [savedHistory, setSavedHistory] = useState<Record<string, DayTracking>>({});
 
   // ── Load the patient's plans ──
   useEffect(() => {
@@ -142,7 +151,7 @@ export function DietPlanProvider({ children }: { children: ReactNode }) {
     // localStorage first so the list paints with the right ticks immediately.
     let local: Record<string, string> = {};
     try {
-      local = JSON.parse(localStorage.getItem(`${TRACKING_STORAGE_KEY}_${today}`) ?? "{}");
+      local = JSON.parse(localStorage.getItem(trackingKey(userId, today)) ?? "{}");
     } catch {
       /* a corrupt cache is not worth failing the page over */
     }
@@ -175,12 +184,45 @@ export function DietPlanProvider({ children }: { children: ReactNode }) {
 
   // ── Last week's completion, for Progress ──
   useEffect(() => {
-    const history: Record<string, DayTracking> = {};
+    setSavedHistory({});
+    if (!userId || isPreviewMode()) return;
+
+    const since = new Date();
+    since.setDate(since.getDate() - 6);
+    let cancelled = false;
+    void supabase
+      .from("meal_tracking")
+      .select("date, eaten_count, total_meals, calories_consumed")
+      .eq("patient_id", userId)
+      .gte("date", dayKey(since))
+      .then(({ data, error }) => {
+        if (cancelled || error) return;
+        const history: Record<string, DayTracking> = {};
+        for (const row of data ?? []) {
+          if (!row.total_meals) continue;
+          history[row.date] = {
+            eaten: row.eaten_count ?? 0,
+            total: row.total_meals,
+            calories: Number(row.calories_consumed ?? 0),
+          };
+        }
+        setSavedHistory(history);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    // Start from the server's week, then let this device's ticks win: they are
+    // the ones that may not have finished saving yet.
+    const history: Record<string, DayTracking> = { ...savedHistory };
     for (let i = 0; i < 7; i++) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const key = dayKey(d);
-      const saved = localStorage.getItem(`${TRACKING_STORAGE_KEY}_${key}`);
+      const saved = localStorage.getItem(trackingKey(userId, key));
       if (!saved) continue;
       try {
         const entries = Object.entries(JSON.parse(saved) as Record<string, string>);
@@ -188,14 +230,14 @@ export function DietPlanProvider({ children }: { children: ReactNode }) {
         history[key] = {
           eaten: entries.filter(([, v]) => v === "eaten").length,
           total: entries.length,
-          calories: Number(localStorage.getItem(`${TRACKING_STORAGE_KEY}_cal_${key}`) || 0),
+          calories: Number(localStorage.getItem(trackingKey(userId, `cal_${key}`)) || 0),
         };
       } catch {
         /* skip an unreadable day rather than dropping the whole week */
       }
     }
     setTrackingHistory(history);
-  }, [todaysMeals]);
+  }, [todaysMeals, savedHistory, userId]);
 
   const activatePlan = useCallback(
     (plan: DietPlanDoc) => {
@@ -225,8 +267,8 @@ export function DietPlanProvider({ children }: { children: ReactNode }) {
           statuses[m.id] = m.status;
           if (m.status === "eaten") caloriesConsumed += m.calories;
         }
-        localStorage.setItem(`${TRACKING_STORAGE_KEY}_${today}`, JSON.stringify(statuses));
-        localStorage.setItem(`${TRACKING_STORAGE_KEY}_cal_${today}`, String(caloriesConsumed));
+        localStorage.setItem(trackingKey(userId, today), JSON.stringify(statuses));
+        localStorage.setItem(trackingKey(userId, `cal_${today}`), String(caloriesConsumed));
 
         if (userId && !isPreviewMode()) {
           void supabase

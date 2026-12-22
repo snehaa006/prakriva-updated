@@ -2,26 +2,14 @@
 // what they plan to buy. Their doctor reads this from the Food Explorer, so
 // plans can be built around what is actually available.
 //
-// This was its own page filed under "More", a menu away from everything it
-// relates to. It is now a tab inside the plan hub, next to the plan she is
-// cooking from — the kitchen list is the input to a plan, so it belongs
-// beside one. Keeping it a component rather than a page is what lets it sit
-// there without a second page header restating what the tab above it says.
+// It is a tab inside My plan rather than a page of its own, because the kitchen
+// list is the input to a plan.
 
 import React, { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -29,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tile } from "@/components/ui/tile";
 import {
   Command,
   CommandEmpty,
@@ -55,14 +43,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  Home,
   ShoppingCart,
   Plus,
   Trash2,
   Search,
   Loader2,
-  ArrowRightLeft,
-  Refrigerator,
   Check,
   ChevronsUpDown,
 } from "lucide-react";
@@ -84,6 +69,8 @@ import {
 } from "@/services/pantryService";
 import { readCache, writeCache } from "@/lib/localCache";
 
+const Count = ({ n }: { n: number }) => <span className="text-title3 tabular-nums">{n}</span>;
+
 const pantryCacheKey = (patientId: string) => `pantry:${patientId}`;
 export const pantryQueryKey = (patientId: string) => ["pantry", patientId];
 
@@ -92,55 +79,36 @@ const AVAILABILITY_LABEL: Record<PantryAvailability, string> = {
   to_buy: "To buy",
 };
 
-const PantryItemCard: React.FC<{
+const PantryItemRow = ({
+  item,
+  onToggle,
+  onDelete,
+  busy,
+}: {
   item: PantryItem;
   onToggle: (item: PantryItem) => void;
   onDelete: (item: PantryItem) => void;
   busy: boolean;
-}> = ({ item, onToggle, onDelete, busy }) => (
-  <div className="flex items-start justify-between gap-2 rounded-2xl border border-border bg-card p-3.5 transition-shadow hover:shadow-xs sm:gap-3 sm:p-4">
-    <div className="min-w-0 flex-1">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-subhead font-medium capitalize text-foreground">{item.foodName}</p>
-        {item.quantity && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-caption2 text-foreground-secondary">
-            {item.quantity}
-          </span>
+}) => {
+  const atHome = item.availability === "at_home";
+  return (
+    <li className="flex items-center gap-2 rounded-2xl bg-white/60 py-2 pl-4 pr-1.5">
+      <div className="min-w-0 flex-1">
+        <p className="text-subhead font-semibold first-letter:uppercase">{item.foodName}</p>
+        {(item.quantity || item.notes) && (
+          <p className="text-footnote opacity-80">{[item.quantity, item.notes].filter(Boolean).join(", ")}</p>
         )}
       </div>
-      {item.notes && (
-        <p className="mt-1 text-caption1 text-foreground-tertiary">{item.notes}</p>
-      )}
-    </div>
-
-    <div className="flex shrink-0 gap-0.5 sm:gap-1">
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-10 w-10"
-        disabled={busy}
-        title={
-          item.availability === "at_home"
-            ? "Move to shopping list"
-            : "I have this at home now"
-        }
-        onClick={() => onToggle(item)}
-      >
-        <ArrowRightLeft className="h-4 w-4 text-foreground-secondary" />
+      <Button size="sm" variant="ghost" className="shrink-0" disabled={busy} onClick={() => onToggle(item)}>
+        {busy ? <Loader2 className="animate-spin" /> : atHome ? <ShoppingCart /> : <Check />}
+        {atHome ? "Ran out" : "Bought"}
       </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-10 w-10"
-        disabled={busy}
-        title="Remove"
-        onClick={() => onDelete(item)}
-      >
-        <Trash2 className="h-4 w-4 text-foreground-tertiary" />
+      <Button size="icon" variant="ghost" disabled={busy} aria-label={`Remove ${item.foodName}`} onClick={() => onDelete(item)}>
+        <Trash2 />
       </Button>
-    </div>
-  </div>
-);
+    </li>
+  );
+};
 
 export const PantryPanel: React.FC = () => {
   const { user } = useApp();
@@ -308,25 +276,18 @@ export const PantryPanel: React.FC = () => {
       return (
         <div className="space-y-2">
           {[0, 1, 2].map((n) => (
-            <Skeleton key={n} className="h-16 w-full" />
+            <Skeleton key={n} className="h-14 w-full rounded-2xl" />
           ))}
         </div>
       );
     }
     if (list.length === 0) {
-      return (
-        <div className="flex flex-col items-center py-12 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-primary">
-            <Refrigerator className="h-5 w-5" />
-          </span>
-          <p className="mt-3 text-footnote text-foreground-secondary">{empty}</p>
-        </div>
-      );
+      return <p className="rounded-2xl bg-white/40 px-4 py-6 text-center text-footnote">{search ? "No match here." : empty}</p>;
     }
     return (
-      <div className="space-y-2.5">
+      <ul className="space-y-2">
         {list.map((item) => (
-          <PantryItemCard
+          <PantryItemRow
             key={item.id}
             item={item}
             busy={busyItemId === item.id}
@@ -334,42 +295,30 @@ export const PantryPanel: React.FC = () => {
             onDelete={setPendingDelete}
           />
         ))}
-      </div>
+      </ul>
     );
   };
 
   return (
-    <div className="space-y-5">
-      <p className="text-footnote text-foreground-secondary">
-        List the foods you have at home and the ones you plan to buy — your
-        doctor uses this to build a plan you can actually cook.
-      </p>
-
+    <div className="bento items-start">
       {error && (
-        <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-footnote text-destructive">
-          Could not load your kitchen list: {(error as Error).message}
+        <p role="alert" className="col-span-full rounded-2xl bg-destructive/10 px-4 py-3 text-footnote text-destructive">
+          Your kitchen list didn't load. Check your connection and refresh.
         </p>
       )}
 
-      {/* Add form — the primary action on this page */}
-      <Card className="border-primary/15 bg-accent-soft/30">
-        <CardHeader className="pb-4">
-          <CardTitle className="text-headline">Add a food</CardTitle>
-          <CardDescription>
-            Search the food list — grains, dals, vegetables, fruits, spices,
-            dairy. The list is every ingredient the recipe database knows, so
-            whatever you pick, your doctor can find recipes that use it.
-            {catalogSource === "fallback" && !isLoadingCatalog && (
-              <span className="mt-1 block text-warning">
-                Showing the offline food list — the full one will load when the
-                connection is back.
-              </span>
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleAdd} className="grid gap-4 md:grid-cols-12">
-            <div className="md:col-span-5">
+      <Tile
+        title="Add a food"
+        note="Your doctor plans around what you have at home."
+        className="col-span-full"
+        aside={
+          catalogSource === "fallback" && !isLoadingCatalog ? (
+            <span className="text-footnote text-foreground-secondary">Short food list, offline</span>
+          ) : undefined
+        }
+      >
+          <form onSubmit={handleAdd} className="grid grid-cols-2 gap-4 md:grid-cols-12">
+            <div className="col-span-2 md:col-span-6">
               <Label>Food</Label>
               <Popover open={pickerOpen} onOpenChange={setPickerOpen}>
                 <PopoverTrigger asChild>
@@ -384,7 +333,7 @@ export const PantryPanel: React.FC = () => {
                       <span className="truncate">{ingredient.label}</span>
                     ) : (
                       <span className="text-muted-foreground">
-                        Search all foods…
+                        Search all foods
                       </span>
                     )}
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -398,13 +347,13 @@ export const PantryPanel: React.FC = () => {
                     <CommandInput
                       value={foodQuery}
                       onValueChange={setFoodQuery}
-                      placeholder="Type a food, e.g. rice or methi…"
+                      placeholder="Rice, methi, paneer"
                     />
                     <CommandList>
                       <CommandEmpty>
                         {isLoadingCatalog
                           ? "Loading the food list…"
-                          : "No matching food. Try a simpler name — \"rice\" rather than a dish name."}
+                          : "No food by that name. Try a single ingredient, like rice."}
                       </CommandEmpty>
                       <CommandGroup
                         heading={foodQuery.trim() ? "Matches" : "Most used foods"}
@@ -427,7 +376,7 @@ export const PantryPanel: React.FC = () => {
                               )}
                             />
                             <span className="flex-1 truncate">{option.label}</span>
-                            <span className="ml-2 shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground">
+                            <span className="ml-2 shrink-0 text-caption1 text-muted-foreground">
                               {option.category}
                             </span>
                           </CommandItem>
@@ -439,13 +388,13 @@ export const PantryPanel: React.FC = () => {
               </Popover>
             </div>
 
-            <div className="md:col-span-4">
+            <div className="md:col-span-3">
               <Label htmlFor="pantry-quantity">Quantity</Label>
               <Input
                 id="pantry-quantity"
                 value={quantity}
                 onChange={(event) => setQuantity(event.target.value)}
-                placeholder="e.g. 2 kg"
+                placeholder="2 kg"
                 className="mt-1"
               />
             </div>
@@ -460,80 +409,59 @@ export const PantryPanel: React.FC = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="at_home">Available at home</SelectItem>
-                  <SelectItem value="to_buy">Planning to buy</SelectItem>
+                  <SelectItem value="at_home">At home</SelectItem>
+                  <SelectItem value="to_buy">To buy</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
-            <div className="md:col-span-9">
+            <div className="col-span-2 md:col-span-9">
               <Label htmlFor="pantry-notes">Notes (optional)</Label>
-              <Textarea
+              <Input
                 id="pantry-notes"
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
-                placeholder="e.g. Organic, expires next month"
-                rows={2}
+                placeholder="Organic, expires next month"
                 className="mt-1"
               />
             </div>
 
-            <div className="flex items-end md:col-span-3">
+            <div className="col-span-2 flex items-end md:col-span-3">
               <Button
                 type="submit"
                 disabled={isAdding || !patientId || !ingredient}
                 className="w-full"
               >
                 {isAdding ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="animate-spin" />
                 ) : (
-                  <Plus className="mr-2 h-4 w-4" />
+                  <Plus />
                 )}
                 Add food
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
+      </Tile>
 
-      {/* Lists */}
-      <Card>
-        <CardHeader className="pb-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle className="text-headline">Your foods</CardTitle>
-            <div className="relative sm:w-64">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-foreground-tertiary" />
-              <Input
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Filter your list…"
-                className="pl-8"
-              />
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <Tabs defaultValue="at_home">
-            <TabsList className="mb-5">
-              <TabsTrigger value="at_home" className="gap-1.5">
-                <Home className="h-3.5 w-3.5" />
-                At home ({atHome.length})
-              </TabsTrigger>
-              <TabsTrigger value="to_buy" className="gap-1.5">
-                <ShoppingCart className="h-3.5 w-3.5" />
-                Shopping list ({toBuy.length})
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="at_home">
-              {renderList(atHome, "Nothing added yet. Add the foods you keep at home.")}
-            </TabsContent>
-            <TabsContent value="to_buy">
-              {renderList(toBuy, "Your shopping list is empty.")}
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
+      <div className="col-span-full flex flex-wrap items-center justify-between gap-3 px-1 pt-2">
+        <h2 className="text-title2">Your foods</h2>
+        <div className="relative w-full sm:w-72">
+          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground-tertiary" />
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            aria-label="Find a food in your lists"
+            placeholder="Find a food"
+            className="bg-card pl-10"
+          />
+        </div>
+      </div>
+      <Tile tone="leaf" title="At home" aside={<Count n={atHome.length} />} className="col-span-full md:col-span-3 xl:col-span-6">
+        {renderList(atHome, "Nothing here yet. Add the foods you keep at home.")}
+      </Tile>
+      <Tile tone="marigold" title="To buy" aside={<Count n={toBuy.length} />} className="col-span-full md:col-span-3 xl:col-span-6">
+        {renderList(toBuy, "Nothing to buy.")}
+      </Tile>
 
       <AlertDialog
         open={!!pendingDelete}

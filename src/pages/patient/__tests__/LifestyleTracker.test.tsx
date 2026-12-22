@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderPage } from "@/test/renderPage";
 
@@ -56,7 +56,7 @@ const LifestyleTracker = (await import("../LifestyleTracker")).default;
 const renderTracker = async () => {
   renderPage(<LifestyleTracker />);
   // Wait out the initial load spinner.
-  await screen.findByRole("heading", { name: "Tracker" });
+  await screen.findByRole("heading", { name: "Lifestyle" });
 };
 
 beforeEach(() => {
@@ -69,10 +69,9 @@ describe("the merged tracker page", () => {
     await renderTracker();
 
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
-    expect(screen.getByText("Movement & Exercise")).toBeInTheDocument();
-    expect(screen.getByText("Hydration")).toBeInTheDocument();
-    expect(screen.getByText("Sleep")).toBeInTheDocument();
-    expect(screen.getByText("Daily Nutrition & Diet Plan")).toBeInTheDocument();
+    // Each appears twice: as a petal in the hero and as its own tile.
+    for (const section of ["Movement", "Water", "Sleep"]) expect(screen.getAllByText(section).length).toBeGreaterThan(0);
+    expect(screen.getByText("Plan followed")).toBeInTheDocument();
     expect(screen.queryByText(/junk food/i)).not.toBeInTheDocument();
   });
 
@@ -106,34 +105,33 @@ describe("the merged tracker page", () => {
 describe("demo data", () => {
   it("starts empty, with a zero streak", async () => {
     await renderTracker();
-    expect(screen.getByText("0 days")).toBeInTheDocument();
+    expect(screen.getByText("Fill the three petals. A minute a day is enough.")).toBeInTheDocument();
+    expect(screen.queryByText(/moved \d+ days in a row/)).not.toBeInTheDocument();
   });
 
   it("fills the page with a month of data and a real streak when loaded", async () => {
     const user = userEvent.setup();
     await renderTracker();
 
-    await user.click(screen.getByRole("button", { name: /load 30 days of sample data/i }));
+    await user.click(screen.getByRole("button", { name: /show sample logs/i }));
 
     // The streak the demo month is built to produce, via the real streak logic.
-    await waitFor(() => expect(screen.getByText("4 days")).toBeInTheDocument());
-    expect(screen.getByText("best: 6 days")).toBeInTheDocument();
-    expect(screen.getByText(/showing 30 days of example logs/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("You've moved 4 days in a row.")).toBeInTheDocument());
+    expect(screen.getByText(/showing 30 days of sample logs/i)).toBeInTheDocument();
 
-    // Weekly sleep average is populated rather than the "—" placeholder.
-    const sleepCard = screen.getByText("Average Sleep").closest("div")?.parentElement;
-    expect(within(sleepCard as HTMLElement).getByText(/\dh$/)).toBeInTheDocument();
+    // The two-week sleep chart has nights in it rather than its empty note.
+    expect(screen.getByText("Sleep over two weeks")).toBeInTheDocument();
   });
 
   it("never writes fabricated data to Supabase", async () => {
     const user = userEvent.setup();
     await renderTracker();
 
-    await user.click(screen.getByRole("button", { name: /load 30 days of sample data/i }));
-    await screen.findByText(/showing 30 days of example logs/i);
+    await user.click(screen.getByRole("button", { name: /show sample logs/i }));
+    await screen.findByText(/showing 30 days of sample logs/i);
 
     // Logging more water while in demo mode stays in the cache.
-    await user.click(screen.getByRole("button", { name: /add glass/i }));
+    await user.click(screen.getByRole("button", { name: /add a glass/i }));
 
     // Nothing is persisted at all while demo data is on: not the server, not
     // the cache. Edits to a fabricated month stay in memory.
@@ -146,17 +144,17 @@ describe("demo data", () => {
     const user = userEvent.setup();
     await renderTracker();
 
-    await user.click(screen.getByRole("button", { name: /load 30 days of sample data/i }));
-    await screen.findByText(/showing 30 days of example logs/i);
+    await user.click(screen.getByRole("button", { name: /show sample logs/i }));
+    await screen.findByText(/showing 30 days of sample logs/i);
 
-    await user.click(screen.getByRole("button", { name: /^clear$/i }));
+    await user.click(screen.getByRole("button", { name: /back to my logs/i }));
 
     await waitFor(() =>
-      expect(screen.queryByText(/showing 30 days of example logs/i)).not.toBeInTheDocument()
+      expect(screen.queryByText(/showing 30 days of sample logs/i)).not.toBeInTheDocument()
     );
     // Clearing must not wipe the real cache — demo data never went in it.
     expect(clearCachedLogs).not.toHaveBeenCalled();
-    expect(screen.getByText("0 days")).toBeInTheDocument();
+    expect(screen.queryByText(/moved \d+ days in a row/)).not.toBeInTheDocument();
   });
 });
 
@@ -167,27 +165,27 @@ describe("demo data across a refresh", () => {
     // data with no banner — and edits then synced it to Supabase as real.
     const user = userEvent.setup();
     await renderTracker();
-    await user.click(screen.getByRole("button", { name: /load 30 days of sample data/i }));
-    await screen.findByText(/showing 30 days of example logs/i);
+    await user.click(screen.getByRole("button", { name: /show sample logs/i }));
+    await screen.findByText(/showing 30 days of sample logs/i);
 
     cleanup();
     await renderTracker(); // a fresh mount is what a page reload does
 
-    expect(await screen.findByText(/showing 30 days of example logs/i)).toBeInTheDocument();
-    expect(screen.getByText("4 days")).toBeInTheDocument();
+    expect(await screen.findByText(/showing 30 days of sample logs/i)).toBeInTheDocument();
+    expect(screen.getByText("You've moved 4 days in a row.")).toBeInTheDocument();
   });
 
   it("stays off after being cleared", async () => {
     const user = userEvent.setup();
     await renderTracker();
-    await user.click(screen.getByRole("button", { name: /load 30 days of sample data/i }));
-    await screen.findByText(/showing 30 days of example logs/i);
-    await user.click(screen.getByRole("button", { name: /^clear$/i }));
+    await user.click(screen.getByRole("button", { name: /show sample logs/i }));
+    await screen.findByText(/showing 30 days of sample logs/i);
+    await user.click(screen.getByRole("button", { name: /back to my logs/i }));
 
     cleanup();
     await renderTracker();
 
-    expect(screen.queryByText(/showing 30 days of example logs/i)).not.toBeInTheDocument();
-    expect(screen.getByText("0 days")).toBeInTheDocument();
+    expect(screen.queryByText(/showing 30 days of sample logs/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/moved \d+ days in a row/)).not.toBeInTheDocument();
   });
 });

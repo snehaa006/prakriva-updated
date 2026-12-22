@@ -8,23 +8,16 @@
 
 import React from "react";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Tile } from "@/components/ui/tile";
 import {
   Activity,
-  AlertTriangle,
+  Ban,
   Bike,
-  CheckCircle2,
+  Check,
+  ChevronDown,
   Dumbbell,
   Footprints,
   Heart,
-  Info,
   StretchHorizontal,
   Waves,
   Wind,
@@ -57,91 +50,77 @@ const EXERCISE_ICONS: Record<ExerciseIcon, typeof Activity> = {
   heart: Heart,
 };
 
-// One ramp per intensity so the three stay tellable apart at a glance; the
-// badge also spells the word out, so hue is never the only cue.
-const INTENSITY_STYLES: Record<string, string> = {
-  gentle: "bg-accent-soft text-accent-soft-foreground border-transparent",
-  moderate: "bg-warning/10 text-warning border-warning/20",
-  brisk: "bg-vata/10 text-vata border-vata/20",
-};
-
 interface ExerciseCardProps {
   exercise: Exercise;
   /** Marks the card as already done (the tracker's daily target being met). */
   isDone?: boolean;
-  /** Optional controls under the card — the tracker's minute logging. */
+  /** Optional control at the foot of the card, such as the minute logger. */
   action?: React.ReactNode;
 }
 
 /** One exercise: what it is, how to do it, and a video to watch first. */
-export const ExerciseCard: React.FC<ExerciseCardProps> = ({
-  exercise,
-  isDone = false,
-  action,
-}) => {
+export const ExerciseCard = ({ exercise, isDone = false, action }: ExerciseCardProps) => {
   const Icon = EXERCISE_ICONS[exercise.icon] ?? Activity;
-
   return (
-    <div
-      className={cn(
-        "rounded-xl border border-border p-4 transition-colors",
-        isDone && "border-accent-soft-foreground/20 bg-accent-soft/40",
-      )}
-    >
-      <div className="flex items-start gap-3">
-        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-foreground-secondary" />
-        <div className="min-w-0 flex-1">
-          {isDone && (
-            <CheckCircle2
-              className="float-right h-5 w-5 shrink-0 text-primary"
-              aria-label="Today's target met"
-            />
+    <li className="flex flex-col gap-3 rounded-2xl bg-card p-4 text-foreground">
+      <div className="flex items-start gap-3.5">
+        <span
+          className={cn(
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
+            isDone ? "bg-primary text-primary-foreground" : "bg-tile-leaf",
           )}
-          <div className="flex flex-wrap items-center gap-2">
-            <h4 className="text-subhead font-medium text-foreground">{exercise.name}</h4>
-            <Badge variant="outline" className={INTENSITY_STYLES[exercise.intensity]}>
-              {exercise.intensity}
-            </Badge>
-          </div>
-          <p className="mt-1 text-footnote text-foreground-secondary">{exercise.how}</p>
-          <p className="mt-1 text-caption1 text-foreground-tertiary">Target: {exercise.minutes} min/day</p>
-          <a
-            href={videoUrl(exercise)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 inline-flex items-center gap-1 text-caption1 font-medium text-primary hover:underline"
-          >
-            <Youtube className="h-3.5 w-3.5" />
-            Watch how to do it
-          </a>
+        >
+          {isDone ? <Check className="h-5 w-5" strokeWidth={2.5} aria-label="Done for today" /> : <Icon aria-hidden className="h-5 w-5" />}
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-headline">{exercise.name}</h3>
+          <p className="text-footnote text-foreground-secondary first-letter:uppercase">
+            {exercise.intensity}, {exercise.minutes} min a day
+          </p>
         </div>
       </div>
-      {action}
-    </div>
+      <p className="text-footnote">{exercise.how}</p>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <a
+          href={videoUrl(exercise)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Watch how to do it: ${exercise.name}`}
+          className="inline-flex min-h-11 items-center gap-2 rounded-full text-footnote font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Youtube aria-hidden className="h-4 w-4" />
+          Watch how
+        </a>
+        {action}
+      </div>
+    </li>
   );
 };
 
-/** The "avoid for now" block, shared by the merged and per-condition views. */
-export const ExerciseAvoidList: React.FC<{ items: string[]; heading?: string }> = ({
+/** What to leave alone for now. */
+export const ExerciseAvoidList = ({
   items,
   heading = "Avoid for now",
+  className,
+}: {
+  items: string[];
+  heading?: string;
+  className?: string;
 }) =>
   items.length === 0 ? null : (
-    <div className="rounded-xl border border-destructive/20 bg-destructive/5 p-4">
-      <div className="flex items-center gap-2">
-        <AlertTriangle className="h-4 w-4 text-destructive" />
-        <h4 className="text-subhead font-medium text-destructive">{heading}</h4>
-      </div>
-      <ul className="mt-2 space-y-1 text-footnote text-destructive/90">
+    <Tile tone="marigold" title={heading} as="div" className={className}>
+      <ul className="gap-x-8 md:columns-2">
         {items.map((item) => (
-          <li key={item} className="flex gap-2">
-            <span aria-hidden>•</span>
-            <span>{item}</span>
+          <li key={item} className="flex break-inside-avoid gap-3 pb-2.5 text-subhead">
+            <Ban aria-hidden className="mt-0.5 h-[1.1rem] w-[1.1rem] shrink-0" />
+            {item}
           </li>
         ))}
       </ul>
-    </div>
+    </Tile>
   );
+
+const CARD_GRID = "grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3";
 
 interface ExerciseSuggestionsProps {
   recommendation: ExerciseRecommendation;
@@ -153,17 +132,12 @@ interface ExerciseSuggestionsProps {
 
 /**
  * Every recommended exercise merged into one list, with the reasoning per
- * condition underneath. This is the Lifestyle Tracker's layout: the point
- * there is *what to do today*, so the same exercise asked for by two
- * conditions appears once.
+ * condition folded underneath. The point here is what to do today, so an
+ * exercise asked for by two conditions appears once.
  */
-export const ExerciseSuggestions: React.FC<ExerciseSuggestionsProps> = ({
-  recommendation,
-  renderAction,
-  isDone,
-}) => (
-  <div className="space-y-5">
-    <div className="grid gap-3 md:grid-cols-2">
+export const ExerciseSuggestions = ({ recommendation, renderAction, isDone }: ExerciseSuggestionsProps) => (
+  <div className="space-y-2.5">
+    <ul className={CARD_GRID}>
       {recommendation.exercises.map((exercise) => (
         <ExerciseCard
           key={exercise.id}
@@ -172,50 +146,47 @@ export const ExerciseSuggestions: React.FC<ExerciseSuggestionsProps> = ({
           action={renderAction?.(exercise)}
         />
       ))}
-    </div>
-
-    <div className="space-y-3">
-      {recommendation.plans.map((plan) => (
-        <div key={plan.key} className="rounded-xl border border-accent-soft-foreground/15 bg-accent-soft/40 p-4">
-          <div className="flex items-center gap-2">
-            <Info className="h-4 w-4 text-accent-soft-foreground" />
-            <h4 className="text-subhead font-medium text-accent-soft-foreground">Why this for {plan.label}</h4>
-          </div>
-          <p className="mt-1 text-footnote text-accent-soft-foreground/80">{plan.rationale}</p>
-        </div>
-      ))}
-    </div>
-
-    <ExerciseAvoidList items={recommendation.avoid} />
+    </ul>
+    {recommendation.plans.map((plan) => (
+      <details key={plan.key} className="group rounded-2xl bg-white/50 px-4">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-subhead font-semibold [&::-webkit-details-marker]:hidden">
+          Why this for {plan.label}
+          <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
+        </summary>
+        <p className="max-w-prose pb-4 text-footnote">{plan.rationale}</p>
+      </details>
+    ))}
   </div>
 );
 
 /** One condition's own section: the risk, the reasoning, and its videos. */
-const ConditionSection: React.FC<{
+const ConditionSection = ({
+  label,
+  riskLevel,
+  plan,
+  isPregnant,
+}: {
   label: string;
   riskLevel?: RiskLevel;
   plan: ExercisePlanShape;
   isPregnant: boolean;
-}> = ({ label, riskLevel, plan, isPregnant }) => (
-  <div className="space-y-3 rounded-xl border border-border p-5">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="text-headline text-foreground">Exercise for {label}</h3>
-      {riskLevel && (
-        <Badge variant="outline" className={RISK_STYLES[riskLevel].badge}>
-          {RISK_STYLES[riskLevel].label}
-        </Badge>
-      )}
+}) => (
+  <div className="space-y-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <h3 className="text-title3">{label}</h3>
+      {riskLevel && <span className="rounded-full bg-white/60 px-3 py-1 text-caption1 font-semibold">{RISK_STYLES[riskLevel].label}</span>}
     </div>
-
-    <p className="text-footnote text-foreground-secondary">{plan.rationale}</p>
-
-    <div className="grid gap-3 md:grid-cols-2">
+    <p className="max-w-prose text-footnote">{plan.rationale}</p>
+    <ul className={CARD_GRID}>
       {planExercises(plan, isPregnant).map((exercise) => (
         <ExerciseCard key={exercise.id} exercise={exercise} />
       ))}
-    </div>
-
-    <ExerciseAvoidList items={plan.avoid} heading={`Avoid with ${label.toLowerCase()}`} />
+    </ul>
+    {plan.avoid.length > 0 && (
+      <p className="rounded-2xl bg-white/50 px-4 py-3 text-footnote">
+        <strong>Avoid for now:</strong> {plan.avoid.join(". ")}
+      </p>
+    )}
   </div>
 );
 
@@ -250,47 +221,33 @@ export const ScreeningExercisePlan: React.FC<{
   const fallback = sections.length === 0 ? recommendExercises({ conditions: [], isPregnant }) : null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
-            <Activity className="h-4.5 w-4.5" />
-          </span>
-          {audience === "patient" ? "Exercise for your results" : "Suggested exercise plan"}
-        </CardTitle>
-        <CardDescription>
-          {fallback
-            ? audience === "patient"
-              ? "Nothing in your results needs a special exercise plan, so here is a balanced week."
-              : "No condition crossed the moderate threshold; the general balanced plan is shown."
-            : audience === "patient"
-              ? `Chosen for the conditions your check flagged — ${sections
-                  .map((s) => s.label)
-                  .join(", ")} — with a video for each.`
-              : `Tailored to the flagged conditions — ${sections
-                  .map((s) => s.label)
-                  .join(", ")}. Each exercise links to a how-to video the patient can follow.`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        {fallback ? (
-          <ExerciseSuggestions recommendation={fallback} />
-        ) : (
-          <div className="space-y-4">
-            {sections.map((section) => (
-              <ConditionSection
-                key={section.plan.key}
-                label={section.label}
-                riskLevel={section.riskLevel}
-                plan={section.plan}
-                isPregnant={isPregnant}
-              />
-            ))}
-          </div>
-        )}
-
-        <p className="text-caption1 text-foreground-tertiary">{EXERCISE_DISCLAIMER[audience]}</p>
-      </CardContent>
-    </Card>
+    <Tile
+      tone="leaf"
+      title={audience === "patient" ? "Movement for your results" : "Suggested exercise"}
+      note={
+        fallback
+          ? audience === "patient"
+            ? "Nothing in your results needs a special plan, so here is a balanced week."
+            : "No condition crossed the moderate threshold, so this is the general plan."
+          : `Chosen for ${sections.map((s) => s.label).join(", ")}. Each one links to a video.`
+      }
+    >
+      {fallback ? (
+        <ExerciseSuggestions recommendation={fallback} />
+      ) : (
+        <div className="space-y-8">
+          {sections.map((section) => (
+            <ConditionSection
+              key={section.plan.key}
+              label={section.label}
+              riskLevel={section.riskLevel}
+              plan={section.plan}
+              isPregnant={isPregnant}
+            />
+          ))}
+        </div>
+      )}
+      <p className="text-caption1">{EXERCISE_DISCLAIMER[audience]}</p>
+    </Tile>
   );
 };

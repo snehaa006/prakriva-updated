@@ -65,8 +65,9 @@ describe("the product page", () => {
 
   it("shows what comparing is worth on this product", () => {
     renderProduct("sleep-full-body-pillow");
-    // 2199 − 1899 = 300.
-    expect(screen.getByText("₹300")).toBeInTheDocument();
+    // Flipkart at 2049 − Amazon at 1899. FirstCry is out of stock, so its
+    // higher price isn't a saving anyone could make.
+    expect(screen.getByText("₹150")).toBeInTheDocument();
   });
 
   it("tells her why it is relevant to her, using the dashboard's own rules", () => {

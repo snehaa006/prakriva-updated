@@ -1,151 +1,69 @@
-// Per-condition risk-score trend, as small multiples — one mini line chart
-// per screened condition. Shared by the doctor's Patient Analysis page and
-// the patient's own Past Checks history, so both read the same trend the
-// same way.
+// How each condition's risk score has moved, one small chart per condition.
+// Shared by the doctor's Patient analysis and the patient's own past checks.
 
-import React, { useMemo } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { TrendingUp } from "lucide-react";
+import { useMemo } from "react";
+
+import { TrendLine } from "@/components/charts";
+import { Tile } from "@/components/ui/tile";
 import { RISK_STYLES } from "@/lib/riskLevels";
-import { CHART_NEUTRALS, CHART_RISK } from "@/lib/chartColors";
-import { RiskLevel, StoredScreening } from "@/types/diseaseDetection";
-
-const CHART = {
-  grid: CHART_NEUTRALS.grid,
-  axis: CHART_NEUTRALS.axis,
-};
-
-/** Risk hues for the trend lines, matching the badges in `RISK_STYLES`. */
-const RISK_HEX: Record<RiskLevel, string> = CHART_RISK;
-
-const dayLabel = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-
-/** Shared tooltip styling so every chart reads the same. */
-const tooltipProps = {
-  contentStyle: {
-    borderRadius: 8,
-    border: `1px solid ${CHART_NEUTRALS.tooltipBorder}`,
-    fontSize: 12,
-    padding: "6px 10px",
-  },
-  labelStyle: { color: CHART_NEUTRALS.tick, fontWeight: 600 },
-} as const;
+import { cn } from "@/lib/utils";
+import type { StoredScreening } from "@/types/diseaseDetection";
 
 export interface RiskScoreTrendProps {
-  /** Screenings for one patient, any order — sorted oldest→newest internally. */
+  /** Screenings for one patient, in any order. */
   screenings: StoredScreening[];
   /** How the active date range reads in a sentence, e.g. "the last 30 days". */
   rangeLabel: string;
 }
 
-/**
- * How each screened condition's 0-100 risk score has moved, one small
- * multiple per condition. Renders nothing when fewer than two screenings are
- * given — a single point has no trend to show.
- */
-export const RiskScoreTrend: React.FC<RiskScoreTrendProps> = ({
-  screenings,
-  rangeLabel,
-}) => {
+const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
+/** Renders nothing with fewer than two checks: one point has no trend. */
+export const RiskScoreTrend = ({ screenings, rangeLabel }: RiskScoreTrendProps) => {
   const sorted = useMemo(
-    () =>
-      [...screenings].sort(
-        (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-      ),
-    [screenings]
+    () => [...screenings].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()),
+    [screenings],
   );
+  const latest = sorted[sorted.length - 1];
+  if (!latest || sorted.length < 2) return null;
 
-  const latest = sorted.length ? sorted[sorted.length - 1] : null;
-
-  // Needs ≥2 points to trend; the series list itself comes from the latest
-  // screening so a condition dropped from more recent panels doesn't linger.
-  const riskSeries = useMemo(() => {
-    if (!latest || sorted.length < 2) return [];
-    return latest.result.conditions.map((c) => ({
-      condition: c.condition,
-      label: c.label,
-      riskLevel: c.risk_level,
-      currentScore: c.score,
-      data: sorted.map((s) => ({
-        label: dayLabel(s.createdAt),
-        score: s.result.conditions.find((x) => x.condition === c.condition)?.score ?? null,
-      })),
-    }));
-  }, [latest, sorted]);
-
-  if (riskSeries.length === 0) return null;
+  // The latest check decides which conditions show, so one that has been
+  // dropped from newer panels doesn't linger.
+  const series = latest.result.conditions.map((condition) => ({
+    ...condition,
+    scores: sorted
+      .map((s) => s.result.conditions.find((c) => c.condition === condition.condition)?.score)
+      .filter((score): score is number => typeof score === "number"),
+  }));
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg flex items-center gap-2">
-          <TrendingUp className="w-5 h-5" />
-          Risk score trend
-        </CardTitle>
-        <CardDescription>
-          How each condition's 0–100 risk score has moved over {rangeLabel}. Line
-          colour is the latest risk level.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {riskSeries.map((s) => (
-            <div key={s.condition} className="rounded-2xl border p-3">
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-sm font-medium">{s.label}</h4>
-                <Badge variant="outline" className={RISK_STYLES[s.riskLevel].badge}>
-                  {s.currentScore}%
-                </Badge>
+    <Tile title="Risk score trend" note={`Scores out of 100 over ${rangeLabel}. Lower is better.`}>
+      <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+        {series.map((condition) => {
+          const change = Math.round(condition.scores[condition.scores.length - 1] - condition.scores[0]);
+          return (
+            <li key={condition.condition} className="flex min-w-0 flex-col gap-2">
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="text-subhead font-semibold">{condition.label}</h3>
+                <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-caption1 font-bold tabular-nums", RISK_STYLES[condition.risk_level].badge)}>
+                  {Math.round(condition.score)}%
+                </span>
               </div>
-              <ResponsiveContainer width="100%" height={120}>
-                <LineChart data={s.data} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 10, fill: CHART.axis }}
-                    tickLine={false}
-                    axisLine={{ stroke: CHART.grid }}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    tick={{ fontSize: 10, fill: CHART.axis }}
-                    tickLine={false}
-                    axisLine={false}
-                    width={32}
-                  />
-                  <Tooltip {...tooltipProps} />
-                  <Line
-                    name="Risk score"
-                    type="monotone"
-                    dataKey="score"
-                    stroke={RISK_HEX[s.riskLevel]}
-                    strokeWidth={2}
-                    dot={{ r: 3 }}
-                    connectNulls
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+              <TrendLine
+                values={condition.scores}
+                minSpan={60}
+                label={`${condition.label}: ${condition.scores.join(", ")}`}
+                className="h-24 text-primary"
+              />
+              <p className="flex justify-between text-caption1 text-foreground-secondary">
+                <span>{day(sorted[0].createdAt)}</span>
+                <span>{change === 0 ? "No change" : change < 0 ? `Down ${-change}` : `Up ${change}`}</span>
+                <span>{day(latest.createdAt)}</span>
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </Tile>
   );
 };

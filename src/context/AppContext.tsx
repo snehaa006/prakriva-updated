@@ -12,6 +12,7 @@ import {
   syncHealthTracksFromMetadata,
 } from "@/services/healthTrackService";
 import { resolveAvatar } from "@/services/avatarService";
+import { previewRole } from "@/lib/previewMode";
 
 /* ----------------------------- Type Definitions ----------------------------- */
 
@@ -210,17 +211,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   >([]);
 
   useEffect(() => {
-    // TEMPORARY DEV-ONLY PREVIEW BYPASS — auth is OFF by default while this
-    // block is in place, so the redesign can be reviewed without a real
-    // Supabase login. Never runs in a production build (`import.meta.env.DEV`
-    // is false there). Remove this whole block once real login is needed
-    // again. Defaults to a fake patient session; set
-    // localStorage["prakriva_preview_bypass"] = "doctor" to preview as a
-    // doctor instead, or "off" to fall through to the real auth flow below.
-    const previewRole = import.meta.env.DEV
-      ? localStorage.getItem("prakriva_preview_bypass") ?? "patient"
-      : "off";
-    if (previewRole === "patient") {
+    // Dev-only, opt-in: a fake session for reviewing the UI without an
+    // account. See `src/lib/previewMode.ts`.
+    const preview = previewRole();
+    if (preview === "patient") {
       setUser({
         id: "preview-patient",
         name: "Preview Patient",
@@ -237,7 +231,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
       setIsLoading(false);
       return;
     }
-    if (previewRole === "doctor") {
+    if (preview === "doctor") {
       setUser({
         id: "preview-doctor",
         name: "Preview Doctor",

@@ -95,8 +95,18 @@ export const resolveLifeStage = (raw: string | null | undefined): LifeStage =>
 export const lifeStageInfo = (raw: string | null | undefined): LifeStageInfo =>
   LIFE_STAGES[resolveLifeStage(raw)];
 
+/** Trimesters are stored as words by the questionnaire and as digits by older records. */
+const TRIMESTER_LABELS: Record<string, string> = {
+  first: "first trimester",
+  second: "second trimester",
+  third: "third trimester",
+  "1": "first trimester",
+  "2": "second trimester",
+  "3": "third trimester",
+};
+
 /**
- * The stage line under a greeting: "Pregnancy · T2", "Postpartum", and so on.
+ * The stage in words: "Pregnancy, second trimester", "Postpartum", and so on.
  * Trimester only qualifies pregnancy, and only when it's actually recorded.
  */
 export const describeLifeStage = (
@@ -105,5 +115,6 @@ export const describeLifeStage = (
 ): string => {
   const stage = resolveLifeStage(raw);
   const { label } = LIFE_STAGES[stage];
-  return stage === "pregnancy" && trimester ? `${label} · T${trimester}` : label;
+  const detail = trimester ? TRIMESTER_LABELS[trimester] : undefined;
+  return stage === "pregnancy" && detail ? `${label}, ${detail}` : label;
 };

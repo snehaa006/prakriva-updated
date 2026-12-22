@@ -1028,7 +1028,7 @@ def assistant_chat():
 @app.limiter.limit("60 per hour")
 @require_auth
 def assistant_doctor_chat():
-    """Open-ended chat for doctors — Kuchu Puchu in clinical mode, with patient context.
+    """Open-ended chat for doctors — Prakriva Assistant in clinical mode, with patient context.
 
     Body: `{"message": "...", "history": [...], "context": {...}}`.
     Same structure as `/assistant/chat` but uses doctor-specific system rules

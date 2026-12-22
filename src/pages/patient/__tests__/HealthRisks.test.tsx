@@ -114,7 +114,7 @@ const FIVE_CHECKS: StoredScreening[] = [
 
 const renderHistoryTab = async () => {
   renderPage(<HealthRisks />);
-  await screen.findByRole("heading", { name: "Pregnancy Health Check" });
+  await screen.findByRole("heading", { name: "Health check" });
   await userEvent.click(screen.getByRole("tab", { name: /past checks/i }));
 };
 

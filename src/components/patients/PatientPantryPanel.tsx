@@ -145,7 +145,6 @@ export const PatientPantryPanel: React.FC<PatientPantryPanelProps> = ({
                   : null
               )
             }
-            label="Patient"
           />
         </div>
 

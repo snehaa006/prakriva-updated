@@ -219,7 +219,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
         onClick={handleDialogClick}
         data-visible={visible}
         className={cn(
-          "m-auto max-w-lg w-full rounded-2xl border border-border bg-card p-6 shadow-xl backdrop:bg-foreground/40 backdrop:backdrop-blur-sm",
+          "m-auto flex max-h-[calc(100dvh-1.5rem)] w-[calc(100%-1.5rem)] max-w-lg flex-col rounded-3xl bg-card p-5 text-card-foreground shadow-xl backdrop:bg-night/50 sm:p-6",
           // Only the two composited properties — `transition-all` here also
           // animated the border and shadow of a panel that is fading anyway.
           "transition-[opacity,transform] will-change-[opacity,transform]",
@@ -233,9 +233,9 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
         )}
         {...props}
       >
-        <div className="relative">
+        <div className="relative flex min-h-0 flex-1 flex-col gap-4">
           {children}
-          <DialogClose className="absolute right-0 top-0 -mt-2 -mr-2 rounded-full p-1.5 opacity-70 transition-opacity hover:opacity-100 hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring">
+          <DialogClose className="absolute right-0 top-0 -mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring">
             <X className="h-4 w-4" />
             <span className="sr-only">Close</span>
           </DialogClose>
@@ -248,12 +248,12 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
 DialogContent.displayName = "DialogContent";
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-1.5 text-center sm:text-left", className)} {...props} />
+  <div className={cn("flex flex-col space-y-1.5 pr-8 text-left", className)} {...props} />
 );
 DialogHeader.displayName = "DialogHeader";
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2", className)} {...props} />
+  <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
 );
 DialogFooter.displayName = "DialogFooter";
 

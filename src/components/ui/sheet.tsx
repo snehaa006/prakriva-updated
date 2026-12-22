@@ -225,7 +225,7 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
         data-state={visible ? "open" : "closed"}
         data-visible={visible}
         className={cn(
-          "glass shadow-glass backdrop:bg-foreground/40 backdrop:backdrop-blur-sm",
+          "bg-card text-card-foreground shadow-glass backdrop:bg-night/50",
           sheetVariants({ side }),
           className,
         )}
@@ -233,7 +233,7 @@ const SheetContent = React.forwardRef<HTMLDivElement, SheetContentProps>(
       >
         <div className="relative h-full">
           {children}
-          <SheetClose className="absolute right-0 top-0 -mt-2 -mr-2 rounded-full p-1.5 opacity-70 transition-opacity hover:opacity-100 hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring">
+          <SheetClose className="absolute right-0 top-0 -mr-1.5 -mt-1 flex h-10 w-10 items-center justify-center rounded-full opacity-70 transition-opacity hover:opacity-100 hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring">
             <X className="h-4 w-4" />
             <span className="sr-only">Close</span>
           </SheetClose>

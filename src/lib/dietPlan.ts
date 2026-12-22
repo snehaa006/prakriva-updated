@@ -154,9 +154,9 @@ function normaliseMealType(raw: string): MealType {
 /**
  * Turn a stored plan into the list of meals for today.
  *
- * Two storage shapes exist in the wild and both are still in `diet_plans`:
- * `days[]` from the doctor's personalised generator, and the flat
- * `meals.Daily` map from the manual builder. Ids are `plan_1`, `plan_2`, … in
+ * Three storage shapes are in `diet_plans`: `days[]` from older generated
+ * plans, `meals.Weekly` for a menu per weekday and `meals.Daily` for the same
+ * menu every day (`src/lib/mealBoard.ts` reads all three for the doctor). Ids are `plan_1`, `plan_2`, … in
  * document order — stable for a given plan, which is what lets a status saved
  * this morning be read back this evening.
  */
@@ -197,7 +197,14 @@ export function planToTodaysMeals(plan: DietPlanDoc | null): TrackedMeal[] {
     return meals;
   }
 
-  for (const [slotName, foods] of Object.entries(plan.meals?.Daily ?? {})) {
+  // A plan with a menu for each weekday is read by the day. `Daily` is also
+  // filled in on those, so reading it would repeat Monday all week.
+  const weekly = plan.meals?.Weekly as Record<string, Record<string, unknown[]>> | undefined;
+  const hasWeek = Object.values(weekly ?? {}).some((day) => Object.values(day ?? {}).some((foods) => foods?.length > 0));
+  const weekday = new Date().toLocaleDateString("en-US", { weekday: "long" });
+  const menu = plan.activeFilter === "Weekly" && hasWeek ? weekly?.[weekday] : plan.meals?.Daily;
+
+  for (const [slotName, foods] of Object.entries(menu ?? {})) {
     if (!Array.isArray(foods)) continue;
     const type = normaliseMealType(slotName);
     for (const food of foods as any[]) {
@@ -205,7 +212,7 @@ export function planToTodaysMeals(plan: DietPlanDoc | null): TrackedMeal[] {
         id: `plan_${counter++}`,
         name: food.Food_Item || "Unknown",
         type,
-        time: slotFor(type).time,
+        time: food.time || slotFor(type).time,
         calories: Math.round(Number(food.Calories || 0)),
         protein: Math.round(Number(food.Protein || 0)),
         carbs: Math.round(Number(food.Carbs || 0)),

@@ -6,10 +6,9 @@ import { RiskLevel } from "@/types/diseaseDetection";
 
 /**
  * Risk is the one place in the app where colour has to work hardest, so the
- * three levels escalate in *intensity* as well as hue: pale muted rose → mid
- * coral → saturated red. That ordering survives being read quickly, printed in
- * greyscale, or seen by someone with colour vision deficiency, none of which
- * the old green/amber/red categorical set managed on its own.
+ * three levels escalate in *intensity* as well as hue: the palette's leaf, then
+ * its marigold, then a solid red that appears nowhere else. That ordering
+ * survives being read quickly or printed in greyscale.
  *
  * Every consumer renders `label` alongside the colour, so the level is always
  * stated in words too — colour is reinforcement, never the only carrier.
@@ -19,21 +18,21 @@ export const RISK_STYLES: Record<
   { badge: string; bar: string; label: string }
 > = {
   low: {
-    badge: "bg-rose-50 text-rose-700 border-rose-200",
-    bar: "bg-rose-300",
+    badge: "bg-tile-leaf text-foreground border-transparent",
+    bar: "bg-[hsl(var(--mark-leaf))]",
     label: "Low risk",
   },
   moderate: {
-    badge: "bg-coral-100 text-coral-800 border-coral-300",
-    bar: "bg-coral-500",
+    badge: "bg-tile-marigold text-foreground border-transparent",
+    bar: "bg-[hsl(var(--mark-marigold))]",
     label: "Moderate risk",
   },
   // High risk is the one state that must never be mistaken for the one below
   // it, so it is the only *filled* badge — tint-vs-tint is too subtle once
   // every level lives in the same hue family.
   high: {
-    badge: "bg-red-600 text-white border-red-700",
-    bar: "bg-red-600",
+    badge: "bg-red-700 text-white border-transparent",
+    bar: "bg-red-700",
     label: "High risk",
   },
 };

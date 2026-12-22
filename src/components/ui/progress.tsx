@@ -16,7 +16,7 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
       aria-valuenow={value ?? 0}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cn("relative h-4 w-full overflow-hidden rounded-full bg-foreground/[0.06]", className)}
+      className={cn("relative h-2.5 w-full overflow-hidden rounded-full bg-secondary", className)}
       {...props}
     >
       <div
@@ -25,7 +25,7 @@ const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(
         // than the rest of the app on purpose — a bar sweeping to its value is
         // the animation, not a side effect of one.
         className={cn(
-          "h-full flex-1 rounded-full bg-gradient-to-r from-primary to-primary/70 transition-[width] duration-sweep ease-ios-smooth",
+          "h-full flex-1 rounded-full bg-primary transition-[width] duration-sweep ease-ios-smooth",
           indicatorClassName,
         )}
         style={{ width: `${value || 0}%` }}

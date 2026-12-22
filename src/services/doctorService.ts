@@ -58,7 +58,7 @@ export interface ConsultationRequest {
   doctorId: string;
   doctorName: string;
   doctorEmail: string;
-  requestType: 'consultation' | 'dietitian' | 'general';
+  requestType: 'consultation' | 'follow-up' | 'second-opinion' | 'dietitian' | 'general';
   urgency: 'low' | 'medium' | 'high';
   message?: string;
   preferredConsultationMode?: string;
@@ -72,7 +72,7 @@ export interface ConsultationRequest {
 
 export interface CreateConsultationRequest {
   doctorId: string;
-  requestType: 'consultation' | 'dietitian' | 'general';
+  requestType: 'consultation' | 'follow-up' | 'second-opinion' | 'dietitian' | 'general';
   urgency: 'low' | 'medium' | 'high';
   message?: string;
   preferredConsultationMode?: string;
@@ -199,6 +199,43 @@ export const fetchDoctors = async (): Promise<Doctor[]> => {
       }
       return (b.rating || 0) - (a.rating || 0);
     });
+};
+
+/** One doctor's row, or null. A doctor can always read their own. */
+export const fetchDoctorById = async (doctorId: string): Promise<Doctor | null> => {
+  const { data, error } = await supabase.from('doctors').select('*').eq('id', doctorId).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? mapDoctor(data) : null;
+};
+
+/** The parts of a profile a doctor may change. Credentials are not among them. */
+export interface DoctorProfileEdit {
+  bio: string;
+  clinicName: string;
+  clinicAddress: string;
+  phoneNumber: string;
+  workingHours: string;
+  consultationFee: string;
+  languages: string[];
+  consultationModes: string[];
+}
+
+export const updateDoctorProfile = async (doctorId: string, edit: DoctorProfileEdit): Promise<void> => {
+  const { error } = await supabase
+    .from('doctors')
+    .update({
+      bio: edit.bio.trim() || null,
+      clinic_name: edit.clinicName.trim() || null,
+      clinic_address: edit.clinicAddress.trim() || null,
+      phone_number: edit.phoneNumber.trim() || null,
+      working_hours: edit.workingHours.trim() || null,
+      consultation_fee: edit.consultationFee.trim() || null,
+      languages: edit.languages,
+      // The directory and signup store a video visit as "video".
+      consultation_modes: edit.consultationModes.map((mode) => (mode === 'video-call' ? 'video' : mode)),
+    })
+    .eq('id', doctorId);
+  if (error) throw new Error(error.message);
 };
 
 export const fetchPatientProfile = async (patientId: string): Promise<Patient | null> => {

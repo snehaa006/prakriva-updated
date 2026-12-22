@@ -36,12 +36,13 @@ const AccountFields = ({
   return (
     <div className="space-y-4">
       {isSignup && (
-        <div>
+        <div className="space-y-1.5">
           <Label htmlFor="name">{`Full Name${mark}`}</Label>
           <Input
             id="name"
             name="name"
             type="text"
+            autoComplete="name"
             value={values.name}
             onChange={onChange}
             required
@@ -51,12 +52,13 @@ const AccountFields = ({
         </div>
       )}
 
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="email">{`Email${mark}`}</Label>
         <Input
           id="email"
           name="email"
           type="email"
+          autoComplete="email"
           value={values.email}
           onChange={onChange}
           required
@@ -65,12 +67,13 @@ const AccountFields = ({
         />
       </div>
 
-      <div>
+      <div className="space-y-1.5">
         <Label htmlFor="password">{`Password${mark}`}</Label>
         <Input
           id="password"
           name="password"
           type="password"
+          autoComplete={isSignup ? "new-password" : "current-password"}
           value={values.password}
           onChange={onChange}
           required
@@ -81,12 +84,13 @@ const AccountFields = ({
       </div>
 
       {isSignup && (
-        <div>
+        <div className="space-y-1.5">
           <Label htmlFor="confirmPassword">{`Confirm Password${mark}`}</Label>
           <Input
             id="confirmPassword"
             name="confirmPassword"
             type="password"
+            autoComplete="new-password"
             value={values.confirmPassword}
             onChange={onChange}
             required

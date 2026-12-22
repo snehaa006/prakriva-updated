@@ -20,9 +20,9 @@ export type ExerciseIntensity = "gentle" | "moderate" | "brisk";
 /** The note every surface closes with — these are suggestions, not orders. */
 export const EXERCISE_DISCLAIMER: Record<"patient" | "clinician", string> = {
   patient:
-    "General wellness suggestions based on your health profile — check with your doctor before starting anything new.",
+    "General wellness suggestions based on your health profile, check with your doctor before starting anything new.",
   clinician:
-    "General wellness suggestions derived from the screening result — a guide for the consultation, not a prescription.",
+    "General wellness suggestions derived from the screening result, a guide for the consultation, not a prescription.",
 };
 
 /** Icon slug; the page maps these onto lucide components. */
@@ -89,7 +89,7 @@ const CATALOG: Record<string, Exercise> = {
     icon: "walk",
     intensity: "gentle",
     minutes: 15,
-    how: "Start 15–30 minutes after each main meal — this is when it blunts the glucose spike.",
+    how: "Start 15–30 minutes after each main meal, this is when it blunts the glucose spike.",
     videoQuery: "walking after meals to lower blood sugar",
   },
   "restorative-yoga": {
@@ -98,7 +98,7 @@ const CATALOG: Record<string, Exercise> = {
     icon: "yoga",
     intensity: "gentle",
     minutes: 20,
-    how: "Supported, held poses — child's pose, supta baddha konasana, legs-up-the-wall.",
+    how: "Supported, held poses, child's pose, supta baddha konasana, legs-up-the-wall.",
     videoQuery: "restorative yoga for beginners supported poses",
   },
   "hatha-yoga": {
@@ -116,7 +116,7 @@ const CATALOG: Record<string, Exercise> = {
     icon: "yoga",
     intensity: "gentle",
     minutes: 25,
-    how: "A pregnancy-specific sequence — no deep twists, no lying flat on your back after the first trimester.",
+    how: "A pregnancy-specific sequence, no deep twists, no lying flat on your back after the first trimester.",
     videoQuery: "prenatal yoga safe routine for pregnancy",
   },
   "surya-namaskar": {
@@ -143,7 +143,7 @@ const CATALOG: Record<string, Exercise> = {
     icon: "strength",
     intensity: "gentle",
     minutes: 15,
-    how: "Resistance bands or bodyweight, high reps and low load. Breathe out on effort — never hold your breath.",
+    how: "Resistance bands or bodyweight, high reps and low load. Breathe out on effort, never hold your breath.",
     videoQuery: "resistance band workout low impact beginners",
   },
   "strength-training": {
@@ -161,7 +161,7 @@ const CATALOG: Record<string, Exercise> = {
     icon: "swim",
     intensity: "moderate",
     minutes: 30,
-    how: "Steady laps or water walking — the water carries your joints.",
+    how: "Steady laps or water walking, the water carries your joints.",
     videoQuery: "swimming technique for beginners low impact exercise",
   },
   "water-aerobics": {
@@ -188,7 +188,7 @@ const CATALOG: Record<string, Exercise> = {
     icon: "heart",
     intensity: "gentle",
     minutes: 10,
-    how: "3 sets of 10 slow lifts and releases. Relax fully between reps — the release matters as much as the squeeze.",
+    how: "3 sets of 10 slow lifts and releases. Relax fully between reps, the release matters as much as the squeeze.",
     videoQuery: "pelvic floor kegel exercises how to do correctly",
   },
   stretching: {
@@ -206,7 +206,7 @@ const CATALOG: Record<string, Exercise> = {
     icon: "strength",
     intensity: "moderate",
     minutes: 15,
-    how: "Dead bugs, bird dogs and side planks — control over crunches.",
+    how: "Dead bugs, bird dogs and side planks, control over crunches.",
     videoQuery: "core stability exercises dead bug bird dog side plank",
   },
   "tai-chi": {
@@ -255,10 +255,10 @@ const PLANS: Record<string, ExercisePlan> = {
     ],
     avoid: [
       "High-intensity intervals, running and other breathless efforts",
-      "Long endurance sessions — keep it to 20–30 minutes and build up slowly",
+      "Long endurance sessions, keep it to 20–30 minutes and build up slowly",
       "Hot yoga or exercising in the heat (raises the risk of fainting)",
       "Exercising on an empty stomach, or right after your iron tablet",
-      "Standing up quickly from the floor — rise in stages",
+      "Standing up quickly from the floor, rise in stages",
     ],
   },
   gdm: {
@@ -274,7 +274,7 @@ const PLANS: Record<string, ExercisePlan> = {
       "stationary-cycling",
     ],
     avoid: [
-      "Exercising when your glucose is very high or very low — test first",
+      "Exercising when your glucose is very high or very low, test first",
       "Long fasted sessions; carry a fast-acting carbohydrate with you",
       "Contact sports, or anything with a fall risk",
     ],
@@ -283,7 +283,7 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "diabetes",
     label: "Diabetes",
     rationale:
-      "Aerobic work improves insulin sensitivity for up to 48 hours, and muscle built through resistance training gives glucose somewhere to go — the two together beat either alone.",
+      "Aerobic work improves insulin sensitivity for up to 48 hours, and muscle built through resistance training gives glucose somewhere to go, the two together beat either alone.",
     exerciseIds: [
       "post-meal-walk",
       "brisk-walk",
@@ -292,16 +292,16 @@ const PLANS: Record<string, ExercisePlan> = {
       "hatha-yoga",
     ],
     avoid: [
-      "Going more than two days without a session — the insulin-sensitivity benefit fades",
+      "Going more than two days without a session, the insulin-sensitivity benefit fades",
       "Exercising with very high or very low blood sugar",
-      "Barefoot exercise if you have any numbness in your feet — check them afterwards",
+      "Barefoot exercise if you have any numbness in your feet, check them afterwards",
     ],
   },
   preeclampsia: {
     key: "preeclampsia",
     label: "Preeclampsia / high blood pressure",
     rationale:
-      "Anything that spikes blood pressure — straining, breath-holding, hanging upside down — is exactly what you're managing against. Gentle, rhythmic movement and slow breathing lower it instead.",
+      "Anything that spikes blood pressure, straining, breath-holding, hanging upside down, is exactly what you're managing against. Gentle, rhythmic movement and slow breathing lower it instead.",
     exerciseIds: ["gentle-walk", "pranayama", "restorative-yoga", "stretching"],
     avoid: [
       "Heavy lifting and any move where you strain or hold your breath",
@@ -320,7 +320,7 @@ const PLANS: Record<string, ExercisePlan> = {
     avoid: [
       "Heavy lifting and the Valsalva manoeuvre (straining against a held breath)",
       "Maximal-effort sprints or intervals",
-      "Sudden stops — cool down gradually",
+      "Sudden stops, cool down gradually",
     ],
   },
   thyroid: {
@@ -336,7 +336,7 @@ const PLANS: Record<string, ExercisePlan> = {
       "stretching",
     ],
     avoid: [
-      "Pushing through a flat day — scale the session down instead of skipping recovery",
+      "Pushing through a flat day, scale the session down instead of skipping recovery",
       "Deep neck compression (full shoulder stand) if your thyroid is enlarged or tender",
     ],
   },
@@ -344,7 +344,7 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "pcos",
     label: "PCOS / PCOD",
     rationale:
-      "PCOS runs on insulin resistance. Sustained aerobic work plus resistance training improves it and helps regulate cycles — but chronic overtraining raises cortisol and works against you.",
+      "PCOS runs on insulin resistance. Sustained aerobic work plus resistance training improves it and helps regulate cycles, but chronic overtraining raises cortisol and works against you.",
     exerciseIds: [
       "brisk-walk",
       "strength-training",
@@ -353,7 +353,7 @@ const PLANS: Record<string, ExercisePlan> = {
       "core-stability",
     ],
     avoid: [
-      "Daily high-intensity training with no rest days — cortisol works against you here",
+      "Daily high-intensity training with no rest days, cortisol works against you here",
       "Very long fasted cardio sessions",
     ],
   },
@@ -361,10 +361,10 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "mental_health",
     label: "Mood, anxiety & stress",
     rationale:
-      "Rhythmic aerobic movement and slow breathing both act on the stress response directly — outdoor walking and paced breathing have the strongest evidence of anything here.",
+      "Rhythmic aerobic movement and slow breathing both act on the stress response directly, outdoor walking and paced breathing have the strongest evidence of anything here.",
     exerciseIds: ["brisk-walk", "pranayama", "restorative-yoga", "tai-chi", "stretching"],
     avoid: [
-      "Vigorous exercise late at night — it delays sleep, which you need most",
+      "Vigorous exercise late at night, it delays sleep, which you need most",
       "All-or-nothing targets; ten honest minutes beats a skipped hour",
     ],
   },
@@ -372,12 +372,12 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "uti",
     label: "Urinary tract infection",
     rationale:
-      "Keep moving gently while the infection clears, and build the pelvic floor once it has — weak pelvic floor muscles and incomplete emptying are what invite the next one.",
+      "Keep moving gently while the infection clears, and build the pelvic floor once it has, weak pelvic floor muscles and incomplete emptying are what invite the next one.",
     exerciseIds: ["gentle-walk", "pelvic-floor", "pranayama", "stretching"],
     avoid: [
       "Long cycling sessions and anything with sustained saddle pressure",
       "Swimming pools while the infection is active",
-      "Staying in damp exercise clothes — change straight after",
+      "Staying in damp exercise clothes, change straight after",
       "Rest properly if you have fever or back pain; that needs a doctor, not a workout",
     ],
   },
@@ -385,7 +385,7 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "miscarriage",
     label: "Miscarriage risk",
     rationale:
-      "With a higher-risk pregnancy the goal is circulation and calm, not fitness gains. Everything here is low-impact and stops well short of strain — and all of it needs your obstetrician's go-ahead first.",
+      "With a higher-risk pregnancy the goal is circulation and calm, not fitness gains. Everything here is low-impact and stops well short of strain, and all of it needs your obstetrician's go-ahead first.",
     exerciseIds: ["gentle-walk", "pranayama", "prenatal-yoga", "pelvic-floor"],
     avoid: [
       "Strenuous exercise of any kind until your doctor clears it",
@@ -399,7 +399,7 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "pregnancy_risk",
     label: "Higher-risk pregnancy",
     rationale:
-      "Several risk factors are stacking up, so movement stays low-impact and moderate — enough to help circulation, blood pressure and sleep, never enough to leave you breathless.",
+      "Several risk factors are stacking up, so movement stays low-impact and moderate, enough to help circulation, blood pressure and sleep, never enough to leave you breathless.",
     exerciseIds: [
       "gentle-walk",
       "prenatal-yoga",
@@ -410,7 +410,7 @@ const PLANS: Record<string, ExercisePlan> = {
     avoid: [
       "Lying flat on your back for long periods after the first trimester",
       "High-impact, contact or fall-risk activities",
-      "Exercising to breathlessness — you should still be able to talk",
+      "Exercising to breathlessness, you should still be able to talk",
       "Overheating; hydrate before, during and after",
     ],
   },
@@ -418,7 +418,7 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "obesity",
     label: "Weight management",
     rationale:
-      "Start with movement your joints can absorb and can sustain daily — low-impact aerobic work for volume, resistance training so the weight you lose is fat rather than muscle.",
+      "Start with movement your joints can absorb and can sustain daily, low-impact aerobic work for volume, resistance training so the weight you lose is fat rather than muscle.",
     exerciseIds: [
       "brisk-walk",
       "water-aerobics",
@@ -428,7 +428,7 @@ const PLANS: Record<string, ExercisePlan> = {
     ],
     avoid: [
       "High-impact jumping or running until your base fitness is built up",
-      "Going from nothing to daily hour-long sessions — ramp up over weeks",
+      "Going from nothing to daily hour-long sessions, ramp up over weeks",
     ],
   },
   arthritis: {
@@ -439,7 +439,7 @@ const PLANS: Record<string, ExercisePlan> = {
     exerciseIds: ["water-aerobics", "swimming", "stretching", "tai-chi", "light-resistance"],
     avoid: [
       "Running, jumping and other high-impact loading",
-      "Working through sharp joint pain — soreness that lasts past two hours means it was too much",
+      "Working through sharp joint pain, soreness that lasts past two hours means it was too much",
       "Staying still through a flare; keep gentle range-of-motion going",
     ],
   },
@@ -447,7 +447,7 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "asthma",
     label: "Asthma & breathing",
     rationale:
-      "Breath training and humid-air exercise improve control without provoking a narrowing airway. Warm up long and start slow — abrupt hard starts are what trigger exercise-induced symptoms.",
+      "Breath training and humid-air exercise improve control without provoking a narrowing airway. Warm up long and start slow, abrupt hard starts are what trigger exercise-induced symptoms.",
     exerciseIds: ["pranayama", "swimming", "gentle-walk", "stretching"],
     avoid: [
       "Cold, dry air and high-pollution or high-pollen days",
@@ -464,7 +464,7 @@ const PLANS: Record<string, ExercisePlan> = {
     avoid: [
       "Sit-ups, crunches and heavy deadlifts",
       "Deep forward folds with locked knees",
-      "Long unbroken sitting — get up every 30–40 minutes",
+      "Long unbroken sitting, get up every 30–40 minutes",
     ],
   },
   digestive: {
@@ -482,7 +482,7 @@ const PLANS: Record<string, ExercisePlan> = {
     key: "heart_disease",
     label: "Heart health",
     rationale:
-      "Steady aerobic work is cardiac rehab's backbone — moderate, continuous and predictable, with load kept light so blood pressure never spikes.",
+      "Steady aerobic work is cardiac rehab's backbone, moderate, continuous and predictable, with load kept light so blood pressure never spikes.",
     exerciseIds: ["gentle-walk", "brisk-walk", "pranayama", "light-resistance", "stretching"],
     avoid: [
       "Heavy lifting and straining against a held breath",
@@ -571,7 +571,7 @@ const PREGNANCY_SUBSTITUTES: Record<string, string> = {
 const PREGNANCY_AVOID = [
   "Lying flat on your back for long stretches after the first trimester",
   "Deep twists, jumping and contact sports",
-  "Getting overheated — skip hot yoga and midday heat",
+  "Getting overheated, skip hot yoga and midday heat",
 ];
 
 export interface ConditionInput {

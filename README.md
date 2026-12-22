@@ -45,20 +45,21 @@ listed under "Language and translation" below.
   `DoctorLayout`. App-wide state lives in `src/context` (`AppContext`,
   `FoodContext`). Data access to Supabase and other APIs lives in
   `src/services` and `src/lib`. Shared TypeScript types live in `src/types/`.
-- `public/chatbot/` — the three mascot PNG images (`idle.png`, `thinking.png`,
-  `responding.png`) used by `CompanionCharacter.tsx` for **Kuchu Puchu**, the
-  app's chatbot, across both patient and doctor interfaces. "Kuchu Puchu" is
-  the name shown to users everywhere the assistant speaks — the panel header,
-  the launcher's accessible label, both system prompts in
-  `backend/gemini_service.py`, and its failure notices.
+- `src/components/chat/Assistant.tsx` — the app's assistant, **Ask Prakriva**,
+  on both the patient and the doctor side. It opens from "Ask Prakriva" in the
+  side navigation and from the centre button of the phone tab bar. There is no
+  mascot: the panel is a plain reading column with the brand mark. Its
+  unprompted nudges and suggested questions come from `src/lib/assistantCues.ts`.
 - `src/components/ui/logo.tsx` — the `Logo` component. See "Brand marks".
 - `src/lib/motion.ts` — the entrance shared by every floating surface (menus,
   popovers, selects, tooltips, hover cards): which `origin-*` a surface grows
   from, and when its keyframes are allowed to start. See "Motion and
   illustration".
-- `src/components/landing/` — the marketing landing page's feature section
-  (`FeatureCardStack.tsx`), its copy and scenes (`featureCards.tsx`) and the
-  panels floating on each scene (`FeaturePreviews.tsx`). See "Landing page".
+- `src/components/landing/` — the sections of the landing page: `Summary.tsx`
+  (four colour blocks), `DayFlower.tsx` (a sample day you can tick off),
+  `HowItWorks.tsx` (the pinned step story), `StageExplorer.tsx`, `Inside.tsx`
+  (the feature tiles), `Shots.tsx` (picture frames) and all the copy in
+  `landingContent.ts`. See "Landing page".
 - `src/pages/auth/` — the combined sign-in / sign-up screen mounted at
   `/auth/:role`, split by layer:
   - `Login.tsx` — form state and orchestration for both roles.
@@ -152,30 +153,32 @@ listed under "Language and translation" below.
   patients, by name or patient code) and `PatientPantryPanel.tsx` (the doctor's
   read-only view of a patient's kitchen). Both are backed by
   `src/hooks/useDoctorPatients.ts`.
-- `src/pages/doctor/RecipeBuilder.tsx` — one screen that combines dosha-based
-  generation with hand editing. Picking a patient shows their dosha profile,
-  nutritional targets and restrictions (via `dietChartService.ts`); hitting
-  Generate composes a plan with Gemini and drops the resulting days straight
-  into the same drag-and-drop Daily/Weekly board used for building a plan by
-  hand, so the doctor can rearrange or leave it as-is before saving. See "Diet
-  chart generation" below for what feeds the generator. Loading an existing
-  saved plan for editing (from the Diet Chart viewer's Edit button,
-  `?editPlanId=&patientId=`) populates the same board.
+- `src/pages/doctor/PlanBuilder.tsx` (`/doctor/recipes`, "Plan builder" in the
+  menu) — one screen that combines dosha-based generation with hand editing.
+  `ChoosePatient` picks the patient; `usePlanBrief` loads their dosha profile,
+  targets and restrictions (via `dietChartService.ts`) and `BriefTiles` shows
+  them. `WeekWindow` is the week as seven flowers, `DayMenu` the chosen day's
+  meals, `FoodPicker` the search to add a food, and `PlanBoard` the
+  drag-and-drop board (`src/lib/mealBoard.ts` holds its pure rules). Generate
+  composes a plan with Gemini and drops the days onto the same board, so the
+  doctor can rearrange it before saving. `PlanTable` is the printable sheet
+  behind "Print or save". All of these live in `src/components/doctor/plan/`.
+  See "Diet chart generation" below for what feeds the generator. Loading an
+  existing saved plan for editing (from the Diet Chart viewer's Edit button,
+  `?editPlanId=&patientId=`) fills the same board.
+- `src/lib/doctorPatient.ts` — the small helpers the doctor screens share for
+  a patient (display name, which care tracks they are on).
 - `src/lib/localCache.ts` + `src/hooks/usePersistentState.ts` — the
   localStorage cache that keeps in-progress work (meal-plan drafts, the food
   palette, a generated diet chart, the selected patient) across a page refresh.
   See "Caching" below.
-- `src/index.css` — the design system: shadcn/Tailwind CSS variables
-  (`--primary`, `--secondary`, `--accent`, `--accent-soft`, `--gold`,
-  `--sidebar-*`, gradients) built from the five brand colours — berry
-  `#A6465F`, brick `#9B5152`, dusty rose `#B17A77`, sand `#E3D3C4` and olive
-  `#414029`. Primary is the berry (hsl 344); accent is the brick (hsl 359);
-  every surface is sand and every piece of text is olive. Typography is
-  IM Fell DW Pica (display headings), Inter (body) and IBM Plex Mono
-  (eyebrows, captions, pull quotes). Cards are `rounded-[22px]` with
-  hover-lift animations. Dosha colors (`--vata`/`--pitta`/`--kapha`) and
-  status colors (`--success`/`--warning`/`--info`) remain domain-critical and
-  visually distinct. See "Color" below.
+- `src/index.css` — the design system: shadcn/Tailwind CSS variables for a
+  light page (`--background`, a pale lilac mist), white cards, berry
+  `--primary` and a night plum `--accent`, plus the four petal tile fills
+  (`--tile-rose`, `--tile-marigold`, `--tile-lilac`, `--tile-leaf`) and the
+  `--mark-*` colours drawn on top of them. Type is Rethink Sans (with Anek
+  Devanagari for Devanagari scripts); the landing page alone adds the
+  Newsreader serif. See "Color" below.
 - `src/lib/chartColors.ts` — the palette for Recharts, which takes raw color
   strings and so can't use Tailwind classes. Tuned to the berry family, with
   adjacent series separated by lightness as well as hue.
@@ -196,8 +199,9 @@ listed under "Language and translation" below.
 - `public/` — static assets served as-is: `logo.png` (the badge brand mark,
   also used as the browser-tab favicon and the social preview image),
   `logo-wordmark.png` and `logo-butterfly.png` (the cream-on-transparent
-  wordmark and butterfly that make up the landing hero lockup), `hero-bg.jpg`
-  (the blurred floral photograph behind that hero),
+  wordmark and butterfly), `photos/` (the garden photographs behind hero
+  panels), `landing/` (pictures of real screens and tiles used on the landing
+  page),
   `shop/` (one WebP photograph per shop product, ~450 KB for all 32), and the
   standalone `mealCompatibility.html` "Food Compatibility" tool (Ayurvedic
   viruddha ahara / incompatible-combination checker). It is served directly at
@@ -339,7 +343,7 @@ Coverage is focused on authentication, since that is the gate on both roles:
 - `src/context/__tests__/FoodContext.test.tsx` — the saved selection corrected
   once: scaled in place, filled from the full record, local foods untouched.
 - `src/lib/__tests__/doctorChatAnswers.test.ts` and the doctor cases in
-  `NutritionChatbot.test.tsx` — data questions answered from the records
+  `Assistant.test.tsx` — data questions answered from the records
   (without calling the AI), judgement questions still sent to it.
 - `src/services/__tests__/foodoscopeLiveReplies.test.ts` — every FoodOScope
   reader run on a reply recorded from the live API
@@ -787,7 +791,7 @@ that one line.
 ### How a PCOS diet plan is generated
 
 For a patient who is only pregnant, the doctor opens Patient Analysis, the
-pipeline scores her conditions, and Recipe Builder generates from the result. A
+pipeline scores her conditions, and the Plan builder generates from the result. A
 PCOS patient has no pipeline to run — she already has the diagnosis — so
 `src/lib/pcosInsights.ts` stands in its place, reading her cycle, weight,
 exercise and skin logs and producing the same shape of answer the generator
@@ -848,17 +852,25 @@ different places:
   stage of `pregnancy` — captured, along with the estimated due date and height,
   by the onboarding questionnaire (`src/pages/patient/Questionnaire.tsx`).
 - **Doctor → Patient Analysis** (`/doctor/patient-analysis`, legacy
-  `/doctor/disease-detection` still resolves) — lists the doctor's accepted
-  pregnant patients (the Patients page also links through per patient via
-  "Patient Analysis"). Selecting one shows a **read-only analytics view** of
-  everything the patient has submitted: trend line charts of her vitals, labs and
-  wellbeing scores (hemoglobin, blood pressure, BMI, HbA1c, TSH, PHQ-9, EPDS, …)
-  over a selectable 7 / 15 / 30-day or all-time window, a per-condition risk-score
-  trend, the detected conditions with their current risk, and the **exercise
-  plan those conditions imply** — the same suggestions the patient sees, so the
-  doctor can talk through or correct them in the consultation. The doctor no
-  longer fills in or re-runs the screening form here — the analysis is built from
-  the patient's own Health Check submissions.
+  `/doctor/disease-detection` still resolves) — `ChoosePatient` lists the
+  doctor's patients who are on a pregnancy or PCOD/PCOS track; the picker in the
+  page header switches between them. For pregnancy
+  (`src/components/doctor/analysis/ScreeningAnalysis.tsx`) the page opens on a
+  verdict for the latest check ("Anaemia needs a follow-up", or "Nothing over
+  the threshold") next to `RiskBloom`, one petal per condition whose length is
+  its score of 100. Pressing a condition opens its tile: the score over time,
+  the change since the previous check, why it scored that way and the next
+  steps. Under it, each measurement (haemoglobin, blood pressure, BMI, HbA1c,
+  glucose, thyroid, urine, PHQ-9, Edinburgh) is a tile with its trend drawn
+  against its normal band, and turns marigold when the latest reading is out
+  of range. A "Checks" list picks which past check to read, and the exercise
+  plan those conditions imply is shown as the patient sees it. For PCOS
+  (`LogAnalysis.tsx`) the page reads the patient's own logs: cycles, weight,
+  movement, skin, and what those change in their plan. The pure rules (normal
+  ranges, verdicts, change since a date, weeks pregnant) live in
+  `src/lib/screeningTrends.ts`. The doctor no longer fills in or re-runs the
+  screening form here: the analysis is built from the patient's own Health
+  Check submissions.
 
 The patient sees her full history in a **Past Checks** tab: date-range presets
 (today, 7/30/90 days, all) plus a custom start/end range via a calendar picker,
@@ -1039,8 +1051,8 @@ are not persisted.
 Several features read patient data through Google's Gemini, all proxied by
 Flask (`backend/gemini_service.py`):
 
-- **Patient → Kuchu Puchu, the wellness companion** (`/assistant/chat`,
-  `src/components/chat/NutritionChatbot.tsx` with `mode="patient"`) —
+- **Patient → Ask Prakriva** (`/assistant/chat`,
+  `src/components/chat/Assistant.tsx` with `mode="patient"`) —
   a free-form assistant, not a scripted decision tree: she can ask literally
   anything ("insights for the last 7 days", "am I improving?", "I'm craving
   something sweet, what can I make?"). `src/services/chatAssistantService.ts`
@@ -1053,26 +1065,26 @@ Flask (`backend/gemini_service.py`):
   "at home") rather than an invented dish. Conversation history is kept
   client-side and replayed on each turn, so a follow-up like "yes I have
   that" is understood in context. Only real turns are replayed: the canned
-  welcome message and any "couldn't reach Kuchu Puchu" notice are left out,
+  welcome message and any failure notice are left out,
   because Gemini requires a conversation to open with a *user* turn and
   replaying a failure notice as a model turn teaches the conversation that it
   is broken. When a turn does fail, the reply says so and carries the reason
   underneath it in small print (see the troubleshooting note below) plus a
   "Try again" button that re-sends the same question. The interface it does
-  all this behind is described under "The companion" below.
-- **Doctor → Kuchu Puchu in clinical mode** (`/assistant/doctor-chat`,
-  `NutritionChatbot` with `mode="doctor"`) — a floating AI button on every
-  doctor page, opening the same chatbot component in clinical mode. The name in
-  the header is the same on both sides; only the subtitle and the system prompt
-  change. Context is
+  all this behind is described under "Ask Prakriva: nudges and suggested
+  questions" below.
+- **Doctor → Ask Prakriva in clinical mode** (`/assistant/doctor-chat`,
+  `Assistant` with `mode="doctor"`) — "Ask Prakriva" at the foot of the doctor's
+  side navigation opens the same assistant in clinical mode. The name is the
+  same on both sides; only the subtitle and the system prompt change. Context is
   the doctor's patient roster (profiles, dosha, life stage, allergies,
   adherence, screenings) assembled by `fetchDoctorChatContext` in
   `chatAssistantService.ts`. The system prompt (`DOCTOR_CHAT_RULES`) uses
   clinical language, integrates Ayurvedic reasoning substantively, and keeps
   replies structured (bullets, summaries). Suggestion chips on first open:
-  "Summarise my patients", "Diet for pregnant patient", "Screening analysis
-  tips", "PCOS nutrition guide". Proactive cues/teasers are disabled for
-  doctors. The context carries each patient's assessment conditions and her
+  "Summarise my patients", "Plan meals for the second trimester", "What to
+  look for in a screening", "Nutrition for PCOS". Unprompted nudges are
+  patient-only. The context carries each patient's assessment conditions and her
   latest `disease_screenings` row (overall risk and flagged conditions).
 
   **Data questions are answered from the records, not the AI.** "Summarise my
@@ -1080,8 +1092,7 @@ Flask (`backend/gemini_service.py`):
   "allergies" and "tell me about <patient>" are lookups, so
   `src/lib/doctorChatAnswers.ts` answers them from that context in the
   browser: instant, exact, and unaffected by AI quota or a sleeping backend.
-  Those replies carry the note *"From your patient records — answered
-  instantly, without the AI"*, so they are never passed off as AI output.
+  Those replies carry the note *"From your patient records, not the AI."*, so they are never passed off as AI output.
   Anything needing judgement ("suggest a diet modification for Asha") returns
   `null` there and goes to `/assistant/doctor-chat` as before. The roster is
   stored as soon as it loads, independently of the backend status check — that
@@ -1155,50 +1166,32 @@ models), and the spent model is skipped until Google's *"Please retry in
 "ask `/analysis/status` first" rule for *sending*: it always attempts the
 call, because that check is still in flight for the first second or so after
 the widget opens and refusing to send during it answered the opening question
-with "Kuchu Puchu isn't available" on a perfectly healthy deployment. The
+with "The assistant isn't available" on a perfectly healthy deployment. The
 banner at the top of the chat still uses the status check.
 
-#### Kuchu Puchu: character, unprompted nudges and cards
+#### Ask Prakriva: nudges and suggested questions
 
-The chat is not a text box with a send button. Four pieces make it a companion:
+The assistant used to be a cartoon mascot ("Kuchu Puchu") with three poses.
+It was replaced because it made a health tool look like a toy. There is no
+character now: the panel carries the brand mark, the launcher is the plain
+"Ask Prakriva" item in the navigation, and the assistant's replies sit in a
+reading column. What made the old companion useful is kept:
 
-- **A mascot character** (`src/components/chat/CompanionCharacter.tsx`) — a cute
-  pink companion with three visual states served as PNG images from
-  `public/chatbot/`: `idle.png` (standing calm), `thinking.png` (waving/dancing
-  while processing), and `responding.png` (holding a megaphone, delivering the
-  answer). The component maps four mood values to these images: `idle` and
-  `reading` use the idle pose, `thinking` uses the thinking pose, and `happy`
-  uses the responding pose. Each mood has its own CSS animation (bob, bounce,
-  celebrate). The mascot appears at four scales: as the floating launcher button
-  (64px, no background — the character IS the button), in the chat header (44px,
-  animated while thinking), as message avatars (36px, still), and as a welcome
-  hero (112px, centered above the greeting when the conversation is fresh). The
-  bottom nav's center AI button also uses the mascot image instead of an icon.
-- **Unprompted messages** (`src/lib/companionCues.ts`) — a pure function of
-  (her context, the clock) that decides what is worth raising now: a health
-  check that landed in the last week, meals ticked off today with no feedback
-  against them, water behind its goal after 3pm, a short night's sleep raised
-  the following morning, a kitchen list left unbought. With the panel closed
-  the top cue arrives as a small popup beside the launcher ("Your health check
-  from yesterday is ready — want me to walk you through it?"); with it open,
-  the greeting carries the cue, and a quiet panel gets one raised on its own
-  after a jittered pause. Raised cues are remembered in
-  `localStorage` (`prakriva_chatbot_seen_cues_v1`), so nothing repeats — ids
-  are date-stamped, so tomorrow's version of the same nudge is a new one.
-- **Cards** (`src/components/chat/CueCard.tsx`) — the two-to-four-option
-  questions inside the transcript. They are shaped like a quiz and deliberately
-  aren't one: there is no right answer to how a meal felt, so a choice is
-  *acknowledged* rather than marked, and Continue sends that option's question
-  to the assistant for the real reply. The options are four different questions
-  ("Walk me through it" / "What should I eat now?" / "Anything to worry about?"
-  / "Am I improving?"), not four answers.
-- **Follow-ups instead of fixed chips** — the suggestion chips under the newest
-  message are drawn from what she just asked (`buildFollowUps`), so an answer
-  about sleep is followed by sleep questions; the opening chips
-  (`buildLeadUps`) come from her own plan, pantry and last check.
+- **Unprompted nudges** (`src/lib/assistantCues.ts`) — a pure function of
+  (their context, the clock) that decides what is worth raising now: a health
+  check that landed in the last week, meals ticked off today with nothing said
+  about them, water behind its goal after 3pm, a short night's sleep raised the
+  following morning, a kitchen list left unbought. The top one waits on the
+  opening screen; nothing pops up over the page. Raised nudges are remembered
+  in `localStorage` (`prakriva_assistant_seen_v1`), so nothing repeats; ids are
+  date-stamped, so tomorrow's version of the same nudge is a new one.
+- **Follow-ups instead of fixed chips** — the suggested questions under the
+  newest answer come from what was just asked (`buildFollowUps`), so an answer
+  about sleep is followed by sleep questions; the opening ones (`buildLeadUps`)
+  come from the patient's own plan, pantry and last check.
 
 The panel itself is the familiar chat-app shape: a centred reading column, the
-assistant's replies as prose with the character's mark beside them, her own as
+assistant's replies as prose, the patient's own as
 bubbles, an auto-growing composer, "new chat", and an expand button that turns
 the docked panel into a full-height reading pane for long answers. Replies are
 rendered through `src/lib/chatMarkdown.ts` + `src/components/chat/RichText.tsx`,
@@ -1207,7 +1200,7 @@ model writes Markdown whether or not it is asked to, and the previous plain-text
 rendering showed literal `**asterisks**` to the patient. Nothing there produces
 HTML, so markup in a reply is inert.
 
-#### When the chat answers "I couldn't reach Kuchu Puchu"
+#### When the assistant can't answer
 
 Failure notices in the chat carry the underlying reason in small grey text
 beneath them, so the cause is visible without opening devtools:
@@ -1303,7 +1296,7 @@ reverses that. Two reasons:
 - **Speed and a hard time limit.** The whole reply, across both providers,
   has `CHAT_DEADLINE_SECONDS` (40 s). Chat used to try Gemini first with 45 s
   per request plus key and model retries, so a struggling Gemini ran past the
-  frontend's 50 s wait before Groq was ever tried, and Kuchu Puchu answered
+  frontend's 50 s wait before Groq was ever tried, and the assistant answered
   "Could not reach the backend … (no response within 50s)".
 - **Separate quotas.** Diet chart days also go to Groq first, with Gemini as
   the backup (see "Groq writes each day" below), so Gemini's small free quota
@@ -1451,7 +1444,7 @@ checks they reach the UI.
 
 ## Diet chart generation
 
-Generate on the doctor's Recipe Builder (`/doctor/recipe-builder`) composes the
+Generate on the doctor's Plan builder (`/doctor/recipes`) composes the
 plan with **Gemini**, from four inputs:
 
 1. **The dosha and the clinical targets** — computed in the browser by
@@ -1519,7 +1512,7 @@ for a random page for variety; FoodOScope's `400 Page N does not exist` is
 treated as an empty page and retried at page 1 — that error used to leave
 breakfast empty every day.
 
-**Saved boards repair themselves.** The Recipe Builder keeps the board in the
+**Saved boards repair themselves.** The Plan builder keeps the board in the
 browser across refreshes, so a plan generated before this fix kept its
 whole-dish figures and "0 g fat · 0 g carbs". On load, `findBoardNutrientFixes`
 (`dietChartService.ts`) scales complete FoodOScope items to a serving locally
@@ -1774,7 +1767,7 @@ actually in `public/`.
 Every doctor-side patient search goes through `PatientPicker`
 (`src/components/patients/PatientPicker.tsx`): a searchable dropdown listing
 **only the signed-in doctor's own patients**, filterable by name or by patient
-code (P001…). It is used by the Recipe Builder, the Diet Chart viewer and the
+code (P001…). It is used by the Plan builder, the Diet Chart viewer and the
 Food Explorer's pantry panel, replacing the free-text "enter a patient ID"
 inputs those pages used to have.
 
@@ -1874,7 +1867,7 @@ completed questionnaires: three pregnant (Kavya Reddy, Pooja Iyer — also PCOS,
 Sana Sheikh), two on the PCOS track (Aisha Khan, Ritu Malhotra) and one general
 (Neha Bansal). Each sends Dr. Rajesh Kumar (`rajesh.kumar.demo@prakriva.app`) a
 consultation request: four **pending**, to accept on his dashboard, and two
-**accepted** (Kavya, Pooja), already in his patient list and the Recipe Builder
+**accepted** (Kavya, Pooja), already in his patient list and the Plan builder
 picker with a recent screening and a stocked kitchen, so Generate Diet Chart has
 everything. Accounts are created as a real signup creates them — through
 `auth.users` and the `handle_new_user()` trigger — and sign in with one shared
@@ -1901,16 +1894,16 @@ mark. Where both appear together the butterfly goes above the name.
 | `public/logo-butterfly.png` | the mark, cream on transparent |
 | `public/logo-wordmark.png` | "Prakriva" in the brand serif, cream on transparent |
 | `public/logo.png` | the older circular badge — its cream tile with the wordmark baked in |
-| `public/favicon.png`, `public/apple-touch-icon.png`, `public/social-card.png` | the butterfly in rose on the sand tile |
+| `public/favicon.png`, `public/apple-touch-icon.png`, `public/social-card.png` | the butterfly in rose on a pale tile |
 
 Both supplied artworks are **a pale cream mark on a fully transparent ground**.
-That is right on the hero photograph and the olive sections and useless on
-cream, which is most of the app — so `Logo` takes a `tone`:
+That is right on a photograph and useless on a light surface, which is most
+of the app — so `Logo` takes a `tone`:
 
 | `tone` | What it does | Where |
 |---|---|---|
-| `ink` (default) | draws the mark in `currentColor` | app chrome, on sand: sidebars, mobile headers, the auth card, the landing footer |
-| `artwork` | the PNG exactly as supplied | the hero lockup, over the photograph |
+| `ink` (default) | draws the mark in `currentColor` | app chrome on light surfaces: sidebars, mobile headers, the auth card, the landing page |
+| `artwork` | the PNG exactly as supplied | over a photograph, such as the questionnaire's side panel |
 
 `ink` works by using the PNG as a CSS **mask** rather than an `<img>`: the file
 is one opaque shape on a transparent ground, so its alpha channel *is* the
@@ -1932,7 +1925,7 @@ being a valid treatment and those call sites need `artwork` plus artwork that
 suits a light surface.
 
 The favicon, touch icon and social card are the butterfly painted in the brand
-rose on the sand tile — the supplied cream-on-transparent mark would disappear
+rose on a pale tile — the supplied cream-on-transparent mark would disappear
 against a light tab strip. They are generated from `logo-butterfly.png` rather
 than drawn separately, so they stay in step with it.
 
@@ -1942,212 +1935,106 @@ brand.
 
 ## Landing page
 
-`src/pages/Landing.tsx` is the only public page besides the auth screen, and it
-is the one place the brand is shown rather than applied.
+`src/pages/Landing.tsx` is the only public page besides the auth screen. It is
+light from top to bottom (the mist page, white and petal-coloured panels) and
+its job is to explain the product, so every section answers one question a
+visitor has, in this order:
 
-**The hero is a full-bleed photograph with the brand lockup centred on it** —
-the butterfly mark above the wordmark, a one-line description, the button pair,
-and a mono pull quote. Everything below it (features, the olive roles block,
-the closing CTA, footer) sits on the sand background in the ordinary design
-system.
+| Section | Component | What it answers |
+|---|---|---|
+| Hero | `Landing.tsx` | What is this? A serif headline, one paragraph, two ways in (patient and practitioner), and the meadow photograph with real tiles from the app resting on it. |
+| What Prakriva does | `Summary.tsx` | Four colour blocks (plans meals, sets targets, follows your body, keeps your doctor in step), each with a small drawing of the thing rather than an icon. |
+| Your day is a flower | `DayFlower.tsx` | The app's progress mark, with a sample day in it. Pressing a petal or a meal fills it, exactly as on Today, so a visitor has used the app before signing up. |
+| How it works | `HowItWorks.tsx` | Five steps. From `lg` the heading, step list and one coloured card are pinned while the section scrolls, and the card swaps to that step's screen; on a phone the steps simply stack. Clicking a step scrolls to it. |
+| Built for the stage you're in | `StageExplorer.tsx` | The guidance the app gives for pregnancy, postpartum, menopause and general wellness. |
+| Everything in the app | `Inside.tsx` | The rest of the features, each as the tile it is in the app, plus Circles and the language list. |
+| Practitioners | `Landing.tsx` | The doctor's side, on a lilac panel: the dashboard, patient analysis and a shared plan. |
+| Where the advice comes from | `Landing.tsx` | The sources behind every number: the constitution model, Mifflin-St Jeor with ACOG, WHO and NAMS guidance, the meal rules and the health-check models. |
+| Privacy | `Landing.tsx` | Who can see what, as a slow row of setting chips (`animate-marquee`, 60s, in `tailwind.config.ts`; it stands still and wraps under `prefers-reduced-motion`). |
+| Questions | `Landing.tsx` | Six FAQs as native `<details>`. |
 
-It needs three files in `public/`, none of which are generated:
+All copy, alt text and picture sizes live in
+`src/components/landing/landingContent.ts`, so the page itself is layout.
+The headings use **Newsreader** (`font-serif`), which is loaded only for this
+page's look and isn't used inside the app.
 
-| File | What it is |
-|---|---|
-| `hero-bg.jpg` | the blurred floral photograph behind the hero |
-| `logo-wordmark.png` | "Prakriva" in the brand serif, cream on transparent |
-| `logo-butterfly.png` | the butterfly mark, cream on transparent |
+**The pictures are real screens.** `public/landing/` holds WebP captures of the
+app running on the local seed data: phone screens for the steps, the doctor
+dashboard, and tiles cut out of real pages with their corners made transparent.
+If a screen changes a lot, retake its picture; `Landing.test.tsx` checks that
+every picture the content names exists and has meaningful alt text. The hero
+and closing photographs come from `public/photos/`.
 
-They are referenced by absolute public path (`/hero-bg.jpg`), not imported, so
-a missing file degrades to the olive wash underneath instead of failing the
-build — which also means a typo'd filename is silent. If the hero renders as a
-flat dark block, check those three names first.
+Two things are load-bearing:
 
-Two things about the hero are load-bearing and easy to undo by accident:
-
-- **The section carries `isolate`.** The photograph and its scrim sit at
-  `-z-20` and `-z-10`. Without a stacking context on the section, negative-`z`
-  children paint *behind* the page's own `bg-background` and the photograph
-  disappears completely — the page still renders, just with no image. This
-  happened once during the rebuild.
-- **Two scrims, not one.** A flat wash so cream type clears the pale blossoms,
-  and a bottom-weighted gradient that lands exactly on the sand background
-  (`hsl(29 36% 92%)`) so the hero hands off to the next section without a seam.
-  Change the page background and this gradient's last stop has to move with it.
-
-The chrome over the photograph is deliberately not the default: the header and
-lockup pass `tone="artwork"` so the marks are drawn as supplied rather than
-painted in the header's own translucent white, and `LanguageSwitcher` is passed
-a light `className` because it otherwise inherits the olive foreground and
-vanishes. See "Brand marks".
-
-**The feature section below the hero is a scroll-driven reel**
-(`src/components/landing/FeatureCardStack.tsx`). The section is six viewport
-steps tall and pins a one-viewport stage inside it. As the page scrolls past, a
-column of visual cards slides upward through a clipped window one card at a
-time, and the label for the card on screen cross-fades in the gutter beside it —
-alternating left, right, left, so a reader's eye has somewhere new to go on
-every step. The rail underneath doubles as a control: clicking a dot scrolls to
-that card.
-
-Five things about how it is built are worth knowing before changing it:
-
-- **One number drives everything.** A scroll listener recomputes `position` —
-  the fractional index of the front card — from the track's
-  `getBoundingClientRect`, coalesced to one measurement per animation frame.
-  Cards are never mounted or unmounted as they change; only `transform` and
-  `opacity` move, so nothing re-lays-out mid-animation.
-- **The reel holds, then moves.** `stepped()` converts the linear scroll into
-  the reel's own position: it advances across the first 62% of each step and
-  holds on the whole number for the rest, so a card sits still long enough to
-  read. Easing the section end to end instead would make the reel race at the
-  top, crawl at the bottom and never settle anywhere. The rail's figure counts
-  off that same stepped value, so it can't disagree with the label on screen.
-- **The window is a plain rectangle, slightly taller than one card.** Round it
-  and the cards' corners get shaved off as they slide through; make it much
-  taller and the neighbour waiting its turn shows at rest — `REEL_GAP` has to
-  clear the cards' drop shadow as well as the cards, or the shadow alone reads
-  as a phantom edge.
-- **Each card's copy exists once in the DOM.** On a phone the label stacks
-  under the reel; from `md` up the label layer is taken out of the flow and
-  hung in the gutters. The reel is a mock, so it is `aria-hidden` and the
-  labels carry the whole reading order.
-- **`prefers-reduced-motion` gets a different tree, not a faster one.** The
-  blanket CSS guard in `index.css` cannot help here — scroll-linked movement is
-  a new style every frame, not a transition with a duration — so the component
-  renders a plain alternating list with no pinning at all. See "Motion and
-  illustration".
-
-That reel is also why the page root uses `overflow-x-clip` rather than
-`overflow-x-hidden`. `hidden` would make the root a scroll container, and the
-sticky stage would then pin to *it* — a container that never scrolls — instead
-of to the viewport, which silently flattens the whole section into dead scroll.
-
-**The card copy lives in `src/components/landing/featureCards.tsx`** and the
-panel floating on each scene in `FeaturePreviews.tsx`. The scenes are three
-layered gradients mixed from the five brand colours plus one of the app's own
-line-art marks — there is no artwork to load, and the section recolours with
-the palette. The panels are stills of real surfaces (the questionnaire's dosha
-split, a day of a generated chart, a Health Check result) and carry no live
-data on purpose, so none of them can put a number in front of a visitor that
-the app would then have to stand behind. This is the first and often the only
-description of Prakriva anyone reads — keep it to features that exist.
+- **The page root uses `overflow-x-clip`, not `overflow-x-hidden`.** `hidden`
+  makes the root a scroll container, and the pinned "How it works" stage would
+  then stick to it (a box that never scrolls) instead of to the viewport.
+- **The floating "Start your plan" button** appears only while neither the hero
+  nor the closing section is on screen, so there is never a second copy of the
+  same button in view. It is taken out of the tab order while hidden.
 
 ## Color
 
-**The app is light unless you ask for dark.** There is a real theme control now
+**The app is light unless you ask for dark.** There is a real theme control
 (`src/lib/theme.ts`, wired into Settings), and it defaults to **light** rather
-than to "system". Following the OS is the usual default and was the wrong one
-here: every screen in this app was designed and reviewed against the light
-palette, the dark palette has never had the same eyes on it, and defaulting to
-"system" meant a patient on a dark-mode phone opened the app one morning to a
-different-looking product she never chose. Dark is available — it is just a
-choice, made on the Settings page.
+than to "system": every screen was designed and reviewed against the light
+palette. Alongside the class, `applyTheme` sets
+`document.documentElement.style.colorScheme`, and `index.html` carries
+`<meta name="color-scheme" content="light">` for the moment before any
+JavaScript runs, so native controls and Android's auto-darkening leave the page
+alone. If the app ever looks dark unexpectedly, check the stored choice first
+(`localStorage` key `prakriva:theme`).
 
-Alongside the class, `applyTheme` sets `document.documentElement.style.colorScheme`,
-and `index.html` carries `<meta name="color-scheme" content="light">` for the
-moment before any JavaScript runs. Both matter: a page that stays silent about
-its colour scheme can be auto-darkened *for* it (Chrome on Android does this),
-and native controls — scrollbars, date pickers, dropdowns — otherwise paint
-themselves dark over light surfaces. If the app ever looks dark unexpectedly,
-check the stored choice first (`localStorage` key `prakriva:theme`).
+**Petal tiles in a garden window.** Two ideas carry every screen. Structure is
+a bento of colour-filled tiles in mixed sizes, one clear hero and the rest
+supporting it (`src/components/ui/tile.tsx`). Atmosphere comes from the
+flower photographs in `public/photos/`, used full-bleed behind a hero panel
+(`PagePhoto`).
 
-The palette is **five colours and nothing outside them**:
-
-| | Hex | HSL | Role |
+| Name | Hex | Token | Role |
 |---|---|---|---|
-| Berry | `#A6465F` | `344 41% 46%` | `--primary`, CTAs, the brand mark |
-| Brick | `#9B5152` | `359 31% 46%` | `--accent`, secondary emphasis |
-| Dusty rose | `#B17A77` | `3 27% 58%` | soft tints, decorative fills, borders |
-| Sand | `#E3D3C4` | `29 36% 83%` | every surface — page, card, chip |
-| Olive | `#414029` | `58 23% 21%` | every piece of text, and dark sections |
+| Mist | `#F4EFF5` | `--background` | the page |
+| Night | `#2B1020` | `--foreground`, `--accent`, `--night` | text, the one dark tile, the active menu item |
+| Berry | `#A52C5A` | `--primary` | what you can press |
+| Rose | `#F7BFD2` | `--tile-rose` | meals and the plan |
+| Marigold | `#FFCF73` | `--tile-marigold` | energy, or "needs a look" |
+| Lilac | `#D3C4EF` | `--tile-lilac` | body and cycle |
+| Leaf | `#C4D6A0` | `--tile-leaf` | care, people and good news |
 
-Three of the five sit within 20° of each other on the wheel, so **hue alone can
-never carry meaning here**. Separation is done with lightness and fill.
+A tile's colour says what kind of thing it holds, the same way everywhere.
+Tile fills always carry night text (over 9:1 on every one). Cards and popovers
+are white.
 
-The page background sits a little lighter than the sand swatch (`29 36% 92%`)
-so cards have somewhere to go above it; the swatch itself is the
-chip/secondary tone. Text is the olive, deepened to `58 23% 15%` for contrast.
+**Marks on tiles.** Bars, rings and trend lines drawn on a coloured tile use the
+`--mark-*` variables (`--mark-rose`, `--mark-marigold`, `--mark-lilac`,
+`--mark-leaf`, `--mark-night`, `--mark-white`), a deeper shade of the tile they
+sit on, plus `--mark-good` and `--mark-clash` for a reading in or out of range.
+Use them as `hsl(var(--mark-leaf))` rather than writing a hex.
 
-**Three brand ramps** (`tailwind.config.ts`), one per chromatic swatch:
+**Dosha and status colours** stay distinct: vata is lilac, pitta marigold,
+kapha leaf. Clinical red (`--destructive`) sits well away from berry, so a
+high-risk badge can never be mistaken for decoration, and risk escalates in
+intensity as well as hue, so the order survives greyscale. Every level also
+says its label in words.
 
-| Ramp | Swatch | Role |
-|---|---|---|
-| `rose` | berry `#A6465F` | positive, on track, goal met |
-| `plum` | brick `#9B5152` | informational, emphasis, CTA glow |
-| `coral` | dusty rose `#B17A77` | attention, partial, needs a nudge |
+**Typography.** Rethink Sans for all app text, with Anek Devanagari for Hindi,
+Marathi, Sanskrit and Nepali and system faces for the other scripts. The type
+scale is named (`caption2` up to `title1` and the display sizes) in
+`tailwind.config.ts`. The landing page alone adds Newsreader (`font-serif`) for
+its headings.
 
-Because the three hues are close, each ramp is also offset in lightness and
-saturation: `coral` runs consistently lighter than `rose`, `plum` consistently
-darker. `pink` is remapped to the berry ramp as well — the chat surfaces and a
-couple of recipe badges reach for `pink-*` directly, and remapping the ramp
-brings all 26 call sites into the palette at once instead of leaking Tailwind's
-default candy pink. Existing class names (`bg-rose-100`, `text-plum-600`, etc.)
-keep working — they just paint in the brand colours. `red` keeps its native hue
-for clinical high-risk signals, deliberately outside the brand hues so a
-high-risk badge cannot be mistaken for a berry-toned decorative one.
-
-**Typography.** Three faces, each with a job:
-
-| Family | Tailwind | Used for |
-|---|---|---|
-| IM Fell DW Pica | `font-display` | headings, display sizes, italic emphasis |
-| Inter | `font-sans` (default) | body and all UI copy |
-| IBM Plex Mono | `font-mono` | eyebrows, captions, pull quotes, figures |
-
-Fluid `clamp()` sizing for display headings (`display-sm` through
-`display-lg`). Two helper classes wrap the mono voice: `.section-label` (11px
-uppercase, wide tracking — the numbered eyebrow above a section) and `.quote`.
-
-**IM Fell DW Pica ships one weight.** Asking a browser for 600 or 700 gets a
-synthesised smear of the real face, so `src/index.css` pins `.font-display` to
-`font-weight: 400` with `font-synthesis-weight: none`, and the `display-*`
-sizes declare 400 rather than 700. The face is dark and high-contrast enough
-that it reads as a heading without extra weight. If a heading ever looks
-blurry or over-inked, something has re-applied `font-bold` over it.
-
-**Cards and buttons.** Cards are `rounded-[22px]` with hover-lift animations
-(`translateY(-4px)` + expanding warm shadow). Buttons lift on hover
-(`translateY(-0.5px)`) with spring easing. CTA buttons are pill-shaped
-(`rounded-full`) in the berry with a glowing box-shadow.
-
-**Neutrals.** `--background`, `--muted`, `--border` and the `gray`/`slate`
-ramps are sand tones (hue ~29°) rather than cool gray, deepening into olive
-(hue ~58°) at the dark end. Shadows are cast in `hsl(58, 23%, 15%)` at low
-opacity, so elevation reads as warm depth rather than a grey haze.
-`--accent-soft` / `--accent-soft-foreground` are the tinted chip/pill/icon-well
-surface (`bg-accent-soft`); they are real CSS variables, so gradients and
-inline styles can read them too, not just classes.
-
-Two rules follow from having one hue family, both learned from looking at the
-rendered pages rather than the code:
-
-- **Binary states are filled vs. tinted, not two tints.** Two 100-level tints of
-  the same family look identical at a glance, which defeats a "did I hit my
-  target?" strip. Achieved days are solid (`bg-rose-600 text-white`), missed
-  ones are pale and outlined.
-- **Colour never carries meaning alone.** Risk levels escalate in *intensity*
-  as well as hue (dusty rose → brick → saturated red), so the ordering survives
-  greyscale and colour vision deficiency, and high risk is the only filled
-  badge. Every level also renders its `label` in words. This matters more here
-  than it did under the old scheme: with three brand hues inside 20°, intensity
-  is doing most of the work.
+**Corners.** `rounded-3xl` (30px) for tiles and cards, `2xl` (24px) for
+panels inside them, `full` for buttons, chips and avatars.
 
 Native form controls (`input[type=range|checkbox|radio]`) paint a browser-default
-blue that no class on the element can reach; `src/index.css` sets `accent-color`
-globally to fix that.
+blue that no class can reach; `src/index.css` sets `accent-color` globally.
 
 `src/lib/__tests__/brandPalette.test.ts` fails the build if an off-brand
-utility or a hardcoded chart hex reappears, or if a chart colour lands more
-than 25° from one of the five brand hues — the drift happened once already, one
-reasonable-looking green badge at a time. Documentation may still write the
-brand hexes down; the rule is about code, so the scan strips comments first.
-
-**Corners.** The radius scale is 6/8/10/12/16/20px (`sm` → `2xl`). It used to
-be 12/20/28/36, soft enough that a chip, a card and a dialog all read as the
-same lozenge, and large enough that on a small card the radius competed with
-the content. `full` is unchanged, so pills and avatars are untouched.
+Tailwind colour family (blue, green, purple, amber and so on) or a hardcoded
+chart hex reappears, if a chart colour leaves the brand family, or if adjacent
+chart series or the risk scale stop being distinguishable. Chart colours come
+from `src/lib/chartColors.ts`, since Recharts takes raw colour strings.
 
 ## Motion and illustration
 
@@ -2196,7 +2083,6 @@ syrup, a full-height sheet at 150ms is a jump cut:
 | `duration-settle` | 320ms | A dialog or toast settling into place. |
 | `duration-panel` | 380ms | Sheets, drawers, the chat panel, route changes. |
 | `duration-sweep` | 420ms | A bar filling, a photo zooming — motion that *is* the content. |
-| `duration-stroll` | 620ms | The chat companion crossing its strip. It is a walk. |
 
 **Two asymmetries are deliberate**, and they are what make the interface feel
 physical rather than animated:
@@ -2297,7 +2183,7 @@ Long-running work no longer disappears on a page refresh:
 
 - `src/lib/localCache.ts` is a small namespaced, TTL-aware localStorage wrapper;
   `src/hooks/usePersistentState.ts` is `useState` mirrored into it.
-- What is cached: the Recipe Builder's meal-plan board (generated, hand-built,
+- What is cached: the Plan builder's meal-plan board (generated, hand-built,
   or both), its form fields and selected patient, the food palette
   (`FoodContext.selectedFoods`), the food database JSON, the patient selected
   in the Diet Chart viewer and the Food Explorer pantry panel, and each
@@ -2365,7 +2251,7 @@ committed.
 | `VITE_API_URL` | Frontend | No | Base URL of the Flask backend, used by the recipe builder, disease detection screening, and the translation fallback (`POST /translate`). Defaults to `http://localhost:8000`. |
 | `SUPABASE_URL` | Backend | Yes | Falls back to `VITE_SUPABASE_URL` if unset. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Backend | Yes | Falls back to `VITE_SUPABASE_ANON_KEY` if unset, but that runs backend Supabase calls as the anon role (subject to RLS) instead of the privileged service role — set this explicitly for full backend access. **Never expose to the browser.** |
-| `GEMINI_API_KEY` | Backend | No | Powers diet chart generation, the written analysis on Patient Analysis, both chatbots (patient wellness companion + doctor clinical assistant), lab-report extraction and the skin tracker's photo read. **Backend-only — never give it a `VITE_` prefix**, that compiles the key into the browser bundle. Unset disables those features cleanly; diet charts fall back to the FoodOScope recipe path. May also hold a comma-separated list of keys. |
+| `GEMINI_API_KEY` | Backend | No | Powers diet chart generation, the written analysis on Patient Analysis, the assistant on both sides (Ask Prakriva for patients and in clinical mode for doctors), lab-report extraction and the skin tracker's photo read. **Backend-only — never give it a `VITE_` prefix**, that compiles the key into the browser bundle. Unset disables those features cleanly; diet charts fall back to the FoodOScope recipe path. May also hold a comma-separated list of keys. |
 | `GEMINI_API_KEY1` … `GEMINI_API_KEY10` | Backend | No | Extra keys (e.g. from a second/third Google AI Studio project). The backend rotates to the next one whenever the active key is rate-limited, over quota, or rejected — see "Gemini key rotation" under Disease detection. |
 | `GEMINI_MODEL` | Backend | No | Pins one model ID. Leave unset: the backend then asks the API which models the key can actually call and uses the best flash model available, so a retired model ID cannot take the AI features down — see "Gemini model retirement". |
 | `GEMINI_MAX_TOKENS` | Backend | No | Output budget per call, defaults to `2048`. Current models spend part of it reasoning before they answer, so a small budget can return an empty reply. |
@@ -2490,7 +2376,7 @@ to the selection. Cards, the details view and the selection all show values
 shows "—" until Details loads the full record. Recipes already saved in a doctor's selection with whole-dish
 or missing macros are corrected once by `FoodContext` — scaled in place, or
 filled from the full record — wherever the selection is shown, including the
-Recipe Builder palette.
+Plan builder's food search.
 
 **If FoodOScope changes shape again**, re-record one reply per endpoint into
 `src/services/__tests__/fixtures/foodoscope/` (trimmed to structure; they hold

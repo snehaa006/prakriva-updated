@@ -60,7 +60,7 @@ const TabsList = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEl
       ref={ref}
       role="tablist"
       className={cn(
-        "inline-flex h-10 items-center justify-center rounded-xl bg-muted p-1 text-muted-foreground",
+        "inline-flex h-auto min-h-control max-w-full items-stretch justify-start gap-1 overflow-x-auto rounded-full bg-card p-1 text-muted-foreground [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className,
       )}
       {...props}
@@ -119,8 +119,8 @@ const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>(
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         className={cn(
-          "inline-flex items-center justify-center whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-[background-color,color,box-shadow,transform] duration-quick ease-ios ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] active:duration-press disabled:active:scale-100",
-          isActive ? "bg-background-elevated shadow-sm text-foreground" : "text-foreground-secondary",
+          "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-quick ease-ios ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] active:duration-press disabled:active:scale-100",
+          isActive ? "bg-night text-night-foreground" : "text-foreground-secondary hover:text-foreground",
           className,
         )}
         {...props}
@@ -150,7 +150,7 @@ const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
         aria-labelledby={triggerId}
         tabIndex={0}
         className={cn(
-          "mt-2 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "mt-stack ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           className,
         )}
         {...props}

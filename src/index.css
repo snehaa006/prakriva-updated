@@ -1,168 +1,219 @@
-@import url('https://fonts.googleapis.com/css2?family=IM+Fell+DW+Pica:ital@0;1&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Prakriva Design System — Sand + Berry + Olive.
+/* Prakriva design system: petal tiles in a garden window.
 
-Five brand colours, and nothing outside them:
+Two ideas carry every screen. Structure is a bento of colour-filled tiles in
+mixed sizes, one clear hero and the rest supporting it. Atmosphere comes from
+the three flower photographs in /public/photos, used full-bleed behind a hero
+with see-through tiles on top.
 
-  #A6465F  berry     344 41% 46%   primary, CTAs, the brand mark
-  #9B5152  brick     359 31% 46%   accent, secondary emphasis
-  #B17A77  dusty     3 27% 58%     soft tints, decorative fills, borders
-  #E3D3C4  sand      29 36% 83%    every surface — page, card, chip
-  #414029  olive     58 23% 21%    every piece of text, and the dark sections
+  #F4EFF5  mist      the page
+  #2B1020  night     text, the one dark tile, the active menu item
+  #A52C5A  berry     what you can press
+  #F7BFD2  rose      \
+  #FFCF73  marigold   }  tile fills, always with night text on top
+  #D3C4EF  lilac     }
+  #C4D6A0  leaf      /
 
-Three of the five sit within 20° of each other on the wheel, so hue alone can
-never carry meaning here. Separation is done with lightness and fill: a state
-is solid or it is tinted, never one tint against another. That rule is what
-keeps a 5-colour palette legible across a whole product.
-*/
+A tile's colour says what kind of thing it holds, the same way everywhere:
+rose is meals and the plan, marigold is energy or "needs a look", lilac is
+body and cycle, leaf is care, people and good news.
+
+The whole system is described under "Color" in README.md. */
 
 @layer base {
   :root {
-    /* Base — sand. The page sits a little lighter than #E3D3C4 so cards have
-       somewhere to go above it; the swatch itself is the chip/secondary tone. */
-    --background: 29 36% 92%;
-    --background-elevated: 29 40% 97%;
-    --foreground: 58 23% 15%;
-    --foreground-secondary: 55 13% 30%;
-    --foreground-tertiary: 48 10% 45%;
+    --background: 290 23% 95%;
+    --background-elevated: 0 0% 100%;
+    --foreground: 324 46% 12%;
+    --foreground-secondary: 324 15% 35%;
+    --foreground-tertiary: 324 9% 43%;
 
-    /* Card — the lightest sand */
-    --card: 29 40% 97%;
-    --card-foreground: 58 23% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 324 46% 12%;
 
-    /* Popover */
-    --popover: 29 40% 97%;
-    --popover-foreground: 58 23% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 324 46% 12%;
 
-    /* Primary — berry #A6465F */
-    --primary: 344 41% 46%;
-    --primary-foreground: 29 40% 97%;
+    --primary: 338 58% 41%;
+    --primary-foreground: 0 0% 100%;
 
-    /* Secondary — the sand swatch itself */
-    --secondary: 29 36% 87%;
-    --secondary-foreground: 58 23% 18%;
+    --secondary: 290 22% 92%;
+    --secondary-foreground: 324 46% 12%;
 
-    /* Muted */
-    --muted: 29 30% 89%;
-    --muted-foreground: 48 10% 40%;
+    --muted: 290 23% 95%;
+    --muted-foreground: 324 10% 41%;
 
-    /* Accent — brick #9B5152 */
-    --accent: 359 31% 46%;
-    --accent-foreground: 29 40% 97%;
-    --accent-soft: 3 34% 90%;
-    --accent-soft-foreground: 344 41% 32%;
+    /* Night plum: the quiet, heavy second voice next to berry. */
+    --accent: 324 46% 12%;
+    --accent-foreground: 0 0% 100%;
+    --accent-soft: 340 76% 94%;
+    --accent-soft-foreground: 337 62% 30%;
 
-    /* Destructive — clinical red, deliberately outside the brand hues so a
-       high-risk badge cannot be mistaken for a berry-toned decorative one. */
-    --destructive: 0 62% 45%;
+    /* Clinical red sits well away from berry so a high-risk badge can never be
+       mistaken for decoration. */
+    --destructive: 6 72% 44%;
     --destructive-foreground: 0 0% 100%;
 
-    /* Borders — sand, one and two steps down */
-    --border: 29 22% 82%;
-    --border-strong: 29 16% 70%;
-    --input: 29 22% 82%;
-    --ring: 344 41% 46%;
+    --border: 300 16% 90%;
+    --border-strong: 318 12% 72%;
+    --input: 312 12% 80%;
+    --ring: 338 58% 41%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
     color-scheme: light;
 
-    /* "Gold" — kept as a token name because the app reaches for it in a dozen
-       places; it now paints the dusty rose, deepened enough that `text-gold`
-       icons stay legible on `bg-gold-soft`. */
-    --gold: 3 27% 48%;
-    --gold-soft: 3 34% 90%;
-    --gold-foreground: 29 40% 97%;
+    /* Marigold. `--gold` is the readable-on-tint version for icons and text;
+       `--marigold` is the photograph's own yellow, for fills. */
+    --gold: 30 86% 31%;
+    --gold-soft: 42 100% 88%;
+    --gold-foreground: 340 60% 99%;
+    --marigold: 40 100% 73%;
 
-    /* Dosha — domain-critical. Pulled into the palette but held apart by
-       lightness as well as hue, so the three never blur together. */
-    --vata: 3 30% 58%;
-    --pitta: 344 45% 46%;
-    --kapha: 58 25% 32%;
-    --success: 88 26% 32%;
-    --warning: 38 55% 45%;
-    --info: 3 27% 48%;
+    /* Tile fills. Night text clears 9:1 on every one of them. */
+    --tile-rose: 339 78% 86%;
+    --tile-marigold: 40 100% 73%;
+    --tile-lilac: 261 57% 85%;
+    --tile-leaf: 80 40% 73%;
 
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(344, 41%, 38%), hsl(359, 31%, 50%));
-    --gradient-gold: linear-gradient(135deg, hsl(359, 31%, 46%), hsl(3, 27%, 58%));
-    --gradient-hero: linear-gradient(135deg, hsl(58, 23%, 12%), hsl(55, 16%, 17%), hsl(48, 12%, 23%));
-    --gradient-secondary: linear-gradient(135deg, hsl(29, 30%, 89%), hsl(29, 40%, 97%));
+    /* Marks drawn on a tile: bars, rings and lines, one per tile colour. */
+    --mark-white: 339 68% 78%;
+    --mark-rose: 339 62% 65%;
+    --mark-marigold: 36 71% 53%;
+    --mark-lilac: 258 40% 63%;
+    --mark-leaf: 83 33% 46%;
+    --mark-night: 261 48% 70%;
+    --mark-clash: 17 88% 40%;
+    --mark-good: 84 39% 39%;
+
+    --leaf-soft: 80 44% 88%;
+    --lilac-soft: 261 60% 94%;
+
+    /* Dosha, domain-critical: air is lilac, fire is marigold, earth is leaf. */
+    --vata: 263 34% 60%;
+    --pitta: 32 84% 52%;
+    --kapha: 80 33% 41%;
+    --success: 80 38% 29%;
+    --warning: 30 84% 38%;
+    --info: 263 32% 46%;
+
+    /* Dark surfaces: the navigation, the landing's closing section. */
+    --night: 324 46% 12%;
+    --night-raised: 322 34% 20%;
+    --night-border: 322 24% 28%;
+    --night-foreground: 330 50% 97%;
+    --night-muted: 330 24% 79%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(336, 60%, 34%), hsl(342, 58%, 46%));
+    --gradient-gold: linear-gradient(135deg, hsl(32, 84%, 52%), hsl(39, 84%, 60%));
+    --gradient-hero: linear-gradient(135deg, hsl(330, 31%, 11%), hsl(328, 30%, 20%));
+    --gradient-secondary: linear-gradient(135deg, hsl(340, 62%, 93.5%), hsl(264, 48%, 94%));
     --gradient-dosha: linear-gradient(90deg, hsl(var(--vata)), hsl(var(--pitta)), hsl(var(--kapha)));
 
-    /* Sidebar */
-    --sidebar-background: 29 40% 97%;
-    --sidebar-foreground: 58 23% 15%;
-    --sidebar-primary: 344 41% 46%;
-    --sidebar-primary-foreground: 29 40% 97%;
-    --sidebar-accent: 3 34% 90%;
-    --sidebar-accent-foreground: 344 41% 32%;
-    --sidebar-border: 29 22% 82%;
-    --sidebar-ring: 344 41% 46%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 324 46% 12%;
+    --sidebar-primary: 324 46% 12%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 290 23% 95%;
+    --sidebar-accent-foreground: 324 46% 12%;
+    --sidebar-border: 300 16% 90%;
+    --sidebar-ring: 338 58% 41%;
+
+    /* --- Layout rhythm ---
+       One set of numbers decides how much air every page, card and control
+       gets at each width, so a phone, a tablet and a desktop are the same
+       layout breathing differently rather than three layouts. */
+    --page-x: 0.875rem;
+    --page-y: 1rem;
+    --card-pad: 1.25rem;
+    --stack: 0.75rem;
+    /* 44px: the smallest target a thumb hits reliably. */
+    --control: 2.75rem;
+    --control-sm: 2.5rem;
+    --bottom-nav: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 640px) {
+    :root {
+      --page-x: 1.25rem;
+      --page-y: 1.25rem;
+      --card-pad: 1.5rem;
+      --stack: 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    :root {
+      --page-x: 1.5rem;
+      --page-y: 1.5rem;
+      --stack: 1rem;
+      --control: 2.75rem;
+      --control-sm: 2.375rem;
+    }
   }
 
   .dark {
-    --background: 58 14% 8%;
-    --background-elevated: 55 12% 12%;
-    --foreground: 29 30% 90%;
-    --foreground-secondary: 33 10% 62%;
-    --foreground-tertiary: 40 8% 46%;
+    --background: 330 26% 8%;
+    --background-elevated: 329 24% 12%;
+    --foreground: 342 40% 94%;
+    --foreground-secondary: 338 14% 74%;
+    --foreground-tertiary: 336 10% 62%;
 
-    --card: 55 12% 12%;
-    --card-foreground: 29 30% 90%;
+    --card: 329 24% 12%;
+    --card-foreground: 342 40% 94%;
 
-    --popover: 55 12% 12%;
-    --popover-foreground: 29 30% 90%;
+    --popover: 329 24% 14%;
+    --popover-foreground: 342 40% 94%;
 
-    --primary: 344 42% 60%;
-    --primary-foreground: 58 14% 8%;
+    --primary: 340 66% 68%;
+    --primary-foreground: 330 40% 10%;
 
-    --secondary: 55 10% 17%;
-    --secondary-foreground: 29 26% 88%;
+    --secondary: 329 20% 19%;
+    --secondary-foreground: 342 36% 92%;
 
-    --muted: 55 8% 16%;
-    --muted-foreground: 33 10% 62%;
+    --muted: 329 18% 17%;
+    --muted-foreground: 338 14% 72%;
 
-    --accent: 3 32% 60%;
-    --accent-foreground: 58 14% 8%;
-    --accent-soft: 359 18% 18%;
-    --accent-soft-foreground: 3 34% 76%;
+    --accent: 326 30% 74%;
+    --accent-foreground: 330 40% 10%;
+    --accent-soft: 336 34% 21%;
+    --accent-soft-foreground: 340 70% 84%;
 
-    --destructive: 0 58% 58%;
-    --destructive-foreground: 0 0% 96%;
+    --destructive: 6 74% 62%;
+    --destructive-foreground: 330 40% 8%;
 
-    --border: 55 8% 18%;
-    --border-strong: 50 7% 26%;
-    --input: 55 8% 18%;
-    --ring: 344 42% 60%;
+    --border: 329 18% 21%;
+    --border-strong: 330 14% 34%;
+    --input: 329 16% 28%;
+    --ring: 340 66% 68%;
 
-    --gold: 3 32% 62%;
-    --gold-soft: 359 18% 18%;
-    --gold-foreground: 58 14% 8%;
+    --gold: 38 82% 66%;
+    --gold-soft: 34 40% 19%;
+    --gold-foreground: 330 40% 8%;
 
-    --vata: 3 34% 68%;
-    --pitta: 344 46% 62%;
-    --kapha: 58 22% 52%;
-    --success: 88 24% 48%;
-    --warning: 38 52% 58%;
-    --info: 3 30% 62%;
+    --tile-rose: 338 40% 32%;
+    --tile-marigold: 36 50% 34%;
+    --tile-lilac: 263 28% 38%;
+    --tile-leaf: 82 24% 32%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(344, 38%, 34%), hsl(359, 30%, 44%));
-    --gradient-gold: linear-gradient(135deg, hsl(359, 30%, 42%), hsl(3, 26%, 52%));
-    --gradient-hero: linear-gradient(135deg, hsl(58, 14%, 6%), hsl(55, 12%, 10%), hsl(48, 10%, 15%));
-    --gradient-secondary: linear-gradient(135deg, hsl(55, 8%, 16%), hsl(55, 12%, 12%));
+    --leaf-soft: 80 24% 18%;
+    --lilac-soft: 263 24% 22%;
 
-    --sidebar-background: 58 14% 10%;
-    --sidebar-foreground: 29 30% 90%;
-    --sidebar-primary: 344 42% 60%;
-    --sidebar-primary-foreground: 58 14% 8%;
-    --sidebar-accent: 359 18% 18%;
-    --sidebar-accent-foreground: 3 34% 76%;
-    --sidebar-border: 55 8% 18%;
-    --sidebar-ring: 344 42% 60%;
+    --vata: 263 44% 72%;
+    --pitta: 34 84% 62%;
+    --kapha: 80 34% 56%;
+    --success: 80 36% 62%;
+    --warning: 36 84% 64%;
+    --info: 263 50% 78%;
+
+    --night: 330 30% 6%;
+    --night-raised: 329 24% 15%;
+    --night-border: 330 18% 20%;
+
+    --gradient-secondary: linear-gradient(135deg, hsl(336, 34%, 21%), hsl(263, 24%, 22%));
+    color-scheme: dark;
   }
 }
 
@@ -175,14 +226,38 @@ keeps a 5-colour palette legible across a whole product.
     @apply bg-background text-foreground font-sans antialiased;
   }
 
-  /* IM Fell DW Pica ships one weight (400) and its italic. Asking a browser
-     for 600 or 700 gets a synthesised smear of the real face, so every display
-     heading is pinned to 400 here rather than left to whatever `font-bold` a
-     page happens to carry. The face is dark and high-contrast enough that it
-     still reads as a heading without any extra weight. */
+  /* Headings and figures. Tight and heavy on a tile; `.font-airy` is the same
+     face at its lightest, for large type over a photograph. */
   .font-display {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .font-airy {
     font-weight: 400;
-    font-synthesis-weight: none;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Long words, emails and translated strings wrap instead of pushing a card
+     wider than the phone it is on. */
+  h1, h2, h3, h4, p, li, dd, dt {
+    overflow-wrap: break-word;
+  }
+
+  /* iOS zooms the page when a field under 16px takes focus. */
+  @media (max-width: 767px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
   }
 
   input[type="range"],
@@ -334,8 +409,8 @@ keeps a 5-colour palette legible across a whole product.
   @media (hover: hover) {
     .card-hover:hover {
       transform: translate3d(0, -3px, 0);
-      box-shadow: 0 28px 80px -20px hsl(58 23% 15% / 0.14),
-                  0 8px 24px -8px hsl(58 23% 15% / 0.09);
+      box-shadow: 0 28px 80px -20px hsl(324 46% 12% / 0.14),
+                  0 8px 24px -8px hsl(324 46% 12% / 0.09);
     }
   }
   .card-hover:active {
@@ -397,67 +472,114 @@ keeps a 5-colour palette legible across a whole product.
     transition-duration: 110ms;
   }
 
-  /* --- Frosted glass (sand edition) --- */
+  /* --- Floating surface (menus, popovers, the phone tab bar) --- */
   .glass {
-    background-color: hsl(var(--background-elevated) / 0.82);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid hsl(29 22% 78% / 0.4);
+    background-color: hsl(var(--background-elevated) / 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid hsl(var(--border));
   }
   .dark .glass {
-    background-color: hsl(55 12% 12% / 0.65);
+    background-color: hsl(329 24% 12% / 0.8);
     border-color: hsl(0 0% 100% / 0.08);
   }
 
-  /* --- Gradient text (berry to dusty rose) --- */
-  .text-gradient {
-    background: linear-gradient(135deg, hsl(344, 41%, 40%), hsl(359, 31%, 46%), hsl(3, 27%, 58%));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .text-gradient-gold {
-    background: linear-gradient(135deg, hsl(359, 31%, 44%), hsl(3, 27%, 54%), hsl(29, 30%, 66%));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* --- Glow effects --- */
-  .glow-green {
-    box-shadow: 0 0 24px -4px hsl(344, 41%, 46% / 0.25),
-                0 0 64px -8px hsl(344, 41%, 46% / 0.12);
-  }
-  .glow-gold {
-    box-shadow: 0 14px 32px hsl(344, 41%, 46% / 0.3),
-                0 0 0 1px hsl(344, 41%, 46% / 0.08);
-  }
-
-  /* --- Section label (mono eyebrow) ---
-     IBM Plex Mono, per the type scale: monospace is the app's voice for the
-     small structural text that frames content rather than being content. */
+  /* --- Small heading above a group --- */
   .section-label {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em];
-    color: hsl(var(--foreground-tertiary));
-  }
-
-  /* --- Pull quote --- */
-  .quote {
-    @apply font-mono text-[13px] leading-relaxed;
+    @apply text-footnote font-semibold;
     color: hsl(var(--foreground-secondary));
   }
 
-  /* --- Dark section (olive contrast block) --- */
+  .quote {
+    @apply text-footnote leading-relaxed;
+    color: hsl(var(--foreground-secondary));
+  }
+
+  /* --- Dark section --- */
   .section-dark {
-    background: hsl(58, 23%, 13%);
-    color: hsl(29, 36%, 92%);
+    background: hsl(var(--night));
+    color: hsl(var(--night-foreground));
   }
-  .section-dark .text-foreground-secondary {
-    color: hsl(29, 16%, 68%);
-  }
+  .section-dark .text-foreground-secondary,
   .section-dark .text-foreground-tertiary {
-    color: hsl(29, 12%, 52%);
+    color: hsl(var(--night-muted));
+  }
+
+  /* --- Page frame ---
+     Every signed-in page sits in one of these. The layout supplies the outer
+     padding, this supplies the measure and the vertical rhythm. */
+  .page {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack);
+  }
+  .page > * {
+    min-width: 0;
+  }
+  .page-narrow {
+    max-width: 56rem;
+  }
+
+  /* --- Bento ---
+     Two columns on a phone, six on a tablet, twelve on a desktop. Tiles in a
+     row stretch to the same height, so edges always line up. */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--stack);
+  }
+  .bento > * {
+    min-width: 0;
+  }
+  @media (min-width: 768px) {
+    .bento {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1180px) {
+    .bento {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+
+  /* See-through tile, only ever over a photograph. */
+  .tile-glass {
+    background-color: hsl(324 46% 12% / 0.34);
+    border: 1px solid hsl(0 0% 100% / 0.28);
+    color: #fff;
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  /* A row of chips or tabs that scrolls sideways on a phone instead of
+     wrapping into a ragged block, and bleeds to the screen edge so it is
+     obvious there is more. */
+  .scroll-row {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    margin-inline: calc(var(--page-x) * -1);
+    padding-inline: var(--page-x);
+    /* Without this, snapping pulls the first chip to the screen edge. */
+    scroll-padding-inline: var(--page-x);
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-row > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 768px) {
+    .scroll-row {
+      margin-inline: 0;
+      padding-inline: 0;
+      flex-wrap: wrap;
+    }
   }
 
   /* --- Slim scrollbar --- */
@@ -478,45 +600,43 @@ keeps a 5-colour palette legible across a whole product.
   }
 }
 
-@layer components {
-  /* --- Landing feature reel ---
-     The clip is derived from the card (`--reel-card`) rather than declared
-     beside it: written as two independent `min()` expressions the two drifted
-     apart by viewport — 29px of slack at 720px tall but only 8px at 900px,
-     which shaved the corners off a card meant to sit fully inside the window.
-     Both live here because only the card height changes at the breakpoint and
-     an inline style cannot hold a media query.
-
-     `REEL_GAP` in FeatureCardStack.tsx keeps the next card clear of the
-     window; the mask below cleans up whatever shadow still reaches in. */
-  .reel-stage {
-    --reel-card: min(15rem, 30svh);
-    --reel-slack: 28px;
-    height: calc(var(--reel-card) + var(--reel-slack) * 2);
-
-    /* The top and bottom of the window fade rather than cut. A card's drop
-       shadow reaches about 48px past its edge, so the card waiting its turn
-       laid a flat band of shadow inside the clip and the hard edge of that
-       band read as a seam. Sized to the slack, so a card at rest still has
-       every corner at full opacity and only the overspill dissolves. */
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      #000 var(--reel-slack),
-      #000 calc(100% - var(--reel-slack)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      #000 var(--reel-slack),
-      #000 calc(100% - var(--reel-slack)),
-      transparent 100%
-    );
+/* A sheet that exists only on paper. While one is mounted, printing the page
+   prints the sheet and nothing else. */
+.print-sheet {
+  display: none;
+}
+@media print {
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
   }
-  @media (min-width: 768px) {
-    .reel-stage {
-      --reel-card: min(22rem, 42svh);
-    }
+  .print-sheet {
+    display: block;
+    color: #000;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .print-sheet h1 {
+    font-size: 22pt;
+    line-height: 1.15;
+    margin-bottom: 4pt;
+  }
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12pt 0;
+  }
+  .print-sheet :is(th, td) {
+    border-top: 0.5pt solid #bbb;
+    padding: 6pt 8pt 6pt 0;
+    text-align: left;
+    vertical-align: top;
+  }
+  .print-sheet tr {
+    break-inside: avoid;
+  }
+  .print-sheet ul {
+    list-style: disc;
+    padding-left: 14pt;
+    margin-bottom: 10pt;
   }
 }

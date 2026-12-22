@@ -32,9 +32,10 @@ Slot.displayName = "Slot";
 //   * the transition names its properties rather than using `transition-all`,
 //     which on a button also animates width, padding and font colour changes
 //     that should be instant;
-//   * the hover lift is behind `@media (hover: hover)` — on a touch screen
-//     `:hover` sticks after a tap, so the button stayed raised until the next
-//     tap somewhere else;
+//   * hover changes colour and nothing moves: a row of buttons that each jump
+//     under the pointer makes a working screen feel unsettled;
+//   * heights come from `--control`, which is 44px on touch widths and 42px on
+//     a desktop, so every button is thumb-sized without a per-page class;
 //   * the press is a scale rather than a second translate. Tailwind composes
 //     every transform utility from the same set of CSS variables, so a scale
 //     and a translate stack cleanly whatever order they land in — two
@@ -43,28 +44,24 @@ Slot.displayName = "Slot";
 //     comes back up is the whole trick: it is what makes the button feel like
 //     it has weight rather than like it is playing an animation.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium ring-offset-background transition-[transform,box-shadow,background-color,border-color,color,opacity,filter] duration-quick ease-ios focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [@media(hover:hover)]:hover:-translate-y-0.5 active:scale-[0.97] active:duration-press disabled:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold ring-offset-background transition-[transform,box-shadow,background-color,border-color,color,opacity,filter] duration-quick ease-ios focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97] active:duration-press disabled:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:shadow-md",
+        default: "bg-primary text-primary-foreground hover:bg-rose-700 dark:hover:bg-primary/85",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-foreground/[0.12] bg-transparent text-foreground hover:bg-foreground/[0.04] hover:border-foreground/[0.2]",
+        outline: "border border-input bg-card text-foreground hover:border-border-strong hover:bg-muted",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-foreground/[0.04]",
-        // A link has no surface to push, so it neither lifts nor presses —
-        // only the underline changes. The press cancel is `!scale-100` rather
-        // than plain `scale-100` because it and the base's `scale-[0.97]` have
-        // identical specificity, and Tailwind emits the arbitrary value last:
-        // without the `!` the override would silently lose.
-        link: "text-primary underline-offset-4 hover:underline [@media(hover:hover)]:hover:translate-y-0 active:!scale-100",
-        gold: "bg-accent text-accent-foreground shadow-glow-gold hover:brightness-110",
+        ghost: "text-foreground-secondary hover:bg-foreground/[0.05] hover:text-foreground",
+        // A link has no surface to push, so only its underline changes.
+        link: "text-primary underline-offset-4 hover:underline active:!scale-100",
+        gold: "bg-accent text-accent-foreground hover:bg-accent/90",
       },
       size: {
-        default: "h-10 px-5 py-2",
-        sm: "h-9 rounded-xl px-3.5",
-        lg: "h-12 rounded-xl px-8 text-[15px]",
-        icon: "h-10 w-10",
+        default: "h-control px-5",
+        sm: "h-control-sm px-3.5",
+        lg: "h-[3.25rem] px-7 text-base",
+        icon: "h-control w-control shrink-0",
       },
     },
     defaultVariants: {

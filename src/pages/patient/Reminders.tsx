@@ -1,390 +1,255 @@
+// Reminders: the whole day in order, and the nudges the patient set up.
+//
+// Meals come from the plan and visits from the doctor's diary, so nobody has
+// to type in what Prakriva already knows.
+
 import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Activity, Bell, BellRing, Check, GlassWater, Pencil, Pill, Plus, Stethoscope, Trash2, Utensils } from "lucide-react";
+import { toast } from "sonner";
+
+import { ReminderForm } from "@/components/patient/ReminderForm";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Clock, Plus, Pill, Utensils, Calendar, Trash2, Bell, BellOff } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { Tile } from "@/components/ui/tile";
+import { useReminders } from "@/hooks/useReminders";
+import { dayInSentence, formatTime } from "@/lib/appointments";
+import { clock, describeDays, minutesOf, nowInMinutes, untilText, type DayItem, type Reminder } from "@/lib/reminders";
 import { cn } from "@/lib/utils";
 
-interface Reminder {
-  id: string;
-  title: string;
-  type: "medicine" | "meal" | "appointment" | "exercise";
-  time: string;
-  days: string[];
-  isActive: boolean;
-  description?: string;
-}
+const ICONS: Record<DayItem["kind"], typeof Pill> = {
+  medicine: Pill,
+  movement: Activity,
+  water: GlassWater,
+  other: Bell,
+  meal: Utensils,
+  visit: Stethoscope,
+};
+
+const FILL: Record<DayItem["kind"], string> = {
+  medicine: "bg-tile-marigold",
+  movement: "bg-tile-leaf",
+  water: "bg-tile-lilac",
+  other: "bg-secondary",
+  meal: "bg-tile-rose",
+  visit: "bg-tile-leaf",
+};
+
+const permission = () => (typeof Notification === "undefined" ? "unsupported" : Notification.permission);
 
 export default function Reminders() {
-  const { toast } = useToast();
-  const [reminders, setReminders] = useState<Reminder[]>([
-    {
-      id: "1",
-      title: "Ashwagandha Tablets",
-      type: "medicine",
-      time: "08:00",
-      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      isActive: true,
-      description: "Take 2 tablets with warm water"
-    },
-    {
-      id: "2",
-      title: "Morning Breakfast",
-      type: "meal",
-      time: "09:00",
-      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      isActive: true,
-      description: "Poha with vegetables and green tea"
-    },
-    {
-      id: "3",
-      title: "Yoga Session",
-      type: "exercise",
-      time: "06:30",
-      days: ["Mon", "Wed", "Fri"],
-      isActive: true,
-      description: "30 minutes of pranayama and asanas"
-    },
-    {
-      id: "4",
-      title: "Dr. Rajesh Consultation",
-      type: "appointment",
-      time: "15:00",
-      days: ["Fri"],
-      isActive: true,
-      description: "Weekly checkup and progress review"
-    },
-    {
-      id: "5",
-      title: "Triphala Churna",
-      type: "medicine",
-      time: "22:00",
-      days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-      isActive: false,
-      description: "1 teaspoon with warm water before bed"
-    }
-  ]);
+  const r = useReminders();
+  const [editing, setEditing] = useState<Reminder | "new" | null>(null);
+  const [allowed, setAllowed] = useState(permission);
 
-  const [newReminder, setNewReminder] = useState({
-    title: "",
-    type: "medicine" as "medicine" | "meal" | "appointment" | "exercise",
-    time: "",
-    days: [] as string[],
-    description: ""
-  });
+  if (r.isLoading) return <LoadingState label="Getting your reminders" />;
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // The next thing to come. Once the day has none left, whatever was missed.
+  const minute = nowInMinutes(r.now);
+  const next = r.today.find((item) => !item.done && item.at >= minute) ?? r.today.find((item) => !item.done);
+  const nextId = next?.id;
 
-  const getTypeIcon = (type: string) => {
-    switch (type) {
-      case "medicine": return <Pill className="h-4 w-4" />;
-      case "meal": return <Utensils className="h-4 w-4" />;
-      case "appointment": return <Calendar className="h-4 w-4" />;
-      case "exercise": return <Bell className="h-4 w-4" />;
-      default: return <Clock className="h-4 w-4" />;
-    }
+  const save = async (reminder: Reminder) => {
+    const isNew = editing === "new";
+    setEditing(null);
+    const synced = await r.saveReminder(reminder);
+    const what = isNew ? "Reminder added" : "Reminder saved";
+    toast.success(synced ? `${what}.` : `${what} on this device. It will sync when you're back online.`);
   };
-
-  // Type badges map onto the dosha palette so a reminder's kind reads at a
-  // glance, and share the same soft-tint treatment as the rest of the app —
-  // no hard-saturated fills.
-  const getTypeStyle = (type: string) => {
-    switch (type) {
-      case "medicine": return "bg-vata/10 text-vata";
-      case "meal": return "bg-kapha/10 text-kapha";
-      case "appointment": return "bg-accent-soft text-accent-soft-foreground";
-      case "exercise": return "bg-pitta/10 text-pitta";
-      default: return "bg-muted text-muted-foreground";
-    }
+  const remove = async (reminder: Reminder) => {
+    await r.removeReminder(reminder.id);
+    toast(`Removed ${reminder.title}.`, { action: { label: "Undo", onClick: () => void r.saveReminder(reminder) } });
   };
-
-  const toggleReminder = (id: string) => {
-    setReminders(prev => prev.map(reminder =>
-      reminder.id === id ? { ...reminder, isActive: !reminder.isActive } : reminder
-    ));
-    toast({
-      title: "Reminder updated",
-      description: "Reminder status has been changed.",
-    });
-  };
-
-  const deleteReminder = (id: string) => {
-    setReminders(prev => prev.filter(reminder => reminder.id !== id));
-    toast({
-      title: "Reminder deleted",
-      description: "It won't remind you anymore.",
-    });
-  };
-
-  const addReminder = () => {
-    if (!newReminder.title || !newReminder.time) {
-      toast({
-        title: "Missing details",
-        description: "Please fill in a title and a time.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const reminder: Reminder = {
-      id: Date.now().toString(),
-      ...newReminder,
-      isActive: true,
-    };
-
-    setReminders(prev => [...prev, reminder]);
-    setNewReminder({
-      title: "",
-      type: "medicine",
-      time: "",
-      days: [],
-      description: ""
-    });
-    setIsDialogOpen(false);
-
-    toast({
-      title: "Reminder added",
-      description: "We'll nudge you right on schedule.",
-    });
-  };
-
-  const allDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-  const toggleDay = (day: string) => {
-    setNewReminder(prev => ({
-      ...prev,
-      days: prev.days.includes(day)
-        ? prev.days.filter(d => d !== day)
-        : [...prev.days, day]
-    }));
-  };
-
-  const activeReminders = reminders.filter(r => r.isActive);
-  const inactiveReminders = reminders.filter(r => !r.isActive);
-
-  const stats = [
-    {
-      label: "Active reminders",
-      value: activeReminders.length,
-      icon: Bell,
-    },
-    {
-      label: "Medicine",
-      value: reminders.filter(r => r.type === "medicine" && r.isActive).length,
-      icon: Pill,
-    },
-    {
-      label: "Meals",
-      value: reminders.filter(r => r.type === "meal" && r.isActive).length,
-      icon: Utensils,
-    },
-  ];
-
-  const ReminderRow = ({ reminder }: { reminder: Reminder }) => (
-    <div
-      className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 transition-opacity sm:flex-row sm:items-center sm:justify-between",
-        !reminder.isActive && "opacity-60"
-      )}
-    >
-      <div className="flex items-start gap-4">
-        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-full", getTypeStyle(reminder.type))}>
-          {getTypeIcon(reminder.type)}
-        </div>
-        <div className="min-w-0">
-          <h4 className="text-subhead font-semibold text-foreground">{reminder.title}</h4>
-          <p className="mt-0.5 text-footnote text-foreground-secondary">
-            {reminder.time} &middot; {reminder.days.length === 7 ? "Every day" : reminder.days.join(", ")}
-          </p>
-          {reminder.description && (
-            <p className="mt-1 text-caption1 text-foreground-tertiary">{reminder.description}</p>
-          )}
-        </div>
-      </div>
-      <div className="flex items-center gap-2 self-end sm:self-auto">
-        <Switch
-          checked={reminder.isActive}
-          onCheckedChange={() => toggleReminder(reminder.id)}
-          aria-label={reminder.isActive ? "Turn off reminder" : "Turn on reminder"}
-        />
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => deleteReminder(reminder.id)}
-          aria-label="Delete reminder"
-        >
-          <Trash2 className="h-4 w-4 text-foreground-tertiary" />
-        </Button>
-      </div>
-    </div>
-  );
 
   return (
-    <div className="space-y-8 p-4 md:p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-title1 text-foreground">Reminders</h1>
-          <p className="mt-1 text-body text-foreground-secondary">
-            Gentle nudges for medicine, meals, movement and appointments.
-          </p>
-        </div>
+    <div className="page">
+      <PageHeader
+        title="Reminders"
+        description="Your meals, medicines and visits, in the order they come."
+        actions={
+          <Button onClick={() => setEditing("new")}>
+            <Plus /> Add a reminder
+          </Button>
+        }
+      />
 
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="w-full gap-1.5 sm:w-auto">
-              <Plus className="h-4 w-4" />
-              Add reminder
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] overflow-y-auto sm:max-w-[480px]">
-            <DialogHeader>
-              <DialogTitle>Create a reminder</DialogTitle>
-              <DialogDescription>
-                Set up a nudge for your health routine.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="title">Title</Label>
-                <Input
-                  id="title"
-                  placeholder="e.g. Take Chyawanprash"
-                  value={newReminder.title}
-                  onChange={(e) => setNewReminder(prev => ({ ...prev, title: e.target.value }))}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>Type</Label>
-                <Select
-                  value={newReminder.type}
-                  onValueChange={(value: "medicine" | "meal" | "appointment" | "exercise") =>
-                    setNewReminder(prev => ({ ...prev, type: value }))
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="medicine">Medicine</SelectItem>
-                    <SelectItem value="meal">Meal</SelectItem>
-                    <SelectItem value="appointment">Appointment</SelectItem>
-                    <SelectItem value="exercise">Exercise</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="time">Time</Label>
-                <Input
-                  id="time"
-                  type="time"
-                  value={newReminder.time}
-                  onChange={(e) => setNewReminder(prev => ({ ...prev, time: e.target.value }))}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label>Repeat on</Label>
-                <div className="flex flex-wrap gap-2">
-                  {allDays.map(day => (
-                    <Badge
-                      key={day}
-                      variant={newReminder.days.includes(day) ? "default" : "outline"}
-                      className="cursor-pointer select-none px-3 py-1"
-                      onClick={() => toggleDay(day)}
+      <div className="bento">
+        <Tile title="Today" className="col-span-full xl:col-span-7 xl:row-span-3">
+          {r.today.length === 0 ? (
+            <EmptyState
+              title="Nothing set for today"
+              description="Add a medicine or a walk, or follow a plan to see your meals here."
+              action={<Button onClick={() => setEditing("new")}>Add a reminder</Button>}
+            />
+          ) : (
+            <ol>
+              {r.today.map((item, i) => {
+                const Icon = ICONS[item.kind];
+                return (
+                  <li
+                    key={item.id}
+                    className="grid grid-cols-[4.25rem_2.75rem_1fr] gap-x-3 sm:grid-cols-[5rem_2.75rem_1fr] sm:gap-x-4"
+                  >
+                    <span
+                      className={cn(
+                        "pt-3 text-right text-footnote tabular-nums",
+                        item.id === nextId ? "font-bold" : "text-foreground-secondary"
+                      )}
                     >
-                      {day}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
+                      {clock(item.at)}
+                    </span>
+                    <span className="relative flex justify-center pb-4">
+                      {i < r.today.length - 1 && <span aria-hidden className="absolute bottom-0 top-11 w-0.5 bg-border" />}
+                      <span
+                        className={cn(
+                          "relative flex h-11 w-11 items-center justify-center rounded-full",
+                          item.done ? "bg-secondary text-foreground-secondary" : FILL[item.kind]
+                        )}
+                      >
+                        {item.done && item.kind === "meal" ? (
+                          <Check className="h-4 w-4" strokeWidth={2.5} />
+                        ) : (
+                          <Icon aria-hidden className="h-5 w-5" />
+                        )}
+                      </span>
+                    </span>
+                    <div className={cn("min-w-0 pb-5 pt-2.5", item.done && "text-foreground-secondary")}>
+                      <p className="text-subhead font-semibold">{item.title}</p>
+                      {item.note && <p className="text-footnote text-foreground-secondary">{item.note}</p>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </Tile>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="description">Notes (optional)</Label>
-                <Input
-                  id="description"
-                  placeholder="Additional details…"
-                  value={newReminder.description}
-                  onChange={(e) => setNewReminder(prev => ({ ...prev, description: e.target.value }))}
-                />
-              </div>
-
-              <Button onClick={addReminder} className="w-full">
-                Create reminder
-              </Button>
+        <Tile tone="night" title="Up next" className="order-first col-span-full min-h-52 xl:order-none xl:col-span-5">
+          {next ? (
+            <div className="mt-auto">
+              <p className="text-figure tabular-nums">
+                {clock(next.at).replace(/ .*/, "")}
+                <span className="ml-1.5 text-title3 tracking-normal">{clock(next.at).slice(-2)}</span>
+              </p>
+              <p className="mt-3 text-title3">{next.title}</p>
+              <p className="mt-0.5 text-footnote text-night-muted">
+                {next.at < minute ? "Still to do" : `Starts ${untilText(next.at, r.now)}`}
+              </p>
             </div>
-          </DialogContent>
-        </Dialog>
-      </div>
+          ) : (
+            <p className="mt-auto text-title2">{r.today.length > 0 ? "That's everything for today." : "A clear day."}</p>
+          )}
+        </Tile>
 
-      {/* Stats — quiet summary strip, not competing tiles */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {stats.map((stat) => (
-          <div
-            key={stat.label}
-            className="flex items-center gap-3 rounded-2xl border border-border bg-accent-soft/40 px-4 py-3.5"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-primary">
-              <stat.icon className="h-4 w-4" />
-            </span>
-            <div>
-              <p className="text-title3 leading-none text-foreground">{stat.value}</p>
-              <p className="mt-1 text-caption1 text-foreground-secondary">{stat.label}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+        {allowed === "default" && (
+          <Tile tone="marigold" title="Let reminders ring" className="col-span-full xl:col-span-5">
+            <p className="text-subhead">Allow notifications and Prakriva can nudge you while it's open in another tab.</p>
+            <Button className="self-start" onClick={() => void Notification.requestPermission().then(setAllowed)}>
+              <BellRing /> Allow notifications
+            </Button>
+          </Tile>
+        )}
 
-      {/* Active Reminders */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-headline">Active reminders</CardTitle>
-          <CardDescription>What's currently scheduled</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {activeReminders.map((reminder) => (
-              <ReminderRow key={reminder.id} reminder={reminder} />
-            ))}
-
-            {activeReminders.length === 0 && (
-              <div className="flex flex-col items-center py-12 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-primary">
-                  <BellOff className="h-5 w-5" />
+        <Tile
+          tone="rose"
+          title="From your plan and diary"
+          note="These keep themselves up to date"
+          className="col-span-full xl:col-span-5"
+        >
+          <ul className="space-y-4">
+            {[
+              { name: "mealReminders", label: "Meals", text: "At each meal time in your plan" },
+              {
+                name: "appointmentReminders",
+                label: "Doctor's visits",
+                text: r.nextVisit
+                  ? `Next is ${dayInSentence(r.nextVisit.date)} at ${formatTime(r.nextVisit.time)}`
+                  : "None booked yet",
+              },
+              { name: "medicineReminders", label: "Medicines", text: "The ones you add yourself" },
+            ].map((nudge) => (
+              <li key={nudge.name} className="flex items-center justify-between gap-4">
+                <span id={nudge.name} className="min-w-0">
+                  <span className="block text-subhead font-semibold">{nudge.label}</span>
+                  <span className="block text-footnote">{nudge.text}</span>
                 </span>
-                <p className="mt-3 text-subhead text-foreground">No active reminders</p>
-                <p className="mt-1 text-footnote text-foreground-secondary">
-                  Add your first one and we'll take it from there.
-                </p>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+                <Switch
+                  aria-labelledby={nudge.name}
+                  checked={r.nudges[nudge.name] !== false}
+                  onCheckedChange={(on) => void r.setNudge(nudge.name, on)}
+                />
+              </li>
+            ))}
+          </ul>
+        </Tile>
+      </div>
 
-      {/* Inactive Reminders */}
-      {inactiveReminders.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-headline">Paused</CardTitle>
-            <CardDescription>Turned off, but ready whenever you are</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {inactiveReminders.map((reminder) => (
-                <ReminderRow key={reminder.id} reminder={reminder} />
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+      <div className="px-1 pt-2">
+        <h2 className="text-title2">Yours</h2>
+        <p className="text-footnote text-foreground-secondary">They ring while Prakriva is open on your phone or computer.</p>
+      </div>
+      <div className="bento">
+        {r.reminders.length === 0 ? (
+          <Tile className="col-span-full">
+            <EmptyState
+              title="No reminders of your own yet"
+              description="Medicines, a walk after dinner, a glass of water. Add the things that are easy to forget."
+              action={<Button onClick={() => setEditing("new")}>Add a reminder</Button>}
+            />
+          </Tile>
+        ) : (
+          r.reminders.map((reminder) => {
+            const Icon = ICONS[reminder.kind];
+            return (
+              <Tile
+                key={reminder.id}
+                as="article"
+                className={cn("col-span-full md:col-span-3 xl:col-span-4", !reminder.on && "bg-card/60")}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    className={cn(
+                      "flex h-11 w-11 items-center justify-center rounded-full",
+                      reminder.on ? FILL[reminder.kind] : "bg-secondary"
+                    )}
+                  >
+                    <Icon aria-hidden className="h-5 w-5" />
+                  </span>
+                  <Switch
+                    aria-label={`${reminder.title}, ${reminder.on ? "on" : "off"}`}
+                    checked={reminder.on}
+                    onCheckedChange={(on) => void r.saveReminder({ ...reminder, on })}
+                  />
+                </div>
+                <div className={cn("min-w-0", !reminder.on && "text-foreground-secondary")}>
+                  <h3 className="text-title3">{reminder.title}</h3>
+                  <p className="mt-1 text-subhead tabular-nums">
+                    {clock(minutesOf(reminder.time) ?? 0)},{" "}
+                    {describeDays(reminder.days).replace(/^E/, "e").replace(/^Week/, "week")}
+                  </p>
+                  {reminder.note && <p className="mt-1 text-footnote text-foreground-secondary">{reminder.note}</p>}
+                </div>
+                <div className="-mx-3 -mb-2 mt-auto flex">
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(reminder)}>
+                    <Pencil /> Change
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => void remove(reminder)}>
+                    <Trash2 /> Remove
+                  </Button>
+                </div>
+              </Tile>
+            );
+          })
+        )}
+      </div>
+
+      {editing && (
+        <ReminderForm
+          reminder={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(null)}
+          onSave={(reminder) => void save(reminder)}
+        />
       )}
     </div>
   );

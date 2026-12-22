@@ -121,7 +121,7 @@ describe("filtering", () => {
     await user.click(screen.getByRole("button", { name: /Supplements/ }));
 
     expect(productLinks().length).toBeLessThan(before);
-    expect(screen.getAllByText(/Ask your doctor/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Ask your doctor/i).length).toBeGreaterThan(0);
   });
 
   it("marks the active shelf as pressed for assistive tech", async () => {
@@ -204,7 +204,7 @@ describe("comparing across the ten-minute apps", () => {
     renderPage(<Shop />);
     const before = productLinks().length;
 
-    await user.click(screen.getByLabelText("Delivers in minutes"));
+    await user.click(screen.getByRole("button", { name: "Delivers in minutes" }));
 
     const after = productLinks().length;
     expect(after).toBeGreaterThan(0);
@@ -216,7 +216,7 @@ describe("comparing across the ten-minute apps", () => {
     renderPage(<Shop />);
     const before = productLinks().length;
 
-    await user.click(screen.getByLabelText("Delivers in minutes"));
+    await user.click(screen.getByRole("button", { name: "Delivers in minutes" }));
     await user.click(screen.getByRole("button", { name: "Reset" }));
 
     expect(productLinks().length).toBe(before);

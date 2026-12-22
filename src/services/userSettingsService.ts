@@ -10,6 +10,7 @@
 
 import { supabase } from "@/lib/supabase";
 import { readCache, writeCache } from "@/lib/localCache";
+import type { Reminder } from "@/lib/reminders";
 import type { LanguageCode } from "@/i18n/translations";
 
 const MISSING_TABLE_CODES = ["42P01", "PGRST205", "PGRST106"];
@@ -25,6 +26,8 @@ export interface UserSettings {
     timezone: string;
   };
   privacy: Record<string, boolean>;
+  /** A patient's own reminders. Absent until the first one is added. */
+  reminders?: Reminder[];
 }
 
 export const PATIENT_DEFAULTS: UserSettings = {
@@ -32,29 +35,15 @@ export const PATIENT_DEFAULTS: UserSettings = {
     mealReminders: true,
     medicineReminders: true,
     appointmentReminders: true,
-    weeklyReports: false,
   },
   preferences: { language: "en", timezone: "Asia/Kolkata" },
-  privacy: {
-    shareDataWithDoctor: true,
-    allowAnalytics: false,
-    showOnlineStatus: true,
-  },
+  privacy: {},
 };
 
 export const DOCTOR_DEFAULTS: UserSettings = {
-  notifications: {
-    newConsultationRequests: true,
-    patientAlerts: true,
-    scheduleChanges: true,
-    weeklyReports: false,
-  },
+  notifications: {},
   preferences: { language: "en", timezone: "Asia/Kolkata" },
-  privacy: {
-    listedInDirectory: true,
-    allowAnalytics: false,
-    showOnlineStatus: true,
-  },
+  privacy: {},
 };
 
 /** Merge stored settings over defaults, so a new setting picks up its default. */
@@ -65,6 +54,7 @@ const merge = (defaults: UserSettings, stored: unknown): UserSettings => {
     notifications: { ...defaults.notifications, ...(s.notifications ?? {}) },
     preferences: { ...defaults.preferences, ...(s.preferences ?? {}) },
     privacy: { ...defaults.privacy, ...(s.privacy ?? {}) },
+    ...(Array.isArray(s.reminders) ? { reminders: s.reminders } : {}),
   };
 };
 
