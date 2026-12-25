@@ -17,7 +17,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Baby, Check, HeartPulse, Sparkles } from "lucide-react";
+import { Baby, Check, HeartPulse, Sparkles } from "@/components/ui/icons";
 import AccountFields, { type AccountFormData } from "./AccountFields";
 import {
   GENERAL_TRACK_DESCRIPTION,

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Plus } from "lucide-react";
+import { Check, Plus } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";

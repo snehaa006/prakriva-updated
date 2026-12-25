@@ -328,11 +328,11 @@ export default {
         sweep: "420ms",
       },
       keyframes: {
-        // The landing page's row of privacy settings, drifting past. Its
-        // contents are doubled, so moving by half lands exactly on the start.
-        marquee: {
-          from: { transform: "translate3d(0, 0, 0)" },
-          to: { transform: "translate3d(-50%, 0, 0)" },
+        // The recipe's edits: the old words struck, then the new ones written in.
+        strike: { from: { backgroundSize: "0% 2px" }, to: { backgroundSize: "100% 2px" } },
+        "write-in": {
+          from: { opacity: "0", clipPath: "inset(0 100% 0 0)" },
+          to: { opacity: "1", clipPath: "inset(0 0 0 0)" },
         },
         "accordion-down": {
           from: { height: "0" },
@@ -402,7 +402,8 @@ export default {
       // decelerate into place; the looping ambient ones keep a symmetric
       // in-out curve, because a loop with an ease-out reads as a stutter.
       animation: {
-        marquee: "marquee 60s linear infinite",
+        strike: "strike 380ms ease-out both",
+        "write-in": "write-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both",
         "accordion-down": "accordion-down 0.26s cubic-bezier(0.22, 1, 0.36, 1)",
         "accordion-up": "accordion-up 0.22s cubic-bezier(0.4, 0, 1, 1)",
         "rise-in": "rise-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both",

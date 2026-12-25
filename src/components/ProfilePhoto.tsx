@@ -13,7 +13,7 @@
 // there is no menu here at all. One button, one picker.
 
 import { useRef, useState } from "react";
-import { Camera, Loader2, Trash2, Upload } from "lucide-react";
+import { Camera, Loader2, Trash2, Upload } from "@/components/ui/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useApp } from "@/context/AppContext";

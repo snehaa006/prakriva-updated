@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useApp } from "@/context/AppContext";
 import { useNavigate } from "react-router-dom";
-import { User, CheckCircle, Clock } from "lucide-react";
+import { User, CheckCircle, Clock } from "@/components/ui/icons";
 import type { Doctor } from "@/types/doctor";
 
 interface ConsultationRequest {

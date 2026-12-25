@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "@/components/ui/icons";
 
 import { FaceMap } from "@/components/patient/cycle/FaceMap";
 import { SkinForm } from "@/components/patient/cycle/SkinForm";
@@ -181,7 +181,7 @@ const SkinTracker = () => {
           )}
         </Tile>
 
-        <Tile tone="rose" title="On your plate" note="Your diet plan picks these up too" className="col-span-full xl:col-span-6">
+        <Tile title="On your plate" note="Your diet plan picks these up too" className="col-span-full xl:col-span-6">
           <Advice items={guidance.nutrition} />
         </Tile>
         <Tile tone="leaf" title="In your routine" note="General advice. A dermatologist comes first." className="col-span-full xl:col-span-6">

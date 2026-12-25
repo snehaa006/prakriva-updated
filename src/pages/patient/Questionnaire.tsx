@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { QuestionFields } from "@/components/patient/profile/QuestionFields";
@@ -126,7 +126,7 @@ const Questionnaire = () => {
             return (
               <li key={section.id} aria-current={current ? "step" : undefined} className={cn("flex items-center gap-3 py-2 text-subhead", !past && !current && "text-white/75")}>
                 <span aria-hidden className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full", past ? "bg-white text-night" : current ? "border-[3px] border-marigold" : "border-2 border-white/60")}>
-                  {past && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                  {past && <Check className="h-3.5 w-3.5" />}
                 </span>
                 <span className={cn(current && "font-semibold")}>{section.title}</span>
                 <span className="sr-only">{past ? ", done" : current ? ", now" : ""}</span>

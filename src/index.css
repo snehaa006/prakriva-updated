@@ -510,7 +510,7 @@ The whole system is described under "Color" in README.md. */
      padding, this supplies the measure and the vertical rhythm. */
   .page {
     width: 100%;
-    max-width: 84rem;
+    max-width: 104rem;
     margin-inline: auto;
     display: flex;
     flex-direction: column;
@@ -544,6 +544,15 @@ The whole system is described under "Color" in README.md. */
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }
   }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* A tile's soft colour: its pastel, let down with the card behind it. */
+  .bg-wash-rose { background-color: color-mix(in srgb, hsl(var(--tile-rose)) 42%, hsl(var(--card))); }
+  .bg-wash-marigold { background-color: color-mix(in srgb, hsl(var(--tile-marigold)) 34%, hsl(var(--card))); }
+  .bg-wash-lilac { background-color: color-mix(in srgb, hsl(var(--tile-lilac)) 50%, hsl(var(--card))); }
+  .bg-wash-leaf { background-color: color-mix(in srgb, hsl(var(--tile-leaf)) 40%, hsl(var(--card))); }
 
   /* See-through tile, only ever over a photograph. */
   .tile-glass {

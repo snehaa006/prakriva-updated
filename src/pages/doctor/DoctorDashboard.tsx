@@ -3,16 +3,17 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarPlus, Check } from "lucide-react";
+import { CalendarPlus, Check } from "@/components/ui/icons";
 import { toast } from "sonner";
 
-import { ArcGauge, ShareBar, WeekMeals } from "@/components/charts";
+import { Columns, WeekMeals } from "@/components/charts";
+import { WeekBoard } from "@/components/doctor/WeekBoard";
 import { PersonMark } from "@/components/doctor/PersonMark";
 import { Button } from "@/components/ui/button";
 import { ON_PHOTO } from "@/components/ui/page-header";
 import { HeroStats, PageHero } from "@/components/ui/page-hero";
 import { EmptyState, LoadingState } from "@/components/ui/state";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Quiet, Statement } from "@/components/ui/statement";
 import { Tile } from "@/components/ui/tile";
 import { useApp } from "@/context/AppContext";
 import { useCachedPageData } from "@/hooks/useCachedPageData";
@@ -29,9 +30,6 @@ import {
   type PracticeRequest,
 } from "@/services/practiceService";
 
-const RANGES = { today: 0, week: 6, month: 30 } as const;
-type Range = keyof typeof RANGES;
-
 /** Below this share of meals eaten over a week, a patient is worth a message. */
 const DRIFTING = 0.65;
 
@@ -40,13 +38,20 @@ const greeting = (hour = new Date().getHours()) =>
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+/** "Asha", "Asha and Ravi", "Asha, Ravi and 2 more". First names only. */
+const listNames = (names: string[]) => {
+  const first = names.map((n) => n.split(" ")[0]);
+  if (first.length <= 1) return first.join("");
+  if (first.length === 2) return first.join(" and ");
+  return `${first[0]}, ${first[1]} and ${first.length - 2} more`;
+};
+
 const DoctorDashboard = () => {
   const navigate = useNavigate();
   const { user, doctor } = useApp();
   const { doctorId, requests, patients, isFirstLoad, refresh } = usePracticeRequests();
   const { appointments } = useAppointments();
   const meals = usePracticeMeals(patients.map((p) => p.patientId));
-  const [range, setRange] = useState<Range>("week");
   const [answering, setAnswering] = useState(false);
 
   const { data: notices = [], refresh: refreshNotices } = useCachedPageData(
@@ -65,7 +70,6 @@ const DoctorDashboard = () => {
   const now = new Date().toTimeString().slice(0, 5);
   const seen = todays.filter((a) => a.status === "completed" || a.time.slice(0, 5) < now).length;
   const next = nextVisit(appointments);
-  const inRange = ahead.filter((a) => a.date <= addDays(today, RANGES[range]));
 
   const dates = lastNDates(7);
   const withMeals = patients.map((patient) => ({
@@ -207,65 +211,29 @@ const DoctorDashboard = () => {
           )}
         </Tile>
 
-        <Tile tone="rose" title="Plans followed" note="Meals eaten, last 7 days" className="md:col-span-3 xl:col-span-3">
-          <ArcGauge
-            value={average ?? 0}
-            label={average === null ? "No meals logged yet" : `${Math.round(average * 100)} per cent of planned meals eaten`}
-            className="mt-auto max-w-[12rem]"
-          >
-            <p className="text-title2 tabular-nums sm:text-figure-sm">{average === null ? "None" : `${Math.round(average * 100)}%`}</p>
-            <p className="mt-1 text-caption1">{plural(tracked.length, "patient")}</p>
-          </ArcGauge>
-        </Tile>
-
-        <Tile
-          tone="marigold"
-          title="Worth a message"
-          note={`Under ${Math.round(DRIFTING * 100)}% of meals`}
-          className="md:col-span-3 xl:col-span-4"
-        >
-          {drifting.length > 0 ? (
-            <ul className="mt-auto space-y-1">
-              {drifting.slice(0, 3).map(({ patient, week }) => (
-                <li key={patient.patientId}>
-                  <Link
-                    to={`/doctor/patients?patient=${patient.patientId}`}
-                    className="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-xl px-2 text-subhead font-semibold hover:bg-white/40"
-                  >
-                    <span className="truncate">{patient.patientName}</span>
-                    <span className="tabular-nums">{Math.round((week ?? 0) * 100)}%</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-auto text-title3 text-balance">
-              {tracked.length > 0 ? "Everyone is keeping up." : "No one has logged meals yet."}
-            </p>
-          )}
-        </Tile>
-
-        <Tile tone="lilac" title="Who you look after" to="/doctor/patients" className="col-span-full md:col-span-6 xl:col-span-5">
-          <p className="mt-auto">
-            <span className="text-figure tabular-nums">{patients.length}</span>
-            <span className="ml-2 text-title3">{patients.length === 1 ? "patient" : "patients"}</span>
-          </p>
-          <ShareBar
-            className="mt-0"
-            parts={[
-              { label: "Pregnancy", value: pregnant, text: String(pregnant), className: "bg-plum-700" },
-              { label: "PCOD / PCOS", value: pcosOnly, text: String(pcosOnly), className: "bg-primary" },
-              {
-                label: "General",
-                value: patients.length - pregnant - pcosOnly,
-                text: String(patients.length - pregnant - pcosOnly),
-                className: "bg-white",
-              },
+        <Tile title="How everyone is doing" to="/doctor/patients" className="col-span-full xl:col-span-7">
+          <Statement className="max-w-[24em]">
+            {average === null ? (
+              <Quiet>No one has logged meals yet. Their week shows up here when they do.</Quiet>
+            ) : (
+              <>
+                {Math.round(average * 100)}% <Quiet>of planned meals were eaten this week.</Quiet>{" "}
+                {drifting.length === 0 ? "Everyone is keeping up." : `${listNames(drifting.map((d) => d.patient.patientName))} could use a message.`}
+              </>
+            )}
+          </Statement>
+          <Columns
+            items={[
+              { label: "Pregnancy", value: pregnant },
+              { label: "PCOD / PCOS", value: pcosOnly },
+              { label: "General", value: patients.length - pregnant - pcosOnly },
             ]}
           />
         </Tile>
 
-        <Tile title="Patients this week" note="A block for each meal, filled when eaten" className="col-span-full xl:col-span-7">
+        <WeekBoard appointments={ahead} from={today} className="col-span-full" />
+
+        <Tile title="Patients this week" note="Meals eaten each day, last seven days" className="col-span-full xl:col-span-8">
           {withMeals.length === 0 ? (
             <EmptyState
               title="No patients yet"
@@ -300,50 +268,12 @@ const DoctorDashboard = () => {
           )}
         </Tile>
 
-        <div className="col-span-full grid content-start gap-stack md:grid-cols-2 xl:col-span-5 xl:grid-cols-1">
           <Tile
-            title="Coming up"
-            aside={
-              <Tabs value={range} onValueChange={(value) => setRange(value as Range)}>
-                <TabsList className="min-h-0 bg-secondary">
-                  <TabsTrigger value="today" className="px-3 py-1.5">Today</TabsTrigger>
-                  <TabsTrigger value="week" className="px-3 py-1.5">Week</TabsTrigger>
-                  <TabsTrigger value="month" className="px-3 py-1.5">Month</TabsTrigger>
-                </TabsList>
-              </Tabs>
-            }
-          >
-            {inRange.length === 0 ? (
-              <p className="py-6 text-subhead text-foreground-secondary">Nothing booked in this window.</p>
-            ) : (
-              <ul className="space-y-1">
-                {inRange.slice(0, 5).map((visit) => (
-                  <li key={visit.id} className="flex items-center gap-4 py-1.5">
-                    <span className="w-[5.5rem] shrink-0 rounded-xl bg-secondary px-3 py-2 text-center">
-                      <span className="block text-footnote font-bold tabular-nums">{formatTime(visit.time)}</span>
-                      <span className="block text-caption2 text-foreground-secondary">{describeDay(visit.date, today)}</span>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-headline">{visit.patientName}</span>
-                      <span className="block truncate text-caption1 text-foreground-secondary">
-                        {TYPE_LABELS[visit.type]}, {MODE_LABELS[visit.mode].toLowerCase()}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Button variant="secondary" className="mt-auto" onClick={() => navigate("/doctor/appointments")}>
-              Open the calendar
-            </Button>
-          </Tile>
-
-          <Tile
-            tone="leaf"
+            className="col-span-full xl:col-span-4"
             title="What's new"
             aside={
               unread.length > 0 && (
-                <Button size="sm" variant="ghost" className="-mr-2 -mt-1.5 text-foreground hover:bg-white/40" onClick={readAll}>
+                <Button size="sm" variant="ghost" className="-mr-2 -mt-1.5 text-foreground" onClick={readAll}>
                   Mark all read
                 </Button>
               )
@@ -370,7 +300,6 @@ const DoctorDashboard = () => {
               </ul>
             )}
           </Tile>
-        </div>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@
 // named once at the end instead of filling the page with "Not specified".
 
 import * as React from "react";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "@/components/ui/icons";
 
 import { PersonMark } from "@/components/doctor/PersonMark";
 import { GENERAL_TRACK_LABEL, HEALTH_TRACK_LABELS } from "@/lib/healthTrack";
@@ -34,10 +34,10 @@ function Chips({ title, values, tone }: { title: string; values: string[]; tone:
   );
 }
 
-function Reading({ label, value, tone }: { label: string; value: React.ReactNode; tone: string }) {
+function Reading({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className={`flex min-w-0 flex-col-reverse justify-end rounded-2xl px-4 py-3 text-foreground ${tone}`}>
-      <dt className="text-caption1">{label}</dt>
+    <div className="flex min-w-0 flex-col-reverse justify-end border-t-2 border-foreground/10 pt-2.5">
+      <dt className="mt-0.5 text-footnote text-foreground-secondary">{label}</dt>
       <dd className="truncate text-title2 tabular-nums">{value}</dd>
     </div>
   );
@@ -49,25 +49,25 @@ export function PatientRecord({ request, actions }: { request: PracticeRequest; 
   const age = ageFromDob(a.dob) ?? record.age ?? null;
   const week = tracks.includes("pregnancy") ? gestationalWeekFromDueDate(a.dueDate) : null;
 
-  const readings: [string, React.ReactNode, string][] = [];
-  if (age !== null) readings.push(["Age", age, "bg-secondary"]);
-  if (week) readings.push(["Weeks pregnant", week, "bg-tile-lilac"]);
-  if (a.primaryDosha) readings.push(["Dosha", sentence(a.primaryDosha), "bg-tile-leaf"]);
-  if (a.weightKg) readings.push(["Weight", `${a.weightKg} kg`, "bg-secondary"]);
-  if (a.heightCm) readings.push(["Height", `${a.heightCm} cm`, "bg-secondary"]);
-  if (record.bloodGroup) readings.push(["Blood group", record.bloodGroup, "bg-secondary"]);
-  if (a.energyLevels) readings.push(["Energy", `${a.energyLevels} / 5`, "bg-tile-marigold"]);
-  if (a.stressLevels) readings.push(["Stress", `${a.stressLevels} / 5`, "bg-tile-marigold"]);
-  if (a.sleepDuration) readings.push(["Sleep", /^\d+(\.\d+)?$/.test(String(a.sleepDuration)) ? `${a.sleepDuration}h` : a.sleepDuration, "bg-tile-lilac"]);
-  if (a.waterIntake) readings.push(["Water a day", `${a.waterIntake} L`, "bg-tile-lilac"]);
+  const readings: [string, React.ReactNode][] = [];
+  if (age !== null) readings.push(["Age", age]);
+  if (week) readings.push(["Weeks pregnant", week]);
+  if (a.primaryDosha) readings.push(["Dosha", sentence(a.primaryDosha)]);
+  if (a.weightKg) readings.push(["Weight", `${a.weightKg} kg`]);
+  if (a.heightCm) readings.push(["Height", `${a.heightCm} cm`]);
+  if (record.bloodGroup) readings.push(["Blood group", record.bloodGroup]);
+  if (a.energyLevels) readings.push(["Energy", `${a.energyLevels} / 5`]);
+  if (a.stressLevels) readings.push(["Stress", `${a.stressLevels} / 5`]);
+  if (a.sleepDuration) readings.push(["Sleep", /^\d+(\.\d+)?$/.test(String(a.sleepDuration)) ? `${a.sleepDuration}h` : a.sleepDuration]);
+  if (a.waterIntake) readings.push(["Water a day", `${a.waterIntake} L`]);
 
   const chips: [string, string[], string][] = [
     ["Allergies", list(record.allergies), "bg-tile-marigold"],
-    ["Conditions", list(a.currentConditions?.length ? a.currentConditions : record.medicalHistory), "bg-tile-rose"],
-    ["Medicine", list(record.currentMedications?.length ? record.currentMedications : a.medications), "bg-tile-lilac"],
+    ["Conditions", list(a.currentConditions?.length ? a.currentConditions : record.medicalHistory), "bg-secondary"],
+    ["Medicine", list(record.currentMedications?.length ? record.currentMedications : a.medications), "bg-secondary"],
     ["Digestion", list(a.digestionIssues), "bg-secondary"],
     ["In the family", list(a.familyHistory), "bg-secondary"],
-    ["Goals", list(a.healthGoals), "bg-tile-leaf"],
+    ["Goals", list(a.healthGoals), "bg-secondary"],
     ["Cravings", list(a.cravings), "bg-secondary"],
   ];
 
@@ -131,9 +131,9 @@ export function PatientRecord({ request, actions }: { request: PracticeRequest; 
       {actions}
 
       {readings.length > 0 && (
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-4">
-          {readings.map(([label, value, tone]) => (
-            <Reading key={label} label={label} value={value} tone={tone} />
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-4">
+          {readings.map(([label, value]) => (
+            <Reading key={label} label={label} value={value} />
           ))}
         </dl>
       )}

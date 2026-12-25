@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { BadgeCheck, MapPin, Phone, Search, Star } from "lucide-react";
+import { BadgeCheck, MapPin, Phone, Search, Star } from "@/components/ui/icons";
 
 import { AskDoctor } from "@/components/patient/consult/AskDoctor";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";

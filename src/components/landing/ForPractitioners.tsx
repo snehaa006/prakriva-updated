@@ -17,6 +17,7 @@ export function ForPractitioners() {
   return (
     <PageHero
       size="display"
+      flip
       titleAs="h2"
       context="For practitioners"
       title="Everyone you look after, on one screen"
@@ -42,7 +43,7 @@ export function ForPractitioners() {
         actions: (
           <>
             <Button asChild className={ON_PHOTO.solid}>
-              <Link to="/auth/doctor">Join as a practitioner</Link>
+              <Link to="/auth/doctor?mode=signup">Join as a practitioner</Link>
             </Button>
             <Button asChild variant="outline" className={ON_PHOTO.ghost}>
               <Link to="/auth/doctor">Sign in</Link>

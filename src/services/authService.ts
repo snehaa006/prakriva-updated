@@ -220,6 +220,30 @@ export const signUpUser = async ({
   return { userId, hasSession, patientCode: patientRow?.patient_code ?? null };
 };
 
+/**
+ * Email a link that opens `/auth/reset`. Supabase answers the same way whether
+ * or not the address has an account, so the screen must not claim either.
+ * `<site>/auth/reset` has to be in the project's allowed redirect URLs.
+ */
+export const requestPasswordReset = async (email: string): Promise<void> => {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/auth/reset`,
+  });
+  if (error) throw error;
+};
+
+/** Whether someone is signed in, which a good reset link makes true. Waits for the link in the URL to be read. */
+export const hasSession = async (): Promise<boolean> => {
+  const { data } = await supabase.auth.getSession();
+  return Boolean(data.session);
+};
+
+/** Change the signed-in account's password. */
+export const setNewPassword = async (password: string): Promise<void> => {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+};
+
 /** Sign in an existing account. Returns the auth user id. */
 export const signInUser = async (email: string, password: string): Promise<string | null> => {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });

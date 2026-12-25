@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { TrackedMeal } from "@/lib/dietPlan";
-import { clock, describeDays, dueNow, EVERY_DAY, itemsToday, minutesOf, untilText, type Reminder } from "@/lib/reminders";
+import { clock, dayProgress, describeDays, dueNow, EVERY_DAY, itemsToday, minutesOf, untilText, type Reminder } from "@/lib/reminders";
 
 // A Monday, 10:05 in the morning.
 const NOW = new Date(2026, 11, 21, 10, 5);
@@ -87,5 +87,18 @@ describe("dueNow", () => {
   it("stays quiet about a meal already eaten", () => {
     const eaten = itemsToday({ reminders: [], meals: [meal({ time: "10:00 AM", status: "eaten" })], now: NOW });
     expect(dueNow(eaten, new Set(), NOW)).toHaveLength(0);
+  });
+});
+
+describe("dayProgress", () => {
+  const items = [{ at: 480 }, { at: 600 }, { at: 600 }, { at: 720 }];
+  it("runs from before the first item to past the last", () => {
+    expect(dayProgress([], 500)).toBe(-0.5);
+    expect(dayProgress(items, 400)).toBe(-0.5);
+    expect(dayProgress(items, 480)).toBe(0);
+    expect(dayProgress(items, 540)).toBe(0.5);
+    expect(dayProgress(items, 600)).toBe(2);
+    expect(dayProgress(items, 660)).toBe(2.5);
+    expect(dayProgress(items, 1000)).toBe(3.5);
   });
 });

@@ -22,7 +22,7 @@ import {
   FileText,
   Clock,
   CheckCircle
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { v4 as uuidv4 } from "uuid";
 
 interface TeamMember {

@@ -3,7 +3,7 @@
 // ends at a retailer's own product page.
 
 import { useMemo, useState } from "react";
-import { Search, X, Zap } from "lucide-react";
+import { Search, X, Zap } from "@/components/ui/icons";
 
 import { CATEGORY_ICONS } from "@/components/shop/categoryIcons";
 import { FeaturedProduct, ProductCard } from "@/components/shop/ProductCard";

@@ -3,7 +3,7 @@
 // this person's own average and never against a textbook 28 days.
 
 import { useState } from "react";
-import { CloudOff, Pencil, Plus, Trash2 } from "lucide-react";
+import { CloudOff, Pencil, Plus, Trash2 } from "@/components/ui/icons";
 
 import { CapsuleChart, TrendLine } from "@/components/charts";
 import { MissedMonthForm, PeriodForm, WeightForm } from "@/components/patient/cycle/CycleForms";
@@ -181,7 +181,7 @@ const PeriodTracker = () => {
         )}
 
         <Tile
-          tone="leaf"
+
           title="Weight"
           aside={
             <Button size="sm" variant="outline" className="border-transparent bg-white/60 hover:bg-white" onClick={() => setOpen({ form: "weight" })}>
@@ -229,7 +229,7 @@ const PeriodTracker = () => {
 
         {t.symptoms.length > 0 && (
           <Tile
-            tone="rose"
+
             title="How they tend to feel"
             note={`Out of ${plural(t.periods.length, "period")}`}
             className={cn("col-span-full", flags.length > 0 ? "xl:col-span-5" : "xl:col-span-12")}

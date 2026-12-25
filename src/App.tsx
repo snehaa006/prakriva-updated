@@ -8,6 +8,7 @@ import { FoodProvider } from "@/context/FoodContext";
 
 import Landing from "./pages/Landing";
 import Login from "./pages/auth/Login";
+import ResetPassword from "./pages/auth/ResetPassword";
 import DoctorLayout from "./components/layout/DoctorLayout";
 import PatientLayout from "./components/layout/PatientLayout";
 import DoctorDashboard from "./pages/doctor/DoctorDashboard";
@@ -152,6 +153,7 @@ const AuthRedirect = () => {
 const AppRoutes = () => (
   <Routes>
     <Route path="/" element={<Landing />} />
+    <Route path="/auth/reset" element={<ResetPassword />} />
     <Route path="/auth/:role" element={<Login />} />
     <Route path="/redirect" element={<AuthRedirect />} />
 

@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { CalendarPlus, Check, Loader2, Search, X } from "lucide-react";
+import { CalendarPlus, Check, Loader2, Search, X } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { PatientRecord } from "@/components/doctor/PatientRecord";
@@ -224,10 +224,10 @@ const ConsultationRequests = () => {
                       aria-pressed={selected}
                       className={cn(
                         "press flex h-full w-full items-start gap-3.5 rounded-3xl bg-card p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        selected && "xl:bg-tile-rose",
+                        selected && "xl:ring-2 xl:ring-foreground",
                       )}
                     >
-                      <PersonMark name={request.patientName} tracks={request.tracks} className={selected ? "xl:bg-card" : undefined} />
+                      <PersonMark name={request.patientName} tracks={request.tracks} />
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center justify-between gap-2">
                           <span className="truncate text-headline">{request.patientName}</span>

@@ -6,7 +6,7 @@
 // from the parts that can.
 
 import { useState } from "react";
-import { Clock, IndianRupee, Loader2, MapPin, Pencil, Phone, ShieldCheck, Star } from "lucide-react";
+import { Clock, IndianRupee, Loader2, MapPin, Pencil, Phone, ShieldCheck, Star } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { ProfilePhoto } from "@/components/ProfilePhoto";
@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { ON_PHOTO } from "@/components/ui/page-header";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Textarea } from "@/components/ui/textarea";
-import { Figure, Tile } from "@/components/ui/tile";
+import { Tile } from "@/components/ui/tile";
 import { useAuthUserId } from "@/hooks/useAuthUserId";
 import { useCachedPageData } from "@/hooks/useCachedPageData";
 import { MODE_LABELS, toMode, type AppointmentMode } from "@/lib/appointments";
@@ -152,7 +152,7 @@ function EditProfile({ doctor, onClose, onSaved }: { doctor: Doctor; onClose: ()
 const Detail = ({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value?: string }) => (
   <li className="flex gap-3.5">
     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary">
-      <Icon aria-hidden className="h-5 w-5" strokeWidth={1.8} />
+      <Icon aria-hidden className="h-5 w-5" />
     </span>
     <span className="min-w-0">
       <span className="block text-footnote text-foreground-secondary">{label}</span>
@@ -214,20 +214,21 @@ const DoctorProfile = () => {
       </section>
 
       <div className="bento">
-        <Tile tone="marigold" title="Rating" className="xl:col-span-3 md:col-span-3">
-          <Figure
-            value={doctor.totalReviews > 0 ? doctor.rating.toFixed(1) : "New"}
-            caption={doctor.totalReviews > 0 ? `From ${doctor.totalReviews} reviews` : "No reviews yet"}
-          />
-        </Tile>
-        <Tile tone="rose" title="Consultations" className="md:col-span-3 xl:col-span-3">
-          <Figure value={doctor.totalConsultations.toLocaleString("en-IN")} caption="Since you joined" />
-        </Tile>
-        <Tile tone="lilac" title="Experience" className="md:col-span-3 xl:col-span-3">
-          <Figure value={doctor.yearsOfExperience} unit="years" />
-        </Tile>
-        <Tile tone="leaf" title="Fee" className="md:col-span-3 xl:col-span-3">
-          <Figure value={doctor.consultationFee ? `₹${doctor.consultationFee}` : "Not set"} caption="A consultation" />
+        <Tile className="col-span-full">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+            {[
+              ["Rating", doctor.totalReviews > 0 ? doctor.rating.toFixed(1) : "New", doctor.totalReviews > 0 ? `from ${doctor.totalReviews} reviews` : "no reviews yet"],
+              ["Consultations", doctor.totalConsultations.toLocaleString("en-IN"), "since you joined"],
+              ["Experience", doctor.yearsOfExperience, "years in practice"],
+              ["Fee", doctor.consultationFee ? `₹${doctor.consultationFee}` : "Not set", "a consultation"],
+            ].map(([label, value, more]) => (
+              <div key={label} className="border-foreground/10 lg:border-l-2 lg:pl-7 lg:first:border-l-0 lg:first:pl-0">
+                <dt className="text-headline">{label}</dt>
+                <dd className="mt-6 text-figure tabular-nums">{value}</dd>
+                <dd className="mt-1.5 text-footnote text-foreground-secondary">{more}</dd>
+              </div>
+            ))}
+          </dl>
         </Tile>
 
         <Tile title="About you" className="col-span-full xl:col-span-7">

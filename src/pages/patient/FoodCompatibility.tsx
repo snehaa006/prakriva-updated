@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Plus, Search } from "lucide-react";
+import { Loader2, Plus, Search } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { PlatePicture } from "@/components/patient/pairing/PlatePicture";

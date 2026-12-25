@@ -3,7 +3,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { BookOpen, CalendarPlus, ChefHat, LineChart, Search } from "lucide-react";
+import { BookOpen, CalendarPlus, ChefHat, LineChart, Search } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { WeekMeals } from "@/components/charts";
@@ -150,11 +150,11 @@ const Patients = () => {
                       aria-pressed={selected}
                       className={cn(
                         "press flex h-full w-full flex-col gap-4 rounded-3xl bg-card p-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                        selected && "xl:bg-tile-rose",
+                        selected && "xl:ring-2 xl:ring-foreground",
                       )}
                     >
                       <span className="flex w-full items-center gap-3.5">
-                        <PersonMark name={patient.patientName} tracks={patient.tracks} className={selected ? "xl:bg-card" : undefined} />
+                        <PersonMark name={patient.patientName} tracks={patient.tracks} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-headline">{patient.patientName}</span>
                           <span className="block truncate text-footnote text-foreground-secondary">

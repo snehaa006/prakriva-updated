@@ -15,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Camera, Check, FileUp, Loader2, X } from "lucide-react";
+import { Camera, Check, FileUp, Loader2, X } from "@/components/ui/icons";
 import {
   AnalysisUnavailableError,
   extractReport,

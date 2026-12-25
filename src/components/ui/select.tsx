@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { computePosition, autoUpdate, offset, flip, shift, type Placement } from "@floating-ui/dom";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Check, ChevronDown, ChevronUp } from "@/components/ui/icons";
 
 import { cn } from "@/lib/utils";
 import { floatingSurfaceMotion } from "@/lib/motion";

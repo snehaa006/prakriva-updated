@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Leaf, Sun, Droplets, Moon } from "lucide-react";
+import { Leaf, Sun, Droplets, Moon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 
 interface AyurvedicTipProps {

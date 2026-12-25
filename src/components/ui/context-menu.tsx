@@ -9,7 +9,7 @@ import {
   type Placement,
   type VirtualElement,
 } from "@floating-ui/dom";
-import { Check, ChevronRight, Circle } from "lucide-react";
+import { Check, ChevronRight, Circle } from "@/components/ui/icons";
 
 import { cn } from "@/lib/utils";
 import { floatingSurfaceMotion } from "@/lib/motion";

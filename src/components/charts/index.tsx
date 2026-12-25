@@ -5,11 +5,13 @@
 //   ArcGauge      how far along a target one number is
 //   CapsuleChart  a value per day: sleep, water, minutes
 //   WeekMeals     seven days of meals eaten out of meals planned
+//   Ruler         where you are along a long count: weeks of pregnancy
+//   Columns       a few numbers side by side, under a hairline
 //   TrendLine     a measurement drifting over time: weight, cycle length
 //   ShareBar      parts of a whole: macros, doshas, outcomes
 //
-// They paint in `currentColor`, so one drawing sits correctly on any tile. Set
-// the ink with a text colour on the chart. Every one has a text equivalent.
+// They paint in `currentColor` and the tile's `--bar` and `--track`, so one
+// drawing sits correctly on any tile. Every one has a text equivalent.
 
 import * as React from "react";
 
@@ -96,12 +98,12 @@ export function CapsuleChart({ data, max, target, highlight = data.length - 1, s
           <div
             key={i}
             title={d.value === null ? `${d.label}: nothing logged` : `${d.label}: ${d.text ?? d.value}`}
-            className="relative mx-auto max-w-16 flex-1 overflow-hidden rounded-full"
+            className="relative flex-1 overflow-hidden rounded-lg"
             style={{ backgroundColor: "var(--track, hsl(var(--secondary)))" }}
           >
             <span
               className={cn(
-                "absolute inset-x-0 bottom-0 min-h-[0.4rem] rounded-full transition-[height] duration-sweep ease-ios",
+                "absolute inset-x-0 bottom-0 min-h-1.5 rounded-lg transition-[height] duration-sweep ease-ios",
                 i === highlight ? "bg-current" : "bg-[var(--bar,hsl(var(--primary)))]",
               )}
               style={{ height: `${clamp01((d.value ?? 0) / top) * 100}%` }}
@@ -112,7 +114,7 @@ export function CapsuleChart({ data, max, target, highlight = data.length - 1, s
       </div>
       <figcaption className="mt-2 flex gap-1.5 text-center text-caption1 sm:gap-2">
         {data.map((d, i) => (
-          <span key={i} className={cn("mx-auto min-w-0 max-w-16 flex-1 truncate", i === highlight ? "font-bold" : "opacity-75")}>
+          <span key={i} className={cn("min-w-0 flex-1 truncate", i === highlight ? "font-bold" : "opacity-75")}>
             {showValues && d.value !== null && (
               <span aria-hidden className="block text-footnote font-bold tabular-nums">
                 {d.value}
@@ -138,38 +140,88 @@ export interface WeekMealsProps {
 /** Seven days, a stacked bar each: one block per planned meal, filled when eaten. */
 export function WeekMeals({ days, highlight = days.length - 1, compact = false, className }: WeekMealsProps) {
   return (
-    <ol className={cn("mt-auto flex justify-between gap-1.5 sm:gap-2", className)}>
-      {days.map((day, i) => (
-        <li key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-caption1">
-          <span
-            aria-hidden
-            className={cn("flex w-full max-w-[2.5rem] flex-col-reverse gap-[3px]", compact ? "h-8" : "h-20")}
-          >
-            {day.planned > 0 ? (
-              Array.from({ length: day.planned }, (_, k) => (
+    <ol className={cn("flex", compact ? "gap-1.5" : "mt-auto flex-1 gap-1.5 sm:gap-2.5", className)}>
+      {days.map((day, i) => {
+        return (
+          <li key={i} className="flex min-w-0 flex-1 flex-col text-caption1">
+            <span aria-hidden className={cn("flex flex-col-reverse", compact ? "h-8 gap-[2px]" : "min-h-32 flex-1 gap-1")}>
+              {Array.from({ length: Math.max(1, day.planned) }, (_, k) => (
                 <span
                   key={k}
                   className={cn(
-                    "min-h-0 flex-1 rounded-[4px] transition-colors duration-quick",
-                    k < day.done ? "bg-[var(--bar,hsl(var(--primary)))]" : "bg-[hsl(var(--foreground)/0.1)]",
+                    "min-h-0 flex-1 transition-colors duration-quick",
+                    compact ? "rounded-[3px]" : "rounded-md",
+                    k >= day.done ? "bg-[var(--track,hsl(var(--secondary)))]" : i === highlight ? "bg-current" : "bg-[var(--bar,hsl(var(--primary)))]",
                   )}
                 />
-              ))
-            ) : (
-              <span className="mt-auto h-1 rounded-full bg-[hsl(var(--foreground)/0.12)]" />
-            )}
-          </span>
-          <span className={cn(i === highlight ? "font-bold" : "opacity-75", compact && "sr-only sm:not-sr-only")}>
-            {day.label}
-            <span className="sr-only">
-              : {day.planned > 0 ? `${day.done} of ${day.planned} meals` : "no plan"}
+              ))}
             </span>
-          </span>
-        </li>
-      ))}
+            <span className={cn("mt-2 flex items-baseline justify-between gap-1", compact && "sr-only", i === highlight && "font-bold")}>
+              <span className={cn(i !== highlight && "opacity-75")}>
+                {day.label}
+                <span className="sr-only">: {day.planned > 0 ? `${day.done} of ${day.planned} meals` : "no plan"}</span>
+              </span>
+              {day.planned > 0 && (
+                <span aria-hidden className="hidden tabular-nums sm:inline">
+                  {day.done}/{day.planned}
+                </span>
+              )}
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
+
+export interface RulerProps {
+  total: number;
+  /** How many are behind you. The last of them is the tall one. */
+  done: number;
+  /** Names under the ruler, spread along it: trimesters, say. */
+  parts?: string[];
+  className?: string;
+}
+
+/** A fine scale, one line for each week. */
+export function Ruler({ total, done, parts, className }: RulerProps) {
+  return (
+    <div className={className} aria-hidden>
+      <div className="flex h-12 items-end justify-between">
+        {Array.from({ length: total }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "w-[2px] rounded-full bg-current",
+              i === done - 1 ? "h-full w-[3px] bg-primary" : i < done ? "h-1/2" : "h-1/2 opacity-35",
+            )}
+          />
+        ))}
+      </div>
+      {parts && (
+        <div className="mt-2 flex text-caption1 opacity-85">
+          {parts.map((part) => (
+            <span key={part} className="flex-1">
+              {part}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Two to four numbers side by side, set like the readings at the foot of a hero. */
+export const Columns = ({ items, className }: { items: { label: string; value: React.ReactNode }[]; className?: string }) => (
+  <dl className={cn("mt-auto grid gap-4", className)} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+    {items.map((item) => (
+      <div key={item.label} className="flex min-w-0 flex-col-reverse justify-end border-t-2 border-[hsl(var(--foreground)/0.12)] pt-3">
+        <dt className="mt-1 text-footnote text-foreground-secondary">{item.label}</dt>
+        <dd className="text-figure-sm tabular-nums">{item.value}</dd>
+      </div>
+    ))}
+  </dl>
+);
 
 export interface TrendLineProps {
   /** Oldest first. */

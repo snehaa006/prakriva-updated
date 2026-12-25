@@ -1,6 +1,8 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { PasswordInput } from "./PasswordInput";
+
 export interface AccountFormData {
   name: string;
   email: string;
@@ -69,10 +71,9 @@ const AccountFields = ({
 
       <div className="space-y-1.5">
         <Label htmlFor="password">{`Password${mark}`}</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete={isSignup ? "new-password" : "current-password"}
           value={values.password}
           onChange={onChange}
@@ -86,10 +87,9 @@ const AccountFields = ({
       {isSignup && (
         <div className="space-y-1.5">
           <Label htmlFor="confirmPassword">{`Confirm Password${mark}`}</Label>
-          <Input
+          <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
-            type="password"
             autoComplete="new-password"
             value={values.confirmPassword}
             onChange={onChange}

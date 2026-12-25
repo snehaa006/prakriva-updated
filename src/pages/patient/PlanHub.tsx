@@ -1,15 +1,14 @@
 // My plan: today's meals, making a new plan, how the week went, and the kitchen.
 //
-// Today's meals and an opened meal sit side by side, so logging a whole day is
-// a matter of working down the list. The tab lives in the URL, as does the
+// The hero names the day's meals. One is open under it at full width, with how it
+// felt beside it, and a row of times to move between them. The tab lives in the URL, as does the
 // open meal, so other pages can link straight to either.
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarDays, Check, ChevronRight, Plus, Refrigerator, Sparkles, TrendingUp, X } from "lucide-react";
+import { CalendarDays, Check, Plus, Refrigerator, Sparkles, TrendingUp, X } from "@/components/ui/icons";
 import { toast } from "sonner";
 
-import { ListDetail } from "@/components/layout/ListDetail";
 import { PantryPanel } from "@/components/patient/PantryPanel";
 import { PlanHero } from "@/components/patient/plan/PlanHero";
 import { MealDetail } from "@/components/patient/plan/MealDetail";
@@ -23,6 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tile } from "@/components/ui/tile";
 import { useApp } from "@/context/AppContext";
 import { useDietPlan } from "@/context/DietPlanContext";
+import { shortTime } from "@/lib/dayCopy";
 import { describePlanSource, slotFor, type TrackedMeal } from "@/lib/dietPlan";
 import { cn } from "@/lib/utils";
 
@@ -36,45 +36,35 @@ type HubTab = (typeof TABS)[number]["id"];
 
 const isHubTab = (value: string | null): value is HubTab => TABS.some((tab) => tab.id === value);
 
-const STATUS_WORD = { eaten: "Eaten", skipped: "Skipped", pending: "" } as const;
-
-function MealButton({ meal, selected, onSelect }: { meal: TrackedMeal; selected: boolean; onSelect: () => void }) {
-  const SlotIcon = slotFor(meal.type).icon;
+/** Which meal is open, picked by its time. The hero above already names them all. */
+function MealSwitch({ meals, shownId, onPick }: { meals: TrackedMeal[]; shownId?: string; onPick: (id: string) => void }) {
   return (
-    <li>
-      <button
-        onClick={onSelect}
-        aria-pressed={selected}
-        className={cn(
-          "press flex w-full items-center gap-3.5 rounded-2xl p-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          selected ? "bg-secondary" : "[@media(hover:hover)]:hover:bg-muted"
-        )}
-      >
-        <span
-          className={cn(
-            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full",
-            meal.status === "eaten" ? "bg-primary text-primary-foreground" : "bg-tile-rose"
-          )}
-        >
-          {meal.status === "eaten" ? (
-            <Check className="h-5 w-5" strokeWidth={2.5} />
-          ) : meal.status === "skipped" ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <SlotIcon className="h-5 w-5" />
-          )}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-caption1 text-foreground-secondary">
-            {meal.time}
-            {meal.status !== "pending" && `, ${STATUS_WORD[meal.status].toLowerCase()}`}
-          </span>
-          <span className="block text-headline">{meal.name}</span>
-          <span className="block text-footnote tabular-nums text-foreground-secondary">{meal.calories} kcal</span>
-        </span>
-        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-foreground-tertiary" />
-      </button>
-    </li>
+    <ul aria-label="Today's meals" className="-mx-1 flex gap-2 overflow-x-auto p-1 no-scrollbar lg:grid lg:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": meals.length } as React.CSSProperties}>
+      {meals.map((meal) => {
+        const on = meal.id === shownId;
+        const Icon = meal.status === "eaten" ? Check : meal.status === "skipped" ? X : slotFor(meal.type).icon;
+        return (
+          <li key={meal.id} className="shrink-0 lg:shrink">
+            <button
+              type="button"
+              aria-pressed={on}
+              aria-label={`${meal.name}, ${meal.time}${meal.status === "pending" ? "" : `, ${meal.status}`}`}
+              onClick={() => onPick(meal.id)}
+              className={cn(
+                "press flex h-14 w-full items-center gap-3 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                on ? "bg-night text-night-foreground" : "bg-card [@media(hover:hover)]:hover:bg-secondary",
+              )}
+            >
+              <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full", meal.status === "eaten" ? "bg-primary text-primary-foreground" : on ? "bg-white/15" : "bg-tile-rose")}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="text-subhead font-semibold">{slotFor(meal.type).label}</span>
+              <span className={cn("ml-auto pl-2 text-footnote tabular-nums", on ? "text-night-muted" : "text-foreground-secondary")}>{shortTime(meal.time)}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -101,71 +91,12 @@ const PlanHub = () => {
       ).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}`
     : "Pick a plan below to see today's meals";
 
-  const meals = (
-    <div className="grid gap-stack">
-      <Tile
-        title="Today's meals"
-        aside={<span className="text-footnote font-semibold tabular-nums">{todayStats.pending} left</span>}
-      >
-        {todaysMeals.length === 0 ? (
-          <EmptyState title="Nothing planned today" description="This plan has no meals for today. Pick another one below." />
-        ) : (
-          <ul className="-mx-3.5 -mb-2 space-y-1">
-            {todaysMeals.map((meal) => (
-              <MealButton
-                key={meal.id}
-                meal={meal}
-                selected={meal.id === shown?.id}
-                onSelect={() => setParams({ meal: meal.id }, { replace: true })}
-              />
-            ))}
-          </ul>
-        )}
-      </Tile>
-
-      <Tile
-        tone="lilac"
-        title="Your plans"
-        aside={
-          <Button size="sm" variant="ghost" className="-mr-2 -mt-1.5" onClick={() => setTab("create")}>
-            <Plus /> New
-          </Button>
-        }
-      >
-        <ul className="space-y-2">
-          {plans.map((plan) => {
-            const active = plan.id === activePlan?.id;
-            return (
-              <li key={plan.id}>
-                <button
-                  aria-pressed={active}
-                  onClick={() => {
-                    if (active) return;
-                    activatePlan(plan);
-                    setParams({}, { replace: true });
-                    toast.success("You're following this plan now.");
-                  }}
-                  className={cn(
-                    "press flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    active ? "bg-night text-night-foreground" : "bg-white/60 [@media(hover:hover)]:hover:bg-white/90"
-                  )}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-subhead font-semibold">{describePlanSource(plan)}</span>
-                    <span className="block text-footnote opacity-80">
-                      {plan.totalMeals} meals, from{" "}
-                      {new Date(plan.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-footnote font-semibold">{active ? "Following" : "Follow"}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </Tile>
-    </div>
-  );
+  const opened = useRef<HTMLDivElement>(null);
+  const openMeal = (id: string) => {
+    setParams({ meal: id }, { replace: true });
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    opened.current?.scrollIntoView?.({ behavior: still ? "auto" : "smooth", block: "start" });
+  };
 
   return (
     <div className="page">
@@ -201,28 +132,59 @@ const PlanHub = () => {
                 meals={todaysMeals}
                 stats={todayStats}
                 plan={planLine}
-                onOpen={(id) => setParams({ meal: id }, { replace: true })}
+                onOpen={openMeal}
               />
-              <ListDetail
-                list={meals}
-                open={Boolean(chosen)}
-                onClose={() => setParams({}, { replace: true })}
-                title={chosen?.name ?? "Meal"}
-                detail={
-                  shown ? (
-                    <MealDetail
-                      key={shown.id}
-                      meal={shown}
-                      patient={patient}
-                      onStatus={(status) => updateMealStatus(shown.id, status)}
-                      onRecipe={shown.recipeId ? () => recipe.open(shown.recipeId) : undefined}
-                      recipeLoading={recipe.loading}
-                    />
-                  ) : (
-                    <EmptyState title="No meal to show" description="Pick a plan with meals for today." />
-                  )
+              {shown && (
+                <div ref={opened} className="grid scroll-mt-20 gap-stack">
+                  <MealSwitch meals={todaysMeals} shownId={shown.id} onPick={(meal) => setParams({ meal }, { replace: true })} />
+                  <MealDetail
+                    key={shown.id}
+                    meal={shown}
+                    patient={patient}
+                    onStatus={(status) => updateMealStatus(shown.id, status)}
+                    onRecipe={shown.recipeId ? () => recipe.open(shown.recipeId) : undefined}
+                    recipeLoading={recipe.loading}
+                  />
+                </div>
+              )}
+              <Tile
+                title="Your plans"
+                note={todaysMeals.length === 0 ? "The one you follow has no meals for today. Pick another." : undefined}
+                aside={
+                  <Button size="sm" variant="secondary" onClick={() => setTab("create")}>
+                    <Plus /> New plan
+                  </Button>
                 }
-              />
+              >
+                <ul className="divide-y divide-border">
+                  {plans.map((plan) => {
+                    const active = plan.id === activePlan?.id;
+                    return (
+                      <li key={plan.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-4 first:pt-1 last:pb-0">
+                        <span className="min-w-0 flex-1 basis-52 text-headline">{describePlanSource(plan)}</span>
+                        <span className="text-subhead text-foreground-secondary sm:basis-32">{plan.totalMeals} meals</span>
+                        <span className="text-subhead text-foreground-secondary sm:basis-44">
+                          Since {new Date(plan.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}
+                        </span>
+                        <Button
+                          size="sm"
+                          variant={active ? "ghost" : "secondary"}
+                          aria-pressed={active}
+                          className={cn("min-w-28", active && "pointer-events-none text-primary")}
+                          onClick={() => {
+                            if (active) return;
+                            activatePlan(plan);
+                            setParams({}, { replace: true });
+                            toast.success("You're following this plan now.");
+                          }}
+                        >
+                          {active && <Check />} {active ? "Following" : "Follow"}
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Tile>
             </div>
           )}
         </TabsContent>

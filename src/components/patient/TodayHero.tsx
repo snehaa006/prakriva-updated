@@ -1,7 +1,7 @@
 // The top of Today: how many of the day's meals are eaten, the one to eat
 // next, and the whole day along the bottom. Tapping a meal there ticks it off.
 
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 
 import { DayMeals } from "@/components/patient/DayMeals";
 import { Button } from "@/components/ui/button";

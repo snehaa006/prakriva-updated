@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Camera, ImageUp, X } from "lucide-react";
+import { Camera, ImageUp, X } from "@/components/ui/icons";
 
 import { FaceMap } from "@/components/patient/cycle/FaceMap";
 import { Button } from "@/components/ui/button";

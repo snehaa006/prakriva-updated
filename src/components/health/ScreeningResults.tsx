@@ -2,7 +2,7 @@
 // doctor's Patient analysis.
 
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown } from "@/components/ui/icons";
 
 import { HeroTrack, PageHero } from "@/components/ui/page-hero";
 import { Tile } from "@/components/ui/tile";
@@ -58,7 +58,7 @@ const RISK_ORDER: Record<RiskLevel, number> = { high: 0, moderate: 1, low: 2 };
 
 /** The level is always written out too, so colour is never the only cue. */
 const TONE: Record<Exclude<RiskLevel, "low">, string> = {
-  moderate: "bg-tile-marigold [--track:rgb(255_255_255/.6)] [--fill:hsl(var(--night))]",
+  moderate: "bg-wash-marigold [--track:hsl(var(--card)/.8)] [--fill:hsl(var(--mark-marigold))]",
   high: "bg-red-700 text-white [--track:rgb(255_255_255/.25)] [--fill:#fff]",
 };
 

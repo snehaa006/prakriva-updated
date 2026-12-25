@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import { Leaf } from "lucide-react";
+import { Leaf } from "@/components/ui/icons";
 
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,7 @@ export const EmptyState = ({
   >
     {art ?? (
       <span aria-hidden className="grid h-16 w-16 place-items-center rounded-full bg-secondary text-primary">
-        <Leaf className="h-7 w-7" strokeWidth={1.6} />
+        <Leaf className="h-7 w-7" />
       </span>
     )}
     <div className="max-w-sm space-y-1">
