@@ -2287,7 +2287,8 @@ Long-running work no longer disappears on a page refresh:
 - A tab left open across a release reloads once if a page file has gone
   (`vite:preloadError` in `src/main.tsx`).
 - `vercel.json` lets browsers keep photos and logos for a week. Give a replaced
-  photo a new file name if it must show at once.
+  photo a new file name if it must show at once. Vercel refuses the whole
+  deployment if a header rule has the wrong shape, so a test checks the file.
 
 ### Page loads (why tabs no longer flash a spinner)
 
