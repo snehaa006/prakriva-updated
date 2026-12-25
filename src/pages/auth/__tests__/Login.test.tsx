@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { I18nProvider } from "@/context/I18nContext";
 import { createSupabaseMock } from "@/test/supabaseMock";
 
 const mock = vi.hoisted(() => ({
@@ -39,14 +40,16 @@ let supabaseMock: ReturnType<typeof createSupabaseMock>;
 
 const renderLogin = (role: "doctor" | "patient") =>
   render(
-    <MemoryRouter
-      initialEntries={[`/auth/${role}`]}
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-    >
-      <Routes>
-        <Route path="/auth/:role" element={<Login />} />
-      </Routes>
-    </MemoryRouter>
+    <I18nProvider>
+      <MemoryRouter
+        initialEntries={[`/auth/${role}`]}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <Routes>
+          <Route path="/auth/:role" element={<Login />} />
+        </Routes>
+      </MemoryRouter>
+    </I18nProvider>
   );
 
 /** Flip the form from sign-in into sign-up mode. */

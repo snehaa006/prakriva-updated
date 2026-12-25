@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Home, ShoppingCart, Refrigerator, Search, Check } from "lucide-react";
+import { Home, ShoppingCart, Refrigerator, Search, Check } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { PatientPicker } from "@/components/patients/PatientPicker";
 import { fetchPantryItems, type PantryItem } from "@/services/pantryService";

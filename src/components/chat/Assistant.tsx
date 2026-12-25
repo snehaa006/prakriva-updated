@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, Check, ChevronRight, Copy, Maximize2, Minimize2, SquarePen, X } from "lucide-react";
+import { ArrowUp, Check, ChevronRight, Copy, Maximize2, Minimize2, SquarePen, X } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { buildFollowUps, buildLeadUps, buildProactiveCues, nextUnseenCue, type CueSuggestion } from "@/lib/assistantCues";

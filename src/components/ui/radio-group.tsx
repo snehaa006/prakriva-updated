@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Circle } from "lucide-react";
+import { Circle } from "@/components/ui/icons";
 
 import { cn } from "@/lib/utils";
 

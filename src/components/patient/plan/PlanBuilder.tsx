@@ -1,7 +1,7 @@
 // Make a day of meals: a few choices on the left, the day on the right.
 
 import { useEffect, useState } from "react";
-import { Loader2, RefreshCw, Save, Sparkles, X } from "lucide-react";
+import { Loader2, RefreshCw, Save, Sparkles, X } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";

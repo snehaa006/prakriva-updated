@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { Copy } from "lucide-react";
+import { Copy } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { QuestionFields } from "@/components/patient/profile/QuestionFields";
@@ -22,9 +22,9 @@ import { fetchProfile, saveAnswers } from "@/services/profileService";
 const LOOK: Record<ProfileSection["id"], { tone: TileTone; span: string }> = {
   about: { tone: "white", span: "xl:col-span-7" },
   food: { tone: "rose", span: "xl:col-span-5" },
-  body: { tone: "lilac", span: "xl:col-span-4" },
-  nature: { tone: "leaf", span: "xl:col-span-4" },
-  family: { tone: "marigold", span: "xl:col-span-4" },
+  body: { tone: "white", span: "xl:col-span-4" },
+  nature: { tone: "white", span: "xl:col-span-4" },
+  family: { tone: "white", span: "xl:col-span-4" },
   notes: { tone: "white", span: "xl:col-span-12" },
 };
 const ORDER: ProfileSection["id"][] = ["about", "food", "body", "nature", "family", "notes"];

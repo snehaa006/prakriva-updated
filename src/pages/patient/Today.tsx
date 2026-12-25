@@ -11,18 +11,20 @@ import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-import { ArcGauge, CapsuleChart, WeekMeals } from "@/components/charts";
+import { CapsuleChart, Ruler, WeekMeals } from "@/components/charts";
+import { DayDial } from "@/components/patient/DayDial";
 import { TodayHero } from "@/components/patient/TodayHero";
-import { MealRow } from "@/components/patient/MealRow";
+import { MealPanels } from "@/components/patient/MealPanels";
 import { useRecipeViewer } from "@/components/patient/RecipeViewer";
 import { ShopSuggestions } from "@/components/shop/ShopSuggestions";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingState } from "@/components/ui/state";
-import { Figure, Tile } from "@/components/ui/tile";
+import { Quiet, Statement } from "@/components/ui/statement";
+import { Tile } from "@/components/ui/tile";
 import { useApp } from "@/context/AppContext";
 import { useDietPlan } from "@/context/DietPlanContext";
 import { useCachedPageData } from "@/hooks/useCachedPageData";
-import { describeDay, formatTime, MODE_LABELS } from "@/lib/appointments";
+import { dayInSentence, describeDay, formatTime } from "@/lib/appointments";
 import { dayKey, recipeToMeal, type TrackedMeal } from "@/lib/dietPlan";
 import { describeLifeStage, lifeStageInfo, resolveLifeStage } from "@/lib/lifeStage";
 import { emptyDayLog, formatHours, lastNDates, weekdayInitial, weeklyAverages } from "@/lib/lifestyleLog";
@@ -75,7 +77,7 @@ function Macro({ label, eaten, planned }: { label: string; eaten: number; planne
   const share = planned > 0 ? Math.min(1, eaten / planned) : 0;
   return (
     <div className="min-w-0">
-      <div className="h-2 overflow-hidden rounded-full bg-[var(--track)]">
+      <div className="h-[3px] overflow-hidden rounded-full bg-foreground/10">
         <div
           className="h-full rounded-full bg-foreground transition-[width] duration-sweep ease-ios"
           style={{ width: `${share * 100}%` }}
@@ -187,6 +189,9 @@ const Today = () => {
     return { label, done: day?.eaten ?? 0, planned: day?.total ?? 0 };
   });
 
+  const weekEaten = weekMeals.reduce((n, d) => n + d.done, 0);
+  const weekPlanned = weekMeals.reduce((n, d) => n + d.planned, 0);
+
   return (
     <div className="page">
       <div className="bento">
@@ -202,108 +207,99 @@ const Today = () => {
           }}
         />
 
-        <Tile tone="marigold" title="Energy" className="md:col-span-3">
-          <ArcGauge
-            value={plannedKcal > 0 ? eatenKcal / plannedKcal : 0}
-            label={`${eatenKcal} of ${plannedKcal} calories eaten`}
-            className="mt-auto max-w-[13rem]"
-          >
-            <p className="text-title2 tabular-nums sm:text-figure-sm">{eatenKcal.toLocaleString("en-IN")}</p>
-            <p className="mt-1 text-caption1">of {plannedKcal.toLocaleString("en-IN")} kcal</p>
-          </ArcGauge>
-          <div className="hidden grid-cols-3 gap-3 sm:grid">
-            <Macro label="Protein" eaten={sum(eatenMeals, "protein")} planned={sum(todaysMeals, "protein")} />
-            <Macro label="Carbs" eaten={sum(eatenMeals, "carbs")} planned={sum(todaysMeals, "carbs")} />
-            <Macro label="Fat" eaten={sum(eatenMeals, "fat")} planned={sum(todaysMeals, "fat")} />
+        <Tile title="Your day" className="col-span-full xl:col-span-8">
+          <div className="grid flex-1 items-center gap-x-10 gap-y-7 md:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+            <DayDial meals={todaysMeals} next={nextMeal} visit={visit?.date === dates[6] ? formatTime(visit.time) : undefined} />
+            <div className="flex h-full flex-col justify-center gap-8">
+              <Statement>
+                {hasMeals ? (
+                  <>
+                    <Quiet>You've had</Quiet> {eatenKcal.toLocaleString("en-IN")} <Quiet>of the day's</Quiet> {plannedKcal.toLocaleString("en-IN")} kcal.{" "}
+                  </>
+                ) : (
+                  <Quiet>Your meals fill this in once you follow a plan. </Quiet>
+                )}
+                {visit ? (
+                  <>
+                    <Quiet>You see</Quiet> {visit.doctorName} <Quiet>{dayInSentence(visit.date)} at</Quiet> {formatTime(visit.time)}.
+                  </>
+                ) : (
+                  <Quiet>No visit is booked.</Quiet>
+                )}
+              </Statement>
+              <div className="grid grid-cols-3 gap-4 sm:gap-6">
+                <Macro label="Protein" eaten={sum(eatenMeals, "protein")} planned={sum(todaysMeals, "protein")} />
+                <Macro label="Carbs" eaten={sum(eatenMeals, "carbs")} planned={sum(todaysMeals, "carbs")} />
+                <Macro label="Fat" eaten={sum(eatenMeals, "fat")} planned={sum(todaysMeals, "fat")} />
+              </div>
+            </div>
           </div>
         </Tile>
 
-        {week ? (
-          <Tile
-            tone="lilac"
-            title="Pregnancy"
-            note={`${Math.max(0, 40 - week)} weeks to your due date`}
-            to="/patient/health-check"
-            className="md:col-span-3"
-          >
-            <Figure value={week} unit="weeks" />
-            {/* Forty weeks, one dot each. */}
-            <div aria-hidden className="grid grid-cols-8 gap-1.5 sm:grid-cols-10">
-              {Array.from({ length: 40 }, (_, i) => (
-                <span key={i} className={`aspect-square rounded-full ${i < week ? "bg-plum-600" : "bg-[var(--track)]"}`} />
-              ))}
-            </div>
+        <div className="col-span-full grid gap-stack md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
+          {week ? (
+            <Tile tone="lilac" title="Pregnancy" to="/patient/health-check" className="min-h-64">
+              <div className="mt-auto">
+                <p className="text-figure tabular-nums">Week {week}</p>
+                <p className="mt-2 text-subhead">{Math.max(0, 40 - week)} weeks to your due date</p>
+                <Ruler total={40} done={Math.min(40, week)} parts={["First", "Second", "Third"]} className="mt-6" />
+              </div>
+            </Tile>
+          ) : (
+            <Tile tone="lilac" title="Water" to="/patient/lifestyle-tracker" className="min-h-64">
+              <p className="mt-auto text-figure tabular-nums">{todayLog.waterGlasses}</p>
+              <p className="text-subhead">of {todayLog.waterGoal} glasses today</p>
+            </Tile>
+          )}
+          <Tile tone="night" title="Sleep" to="/patient/lifestyle-tracker" className="min-h-64">
+            <CapsuleChart
+              label="Hours slept, last seven nights. The line marks eight hours."
+              max={10}
+              target={8}
+              data={dates.map((date) => {
+                const hours = logFor(date)?.sleepHours ?? null;
+                return { label: weekdayInitial(date), value: hours, text: hours === null ? undefined : formatHours(hours) };
+              })}
+            />
+            <p className="text-footnote text-night-muted">{avgSleepHours !== null ? `${formatHours(avgSleepHours)} a night this week. The line is eight.` : "The line is eight hours."}</p>
           </Tile>
-        ) : (
-          <Tile
-            tone="lilac"
-            title="Water"
-            to="/patient/lifestyle-tracker"
-            className="md:col-span-3"
-          >
-            <Figure value={todayLog.waterGlasses} unit={`of ${todayLog.waterGoal} glasses`} />
-            <div aria-hidden className="grid grid-cols-4 gap-2">
-              {Array.from({ length: Math.min(12, todayLog.waterGoal) }, (_, i) => (
-                <span key={i} className={`h-8 rounded-full ${i < todayLog.waterGlasses ? "bg-plum-600" : "bg-[var(--track)]"}`} />
-              ))}
-            </div>
-          </Tile>
-        )}
-
-        <Tile title="Your week" note="A block for each meal, filled when eaten" className="col-span-full xl:col-span-6">
-          <WeekMeals days={weekMeals} />
-        </Tile>
-
-        <Tile
-          title="Sleep"
-          to="/patient/lifestyle-tracker"
-          aside={
-            avgSleepHours !== null && (
-              <span className="text-footnote font-semibold">{formatHours(avgSleepHours)} a night</span>
-            )
-          }
-          className="col-span-full sm:col-span-1 md:col-span-3 xl:col-span-7"
-        >
-          <CapsuleChart
-            label="Hours slept, last seven nights"
-            max={10}
-            className="text-plum-600"
-            data={dates.map((date) => {
-              const hours = logFor(date)?.sleepHours ?? null;
-              return { label: weekdayInitial(date), value: hours, text: hours === null ? undefined : formatHours(hours) };
-            })}
-          />
-        </Tile>
-
-        <Tile
-          tone="leaf"
-          title="Next visit"
-          to="/patient/consult-doctor"
-          className="col-span-full min-h-44 sm:col-span-1 md:col-span-3 xl:col-span-5"
-        >
-          <div className="mt-auto">
-            <p className="text-title2 text-balance">{visit ? visit.doctorName : "Nothing booked"}</p>
-            <p className="mt-1 text-footnote">
-              {visit
-                ? `${describeDay(visit.date)} at ${formatTime(visit.time)}, ${MODE_LABELS[visit.mode].toLowerCase()}`
-                : "Find a doctor who knows your stage"}
-            </p>
-          </div>
-        </Tile>
+        </div>
 
         {/* Every meal in full, with the occasional actions. */}
-        <Tile
-          title="Today's meals"
-          aside={
-            activePlan && (
-              <Button variant="outline" size="sm" onClick={() => navigate("/patient/plans")}>
-                {activePlan.source === "personalized-diet-chart" ? "Your doctor's plan" : "Your own plan"}
-              </Button>
-            )
-          }
-          className="col-span-full xl:col-span-8"
-        >
-          {!hasMeals ? (
+        {hasMeals ? (
+          <MealPanels
+            className="col-span-full"
+            meals={todaysMeals}
+            nextId={nextMeal?.id}
+            aside={
+              activePlan && (
+                <Button variant="outline" size="sm" onClick={() => navigate("/patient/plans")}>
+                  {activePlan.source === "personalized-diet-chart" ? "Your doctor's plan" : "Your own plan"}
+                </Button>
+              )
+            }
+            onStatus={updateMealStatus}
+            onSwap={handleSwap}
+            onRate={() => navigate("/patient/plans")}
+            onRecipe={(meal) => meal.recipeId && recipe.open(meal.recipeId)}
+            recipeLoading={recipe.loading}
+            swap={
+              swappingMealId
+                ? {
+                    mealId: swappingMealId,
+                    loading: loadingSwap,
+                    options: swapOptions,
+                    onPick: confirmSwap,
+                    onCancel: () => {
+                      setSwappingMealId(null);
+                      setSwapOptions([]);
+                    },
+                  }
+                : undefined
+            }
+          />
+        ) : (
+          <Tile title="Today's meals" className="col-span-full">
             <EmptyState
               title={plans.length > 0 ? "No plan chosen yet" : "You don't have a plan yet"}
               description={
@@ -317,75 +313,49 @@ const Today = () => {
                 </Button>
               }
             />
-          ) : (
-            <ul className="-mx-2 -mb-2 grid gap-1.5">
-              {todaysMeals.map((meal) => (
-                <MealRow
-                  key={meal.id}
-                  meal={meal}
-                  isNext={meal.id === nextMeal?.id}
-                  onStatus={(status) => updateMealStatus(meal.id, status)}
-                  onSwap={() => handleSwap(meal)}
-                  onRate={() => navigate("/patient/plans")}
-                  onRecipe={meal.recipeId ? () => recipe.open(meal.recipeId) : undefined}
-                  recipeLoading={recipe.loading}
-                  swap={
-                    swappingMealId === meal.id
-                      ? {
-                          loading: loadingSwap,
-                          options: swapOptions,
-                          onPick: (option) => confirmSwap(meal, option),
-                          onCancel: () => {
-                            setSwappingMealId(null);
-                            setSwapOptions([]);
-                          },
-                        }
-                      : undefined
-                  }
-                />
-              ))}
-            </ul>
-          )}
-        </Tile>
-
-        <div className="col-span-full grid content-start gap-stack md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
-          {stage === "pregnancy" && (
-            <Tile photo="/photos/garden.webp" title="Health check" to="/patient/health-check" className="min-h-44">
-              <div className="mt-auto">
-                <p className="text-title2 text-balance">
-                  {!check
-                    ? "Two minutes, six risks"
-                    : check.result.highest_risk_condition && check.result.overall_risk_level !== "low"
-                      ? `Keep an eye on ${CONDITION_LABELS[check.result.highest_risk_condition].toLowerCase()}`
-                      : "Everything looked low risk"}
-                </p>
-                <p className="mt-1 text-footnote text-white/90">
-                  {check
-                    ? `Last checked ${describeDay(check.createdAt.slice(0, 10))}`
-                    : "You haven't done one yet"}
-                </p>
-              </div>
-            </Tile>
-          )}
-          <Tile tone="rose" title="Good to know">
-            {!!profile?.allergies?.length && (
-              <p className="rounded-xl bg-white/75 px-4 py-3 text-footnote">
-                You're allergic to {profile.allergies.join(", ").toLowerCase()}. Swap any meal that has it.
-              </p>
-            )}
-            <ul className="space-y-2.5 text-footnote">
-              {stageInfo.tips.map((tip) => (
-                <li key={tip} className="flex gap-2.5">
-                  <span aria-hidden className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  {tip}
-                </li>
-              ))}
-            </ul>
           </Tile>
-          {/* Shopping sits last: this page is for her day, and the shop is a
-              side door off it. */}
-          <ShopSuggestions />
-        </div>
+        )}
+
+        {stage === "pregnancy" && (
+          <Tile photo="/photos/garden.webp" title="Health check" to="/patient/health-check" className="col-span-full min-h-56 md:col-span-3 xl:col-span-4">
+            <div className="mt-auto">
+              <p className="text-title1 text-balance">
+                {!check
+                  ? "Two minutes, six risks"
+                  : check.result.highest_risk_condition && check.result.overall_risk_level !== "low"
+                    ? `Keep an eye on ${CONDITION_LABELS[check.result.highest_risk_condition].toLowerCase()}`
+                    : "Everything looked low risk"}
+              </p>
+              <p className="mt-1.5 text-subhead text-white/90">
+                {check ? `Last checked ${describeDay(check.createdAt.slice(0, 10))}` : "You haven't done one yet"}
+              </p>
+            </div>
+          </Tile>
+        )}
+        <Tile title="Your week" className={stage === "pregnancy" ? "col-span-full md:col-span-3 xl:col-span-8" : "col-span-full"}>
+          <div className="grid flex-1 gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+            <Statement className="self-end">
+              {weekEaten} <Quiet>of</Quiet> {weekPlanned} meals <Quiet>eaten in the last seven days.</Quiet>
+            </Statement>
+            <WeekMeals days={weekMeals} />
+          </div>
+        </Tile>
+        <Tile title="Good to know" className="col-span-full">
+          {!!profile?.allergies?.length && (
+            <Statement>
+              <Quiet>You're allergic to</Quiet> {profile.allergies.join(", ").toLowerCase()}. <Quiet>Swap any meal that has it.</Quiet>
+            </Statement>
+          )}
+          <ul className="mt-auto grid gap-x-8 gap-y-5 pt-4 sm:grid-cols-2 xl:grid-cols-4">
+            {stageInfo.tips.map((tip) => (
+              <li key={tip} className="border-t-2 border-foreground/10 pt-3.5 text-headline text-pretty">
+                {tip}
+              </li>
+            ))}
+          </ul>
+        </Tile>
+        {/* Shopping sits last: this page is for the day, and the shop is a side door off it. */}
+        <ShopSuggestions className="col-span-full" />
       </div>
 
       {recipe.element}

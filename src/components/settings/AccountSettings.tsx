@@ -7,7 +7,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { LanguageSelect } from "@/components/LanguageSelect";
@@ -180,7 +180,7 @@ export function AccountSettings({ defaults, notifications = [], privacy, showExp
         <Tile tone="lilac" title={t("settings.language")} note={t("settings.language.desc")} className="col-span-2 md:col-span-3 xl:col-span-6">
           <LanguageSelect className="mt-auto" />
         </Tile>
-        <Tile tone="rose" title={t("settings.appearance")} note={t("settings.appearance.desc")} className="col-span-2 md:col-span-3 xl:col-span-6">
+        <Tile title={t("settings.appearance")} note={t("settings.appearance.desc")} className="col-span-2 md:col-span-3 xl:col-span-6">
           <div role="group" aria-label={t("settings.theme")} className="mt-auto flex flex-wrap gap-1.5">
             {themes.map(({ value, label }) => (
               <Chip key={value} on={theme === value} className={theme === value ? undefined : "bg-background/70"} onClick={() => chooseTheme(value)}>

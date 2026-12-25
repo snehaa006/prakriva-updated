@@ -25,7 +25,7 @@ export const EXERCISE_DISCLAIMER: Record<"patient" | "clinician", string> = {
     "General wellness suggestions derived from the screening result, a guide for the consultation, not a prescription.",
 };
 
-/** Icon slug; the page maps these onto lucide components. */
+/** Icon slug; the page maps these onto icons. */
 export type ExerciseIcon =
   | "walk"
   | "yoga"

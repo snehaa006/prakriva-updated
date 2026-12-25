@@ -47,7 +47,7 @@ export function BriefTiles({ brief, patientId }: { brief: PlanBrief; patientId: 
         </Tile>
       )}
 
-      <Tile tone="leaf" title="Already at home" className={SPAN}>
+      <Tile title="Already at home" className={SPAN}>
         <p className="text-subhead">
           {atHome.length === 0
             ? "They haven't listed what's in their kitchen yet."
@@ -56,7 +56,7 @@ export function BriefTiles({ brief, patientId }: { brief: PlanBrief; patientId: 
       </Tile>
 
       {flagged.length > 0 && (
-        <Tile tone="lilac" title="Latest screening" to={`/doctor/patient-analysis?patientId=${patientId}`} className={SPAN}>
+        <Tile title="Latest screening" to={`/doctor/patient-analysis?patientId=${patientId}`} className={SPAN}>
           <ul className="space-y-1.5 text-subhead">
             {flagged.map((condition) => (
               <li key={condition.label} className="flex justify-between gap-3">
@@ -69,7 +69,7 @@ export function BriefTiles({ brief, patientId }: { brief: PlanBrief; patientId: 
       )}
 
       {insight && (
-        <Tile tone="lilac" title="From their cycle, weight and movement" className={SPAN}>
+        <Tile title="From their cycle, weight and movement" className={SPAN}>
           <p className="text-subhead">{insight.summary}</p>
           {delta !== 0 && (
             <p className="text-subhead font-semibold">

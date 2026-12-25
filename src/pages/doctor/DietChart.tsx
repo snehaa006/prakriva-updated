@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PencilLine, Plus, Printer, Trash2 } from "lucide-react";
+import { PencilLine, Plus, Printer, Trash2 } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { CapsuleChart, ShareBar } from "@/components/charts";

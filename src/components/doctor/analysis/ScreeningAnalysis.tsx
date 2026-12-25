@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, WandSparkles } from "lucide-react";
+import { Loader2, WandSparkles } from "@/components/ui/icons";
 
 import { TrendLine } from "@/components/charts";
 import { RichText } from "@/components/chat/RichText";

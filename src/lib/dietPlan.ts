@@ -8,7 +8,7 @@
 // used by every surface, is what makes the merged tabs agree with each other.
 
 import type { RecipeBasic } from "@/services/foodoscopeApi";
-import { Sun, Utensils, Coffee, Moon } from "lucide-react";
+import { Sun, Utensils, Coffee, Moon } from "@/components/ui/icons";
 
 export type MealType = "breakfast" | "lunch" | "snack" | "dinner";
 export type MealStatus = "eaten" | "skipped" | "pending";

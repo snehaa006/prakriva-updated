@@ -7,7 +7,7 @@ export interface TableResponse {
 
 /**
  * A stand-in for the Supabase client covering the slice of the API the auth
- * code uses: `auth.signUp`, `auth.signInWithPassword`, and the
+ * code uses: `auth.signUp`, `auth.signInWithPassword`, the password reset calls, and the
  * `from(...).select(...).eq(...).maybeSingle()` read chain.
  *
  * Queue per-table results with `setTable`; every builder method returns the
@@ -28,6 +28,13 @@ export const createSupabaseMock = () => {
 
   const signOut = vi.fn(async () => ({ error: null }));
 
+  const resetPasswordForEmail = vi.fn(async () => ({ data: {}, error: null }));
+  const updateUser = vi.fn(async () => ({ data: { user: { id: "user-1" } }, error: null }));
+  const getSession = vi.fn(async (): Promise<{ data: { session: unknown }; error: null }> => ({
+    data: { session: null },
+    error: null,
+  }));
+
   const from = vi.fn((table: string) => {
     const builder: Record<string, unknown> = {};
     const chain = () => builder;
@@ -44,12 +51,15 @@ export const createSupabaseMock = () => {
 
   return {
     supabase: {
-      auth: { signUp, signInWithPassword, signOut },
+      auth: { signUp, signInWithPassword, signOut, resetPasswordForEmail, updateUser, getSession },
       from,
     },
     signUp,
     signInWithPassword,
     signOut,
+    resetPasswordForEmail,
+    updateUser,
+    getSession,
     from,
     setTable(table: string, response: TableResponse) {
       tableResponses.set(table, response);

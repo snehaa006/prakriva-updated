@@ -1,11 +1,13 @@
 import { useState, useRef } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Logo } from "@/components/ui/logo";
+import { Loader2 } from "@/components/ui/icons";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import AccountFields, { type AccountFormData } from "./AccountFields";
+import { AuthShell } from "./AuthShell";
 import DoctorSignupSteps from "./DoctorSignupSteps";
 import PatientSignupSteps from "./PatientSignupSteps";
 import {
@@ -25,6 +27,7 @@ import {
   EmailAlreadyRegisteredError,
   describeAuthError,
   getUserRole,
+  requestPasswordReset,
   resolveDashboardPath,
   signInUser,
   signOutUser,
@@ -38,12 +41,12 @@ const STEP_LABELS = ["Basic Info", "License", "Expertise", "Practice"];
 /** What the photograph's side says to each role. */
 const SIDES = {
   patient: {
-    photo: "/photos/meadow.webp",
-    line: "Food that knows where you are in life",
-    detail: "Your plan, your logs and your doctor, together in one place.",
+    photo: "meadow",
+    line: "Your meals and your health, in one place",
+    detail: "Pick up today where you left it.",
   },
   doctor: {
-    photo: "/photos/lavender.webp",
+    photo: "lavender",
     line: "See how every patient is really eating",
     detail: "Diet charts, adherence, screening history and appointments in one record.",
   },
@@ -64,13 +67,16 @@ const emptyFormData = (): AccountFormData => ({
  * The auth calls themselves live in `@/services/authService`, and the license
  * rules in `@/lib/licenseVerification`.
  */
-const Login = () => {
+const LoginForm = ({ startAt }: { startAt: string | null }) => {
   const { role } = useParams<{ role: AuthRole }>();
   const navigate = useNavigate();
   // Guards against a double submit landing two signup requests.
   const isSubmitting = useRef(false);
 
-  const [isSignup, setIsSignup] = useState(false);
+  const [isSignup, setIsSignup] = useState(startAt === "signup");
+  const [isForgot, setIsForgot] = useState(startAt === "forgot");
+  /** Where a reset link was sent, once it has been. */
+  const [sentTo, setSentTo] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -370,186 +376,229 @@ const Login = () => {
   const isDoctor = role === "doctor";
   const side = SIDES[isDoctor ? "doctor" : "patient"];
 
-  return (
-    <div className="min-h-screen bg-background lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      {/* The photograph: a short band on a phone, a full column beside the form
-          on a desktop, where it stays put while a long signup step scrolls. */}
-      <aside className="relative isolate flex flex-col justify-between overflow-hidden bg-night p-page-x py-5 text-white lg:sticky lg:top-0 lg:h-screen lg:p-10">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-cover bg-center"
-          style={{ backgroundImage: `url('${side.photo}')` }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-b from-night/70 via-night/35 to-night/85"
-        />
-        <Link
-          to="/"
-          aria-label="Prakriva home"
-          className="inline-flex items-center gap-2.5 self-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <Logo alt="" className="h-8" />
-          <Logo variant="wordmark" alt="" className="h-[1.45rem]" />
-        </Link>
-        <div className="mt-12 lg:mt-0">
-          <p className="max-w-[16ch] font-display text-display-sm lg:text-display-md">{side.line}</p>
-          <p className="mt-3 hidden max-w-[44ch] text-subhead text-white/90 sm:block lg:mt-5">{side.detail}</p>
-        </div>
-      </aside>
+  const sendResetLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting.current) return;
+    isSubmitting.current = true;
+    setIsLoading(true);
+    try {
+      await requestPasswordReset(formData.email);
+      setSentTo(formData.email);
+    } catch (error) {
+      toast.error(describeAuthError(error));
+    } finally {
+      setIsLoading(false);
+      isSubmitting.current = false;
+    }
+  };
 
-      <main className="flex flex-col px-page-x py-8 sm:py-12 lg:min-h-screen">
-        <div className={cn("m-auto w-full", isWizard ? "max-w-[34rem]" : "max-w-[25rem]")}>
-          <h1 className="font-display text-page text-foreground">
-            {isSignup ? "Create your account" : "Welcome back"}
-          </h1>
-          <p className="mt-1.5 text-subhead text-foreground-secondary">
-            {isSignup ? "You're joining as a " : "Sign in to your account as a "}
-            <span>{role}</span>.{" "}
-            <Link
-              to={isDoctor ? "/auth/patient" : "/auth/doctor"}
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              {isDoctor ? "I'm a patient" : "I'm a practitioner"}
-            </Link>
+  // The kolam follows the form: a share for each field done, and for each step
+  // of a wizard. Only whether a field is filled, never how long a password is.
+  const fields = isForgot
+    ? [Boolean(sentTo)]
+    : [formData.email.includes("@"), formData.password.length >= 6, ...(isSignup ? [formData.name !== "", formData.confirmPassword !== "" && formData.confirmPassword === formData.password] : [])];
+  const filled = fields.filter(Boolean).length / fields.length;
+  const progress = 0.08 + 0.92 * (isWizard ? (currentStep - 1 + (currentStep === 1 ? filled : 0.5)) / totalSteps : filled);
+
+  if (isForgot) {
+    return (
+      <AuthShell photo={side.photo} progress={progress} line={side.line} detail={side.detail}>
+        <div>
+          <h1 className="font-display text-page">{sentTo ? "Check your email" : "Reset your password"}</h1>
+          <p role="status" className="mt-2 text-body text-foreground-secondary">
+            {sentTo
+              ? `If ${sentTo} has an account, a link to choose a new password is on its way. It can take a few minutes.`
+              : "Enter the email you signed up with, and we'll send a link to choose a new one."}
           </p>
-
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            {isWizard && (
-              <div>
-                <p className="text-footnote text-foreground-secondary">
-                  Step {currentStep} of {totalSteps}
-                </p>
-                <ol className="mt-2 flex gap-2">
-                  {stepLabels.map((label, index) => {
-                    const reached = index < currentStep;
-                    return (
-                      <li
-                        key={label}
-                        aria-current={index + 1 === currentStep ? "step" : undefined}
-                        className="min-w-0 flex-1"
-                      >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            "block h-1.5 rounded-full transition-colors duration-sweep",
-                            reached ? "bg-primary" : "bg-muted",
-                          )}
-                        />
-                        <span
-                          className={cn(
-                            "mt-1.5 block truncate text-caption1",
-                            index + 1 === currentStep
-                              ? "font-semibold text-foreground"
-                              : "text-foreground-secondary",
-                          )}
-                        >
-                          {label}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            )}
-
-            {isWizard ? (
-              <>
-                {isDoctorSignup ? (
-                  <DoctorSignupSteps
-                    step={currentStep}
-                    formData={formData}
-                    onFormChange={handleInputChange}
-                    verificationData={verificationData}
-                    onVerificationChange={handleVerificationChange}
-                    onArrayFieldChange={handleArrayFieldChange}
-                    onVerifyLicense={handleVerifyLicense}
-                    isVerifyingLicense={isVerifyingLicense}
-                    verificationResult={verificationResult}
-                    isLoading={isLoading}
-                  />
-                ) : (
-                  <PatientSignupSteps
-                    step={currentStep}
-                    formData={formData}
-                    onFormChange={handleInputChange}
-                    tracks={healthTracks}
-                    onTracksChange={setHealthTracks}
-                    details={trackDetails}
-                    onDetailChange={handleTrackDetailChange}
-                    isLoading={isLoading}
-                  />
-                )}
-
-                <div className="flex justify-between gap-3 pt-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleBack}
-                    disabled={currentStep === 1 || isLoading}
-                  >
-                    Back
-                  </Button>
-
-                  {currentStep < totalSteps ? (
-                    <Button type="button" onClick={handleNext} disabled={isLoading}>
-                      Next
-                    </Button>
-                  ) : (
-                    <Button type="submit" disabled={isLoading}>
-                      {isLoading ? (
-                        <>
-                          <Loader2 className="animate-spin" />
-                          Creating Account...
-                        </>
-                      ) : (
-                        "Create Account"
-                      )}
-                    </Button>
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                <AccountFields
-                  values={formData}
-                  onChange={handleInputChange}
-                  isSignup={isSignup}
-                  disabled={isLoading}
-                />
-
-                <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="animate-spin" />
-                      {isSignup ? "Creating Account..." : "Signing In..."}
-                    </>
-                  ) : isSignup ? (
-                    "Create Account"
-                  ) : (
-                    "Sign In"
-                  )}
-                </Button>
-              </>
-            )}
-
-            <div className="border-t border-border pt-5 text-center">
-              <button
-                type="button"
-                onClick={toggleMode}
-                className="min-h-control rounded-lg px-3 text-subhead font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                disabled={isLoading}
-              >
-                {isSignup
-                  ? "Already have an account? Sign In"
-                  : "Don't have an account? Sign Up"}
-              </button>
-            </div>
-          </form>
+          {!sentTo && (
+            <form onSubmit={sendResetLink} className="mt-7">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" name="email" type="email" autoComplete="email" required value={formData.email} onChange={handleInputChange} placeholder="Enter your email" disabled={isLoading} className="mt-1.5" />
+              <Button type="submit" size="lg" className="mt-5 w-full" disabled={isLoading}>
+                {isLoading && <Loader2 className="animate-spin" />} Send the link
+              </Button>
+            </form>
+          )}
+          <Button type="button" variant={sentTo ? "outline" : "ghost"} className="mt-3 w-full" onClick={() => { setIsForgot(false); setSentTo(""); }}>
+            Back to sign in
+          </Button>
         </div>
-      </main>
-    </div>
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell photo={side.photo} progress={progress} line={side.line} detail={side.detail} wide={isWizard}>
+      <div>
+        <nav aria-label="Account type" className="mb-8 inline-flex rounded-full bg-secondary p-1">
+          {(["patient", "doctor"] as const).map((r) => (
+            <Link
+              key={r}
+              to={`/auth/${r}${isSignup ? "?mode=signup" : ""}`}
+              aria-current={r === role ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-10 items-center rounded-full px-5 text-subhead font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                r === role ? "bg-night text-night-foreground" : "text-foreground-secondary hover:text-foreground",
+              )}
+            >
+              {r === "patient" ? "For you" : "Practitioner"}
+            </Link>
+          ))}
+        </nav>
+        <h1 className="font-display text-page text-foreground">{isSignup ? "Create your account" : "Welcome back"}</h1>
+        <p className="mt-1.5 text-subhead text-foreground-secondary">
+          {isSignup ? "You're joining as a " : "Sign in to your account as a "}
+          <span>{role}</span>.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+          {isWizard && (
+            <div>
+              <p className="text-footnote text-foreground-secondary">
+                Step {currentStep} of {totalSteps}
+              </p>
+              <ol className="mt-2 flex gap-2">
+                {stepLabels.map((label, index) => {
+                  const reached = index < currentStep;
+                  return (
+                    <li
+                      key={label}
+                      aria-current={index + 1 === currentStep ? "step" : undefined}
+                      className="min-w-0 flex-1"
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "block h-1.5 rounded-full transition-colors duration-sweep",
+                          reached ? "bg-primary" : "bg-secondary",
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          "mt-1.5 block truncate text-caption1",
+                          index + 1 === currentStep
+                            ? "font-semibold text-foreground"
+                            : "text-foreground-secondary",
+                        )}
+                      >
+                        {label}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
+
+          {isWizard ? (
+            <>
+              {isDoctorSignup ? (
+                <DoctorSignupSteps
+                  step={currentStep}
+                  formData={formData}
+                  onFormChange={handleInputChange}
+                  verificationData={verificationData}
+                  onVerificationChange={handleVerificationChange}
+                  onArrayFieldChange={handleArrayFieldChange}
+                  onVerifyLicense={handleVerifyLicense}
+                  isVerifyingLicense={isVerifyingLicense}
+                  verificationResult={verificationResult}
+                  isLoading={isLoading}
+                />
+              ) : (
+                <PatientSignupSteps
+                  step={currentStep}
+                  formData={formData}
+                  onFormChange={handleInputChange}
+                  tracks={healthTracks}
+                  onTracksChange={setHealthTracks}
+                  details={trackDetails}
+                  onDetailChange={handleTrackDetailChange}
+                  isLoading={isLoading}
+                />
+              )}
+
+              <div className="flex justify-between gap-3 pt-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleBack}
+                  disabled={currentStep === 1 || isLoading}
+                >
+                  Back
+                </Button>
+
+                {currentStep < totalSteps ? (
+                  <Button type="button" onClick={handleNext} disabled={isLoading}>
+                    Next
+                  </Button>
+                ) : (
+                  <Button type="submit" disabled={isLoading}>
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="animate-spin" />
+                        Creating Account...
+                      </>
+                    ) : (
+                      "Create Account"
+                    )}
+                  </Button>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <AccountFields
+                values={formData}
+                onChange={handleInputChange}
+                isSignup={isSignup}
+                disabled={isLoading}
+              />
+
+              <div className="!mt-2 text-right">
+                <button type="button" onClick={() => setIsForgot(true)} className="min-h-control rounded-lg text-subhead font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  Forgot password?
+                </button>
+              </div>
+
+              <Button type="submit" size="lg" className="!mt-3 w-full" disabled={isLoading}>
+                {isLoading ? (
+                  <>
+                    <Loader2 className="animate-spin" />
+                    {isSignup ? "Creating Account..." : "Signing In..."}
+                  </>
+                ) : isSignup ? (
+                  "Create Account"
+                ) : (
+                  "Sign In"
+                )}
+              </Button>
+            </>
+          )}
+
+          <div className="border-t border-border pt-5 text-center">
+            <button
+              type="button"
+              onClick={toggleMode}
+              className="min-h-control rounded-lg px-3 text-subhead font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              disabled={isLoading}
+            >
+              {isSignup
+                ? "Already have an account? Sign In"
+                : "Don't have an account? Sign Up"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </AuthShell>
   );
+};
+
+/** A fresh form for each role and way in, so one role's wizard step never carries into the other's. */
+const Login = () => {
+  const { role } = useParams<{ role: AuthRole }>();
+  const [params] = useSearchParams();
+  return <LoginForm key={`${role} ${params.get("mode")}`} startAt={params.get("mode")} />;
 };
 
 export default Login;

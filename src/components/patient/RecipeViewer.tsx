@@ -7,7 +7,7 @@
 import { useCallback, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, XCircle } from "lucide-react";
+import { Loader2, XCircle } from "@/components/ui/icons";
 import { toast } from "sonner";
 import {
   getInstructionsByRecipeId,

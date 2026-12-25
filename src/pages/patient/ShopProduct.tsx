@@ -1,7 +1,7 @@
 // One product, every seller's price, and the way out to whichever suits.
 
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, Star } from "lucide-react";
+import { ArrowLeft, Star } from "@/components/ui/icons";
 
 import { PriceComparison } from "@/components/shop/PriceComparison";
 import { ProductCard } from "@/components/shop/ProductCard";

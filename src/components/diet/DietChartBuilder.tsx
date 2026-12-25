@@ -23,7 +23,7 @@ import {
   Utensils,
   Moon,
   Coffee
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { DoshaBalanceChart } from "@/components/charts/DoshaBalanceChart";
 
 interface FoodItem {

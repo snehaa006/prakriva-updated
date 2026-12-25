@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { LayoutGrid, MessageCircle, Settings, User } from "lucide-react";
+import { LayoutGrid, MessageCircle, Settings, User } from "@/components/ui/icons";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ function Tab({ title, url, icon: Icon }: RoleNavigation["tabs"][number]) {
       {({ isActive }) => (
         <>
           <span className={iconClass(isActive)}>
-            <Icon className="h-5 w-5" strokeWidth={1.9} />
+            <Icon className="h-5 w-5" />
           </span>
           <span className="max-w-full truncate">{title}</span>
         </>
@@ -70,7 +70,7 @@ export function BottomNav({ navigation, groups, counts, moreOpen, onMoreOpenChan
           <Tab {...second} />
           <button type="button" onClick={onAskClick} aria-haspopup="dialog" aria-label="Ask Prakriva" className={tabClass(false)}>
             <span className={iconClass(false)}>
-              <MessageCircle className="h-5 w-5" strokeWidth={1.9} />
+              <MessageCircle className="h-5 w-5" />
             </span>
             Ask
           </button>
@@ -83,7 +83,7 @@ export function BottomNav({ navigation, groups, counts, moreOpen, onMoreOpenChan
             className={tabClass(inMore)}
           >
             <span className={iconClass(inMore)}>
-              <LayoutGrid className="h-5 w-5" strokeWidth={1.9} />
+              <LayoutGrid className="h-5 w-5" />
               {waiting > 0 && (
                 <span className="absolute right-0.5 -top-1 h-4 min-w-4 rounded-full bg-marigold px-1 text-center text-[11px] font-semibold leading-4 text-night">
                   {waiting}
@@ -117,7 +117,7 @@ export function BottomNav({ navigation, groups, counts, moreOpen, onMoreOpenChan
                     }
                   >
                     <span className="flex items-center justify-between">
-                      <Icon className="h-5 w-5" strokeWidth={1.9} />
+                      <Icon className="h-5 w-5" />
                       {!!count && (
                         <span className="rounded-full bg-marigold px-2 text-caption1 font-semibold text-night">{count}</span>
                       )}

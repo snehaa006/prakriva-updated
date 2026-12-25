@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity, Bell, GlassWater, Pill } from "lucide-react";
+import { Activity, Bell, GlassWater, Pill } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";

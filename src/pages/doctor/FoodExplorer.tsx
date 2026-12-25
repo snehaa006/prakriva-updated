@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { Badge } from "@/components/ui/badge";
 import {
   Select,
@@ -51,7 +52,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
   X,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { toast } from "sonner";
 import {
   getRecipesInfo,
@@ -1472,16 +1473,11 @@ const FoodExplorer: React.FC = () => {
 
   // --- Render ---
   return (
-    <div className="p-6">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-3xl font-bold mb-2">Food Explorer</h1>
-          <p className="text-muted-foreground">
-            Discover recipes from 118,000+ dishes worldwide using the FoodOScope
-            database
-          </p>
-        </div>
+    <div className="page">
+      <PageHeader
+        title="Food explorer"
+        description="Recipes from around the world, from the FoodOScope database."
+        actions={
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="gap-1">
             <ShoppingCart className="w-3 h-3" />
@@ -1493,9 +1489,11 @@ const FoodExplorer: React.FC = () => {
             </Button>
           )}
         </div>
-      </div>
+        }
+      />
 
       {/* Patient pantry — search a patient and cook from what they own */}
+      <div className="grid items-stretch gap-stack xl:grid-cols-2 [&>*]:mb-0">
       <PatientPantryPanel
         onUseIngredients={(names) => {
           if (names.length === 0) return;
@@ -1509,11 +1507,12 @@ const FoodExplorer: React.FC = () => {
         }}
       />
 
-      {/* Recipe of the Day */}
-      <RecipeOfDayCard />
-
       {/* Ingredient Flavor Explorer */}
       <FlavorExplorer />
+      </div>
+
+      {/* Recipe of the Day */}
+      <RecipeOfDayCard />
 
       {/* Filters */}
       <Card className="mb-6">
@@ -1521,7 +1520,7 @@ const FoodExplorer: React.FC = () => {
           <div className="flex justify-between items-center">
             <CardTitle className="text-lg flex items-center gap-2">
               <Filter className="w-5 h-5" />
-              Filters & Search
+              Find a recipe
               {hasActiveFilters && (
                 <Badge variant="default" className="ml-2">
                   Active
@@ -1540,7 +1539,7 @@ const FoodExplorer: React.FC = () => {
                 size="sm"
                 onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
               >
-                {showAdvancedFilters ? "Basic Filters" : "Advanced Filters"}
+                {showAdvancedFilters ? "Fewer filters" : "More filters"}
               </Button>
               <Button
                 variant="outline"
@@ -1549,7 +1548,7 @@ const FoodExplorer: React.FC = () => {
                   setViewMode(viewMode === "grid" ? "list" : "grid")
                 }
               >
-                {viewMode === "grid" ? "List View" : "Grid View"}
+                {viewMode === "grid" ? "List view" : "Grid view"}
               </Button>
             </div>
           </div>
@@ -1559,7 +1558,7 @@ const FoodExplorer: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
             {/* Search by Title */}
             <div>
-              <Label htmlFor="search">Search by Title</Label>
+              <Label htmlFor="search">Name</Label>
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -1643,7 +1642,8 @@ const FoodExplorer: React.FC = () => {
             </div>
           </div>
 
-          {/* Row 2: Range Filters */}
+          {/* Row 2: ranges, out of the way until asked for */}
+          {showAdvancedFilters && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
             {/* Calories Range */}
             <div>
@@ -1753,6 +1753,7 @@ const FoodExplorer: React.FC = () => {
               </div>
             </div>
           </div>
+          )}
 
           {/* Row 3: Advanced Filters (toggleable) */}
           {showAdvancedFilters && (
@@ -1895,7 +1896,7 @@ const FoodExplorer: React.FC = () => {
           <CardContent className="p-6 text-center">
             <Info className="w-12 h-12 mx-auto mb-4 text-destructive/60" />
             <p className="text-lg font-medium mb-2 text-destructive">
-              Failed to load recipes
+              Recipes aren't loading right now
             </p>
             <p className="text-sm text-destructive/80 mb-4">
               {error instanceof Error ? error.message : "An error occurred"}
@@ -1906,7 +1907,7 @@ const FoodExplorer: React.FC = () => {
                 clearAllFilters();
               }}
             >
-              Reset Filters & Retry
+              Clear filters and try again
             </Button>
           </CardContent>
         </Card>

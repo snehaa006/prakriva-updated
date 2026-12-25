@@ -8,8 +8,8 @@ import {
   Pill,
   Shirt,
   Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/ui/icons";
 
 import type { ShopCategory } from "@/types/shop";
 
@@ -27,7 +27,7 @@ import type { ShopCategory } from "@/types/shop";
  * of thing — see `ProductImage` in `types/shop.ts` for why they are ours and
  * served locally rather than hot-linked from a retailer.
  */
-export const CATEGORY_ICONS: Record<ShopCategory, LucideIcon> = {
+export const CATEGORY_ICONS: Record<ShopCategory, Icon> = {
   "sleep-comfort": BedDouble,
   "maternity-wear": Shirt,
   supplements: Pill,

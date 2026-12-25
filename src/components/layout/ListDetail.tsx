@@ -28,7 +28,7 @@ export function ListDetail({
     return (
       <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-stack">
         <div className="min-w-0">{list}</div>
-        <div className="sticky top-[4.5rem] max-h-[calc(100dvh-5.5rem)] min-w-0 overflow-y-auto rounded-3xl bg-card p-card">
+        <div className="sticky top-[4.5rem] max-h-[calc(100dvh-5.5rem)] min-w-0 overflow-y-auto rounded-3xl bg-card p-card no-scrollbar">
           {detail}
         </div>
       </div>

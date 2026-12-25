@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, PanelLeft, Settings, User } from "lucide-react";
+import { ChevronDown, PanelLeft, Settings, User } from "@/components/ui/icons";
 
 import Assistant from "@/components/chat/Assistant";
 import { LanguageSwitcher } from "@/components/LanguageSelect";

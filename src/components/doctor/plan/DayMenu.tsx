@@ -1,5 +1,5 @@
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
-import { GripVertical, Plus, X } from "lucide-react";
+import { GripVertical, Plus, X } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { clashWith, SLOTS, totals, type BoardFood, type DayMeals, type Slot } from "@/lib/mealBoard";

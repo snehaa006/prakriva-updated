@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Watch } from "lucide-react";
+import { Watch } from "@/components/ui/icons";
 import type { ScreeningSignals } from "@/lib/healthSamples";
 
 interface Props {

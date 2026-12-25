@@ -113,6 +113,17 @@ export const itemsToday = ({
   return items.sort((a, b) => a.at - b.at);
 };
 
+/**
+ * How far along today's items the clock is, counted in items: 1.5 is halfway in
+ * time between the second and the third. Half an item before the first, and past the last.
+ */
+export const dayProgress = (items: Pick<DayItem, "at">[], now: number): number => {
+  if (items.length === 0 || now < items[0].at) return -0.5;
+  const last = items.reduce((found, item, i) => (item.at <= now ? i : found), 0);
+  if (last === items.length - 1) return last + 0.5;
+  return last + (now - items[last].at) / (items[last + 1].at - items[last].at);
+};
+
 /** A nudge still counts for this long after its minute, in case the tab was asleep. */
 const GRACE_MINUTES = 10;
 

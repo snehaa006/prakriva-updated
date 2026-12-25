@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { CopyPlus, Loader2, WandSparkles } from "lucide-react";
+import { CopyPlus, Loader2, WandSparkles } from "@/components/ui/icons";
 import { toast } from "sonner";
 
 import { ArcGauge } from "@/components/charts";

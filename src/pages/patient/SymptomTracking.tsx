@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { Calendar, TrendingDown, TrendingUp, BarChart3, Activity } from "lucide-react";
+import { Calendar, TrendingDown, TrendingUp, BarChart3, Activity } from "@/components/ui/icons";
 
 import { CHART_NEUTRALS, seriesColor } from "@/lib/chartColors";
 // Mock Firebase functions - Replace with actual Firebase imports and functions

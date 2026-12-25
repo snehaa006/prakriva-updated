@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { CalendarPlus, Check, MapPin, MoreHorizontal, Phone, UserRound, UserX, Video, X } from "lucide-react";
+import { CalendarPlus, Check, MapPin, MoreHorizontal, Phone, UserRound, UserX, Video, X } from "@/components/ui/icons";
 import { toast } from "sonner";
 
-import { CapsuleChart, ShareBar } from "@/components/charts";
+import { Columns } from "@/components/charts";
 import { BookVisit } from "@/components/doctor/BookVisit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,7 @@ function Visit({ visit, onStatus }: { visit: Appointment; onStatus: (status: App
       <div
         className={cn(
           "flex items-start gap-3 rounded-2xl p-4",
-          !open ? "bg-secondary" : visit.type === "emergency" ? "bg-tile-marigold" : "bg-tile-lilac",
+          !open ? "bg-secondary" : visit.type === "emergency" ? "bg-wash-marigold" : "bg-wash-lilac",
         )}
       >
         <div className="min-w-0 flex-1">
@@ -238,27 +238,39 @@ const AppointmentScheduler = () => {
         </Tile>
 
         <Tile tone="marigold" title="The next seven days" className="col-span-full md:col-span-3 xl:col-span-5">
-          <CapsuleChart
-            label="Visits a day, next seven days"
-            max={4}
-            highlight={Math.max(0, comingDays.indexOf(day))}
-            data={comingDays.map((date, i) => ({
-              label: weekdayInitial(date),
-              value: perDay[i],
-              text: `${perDay[i]} visits`,
-            }))}
-          />
+          <ol className="mt-auto grid grid-cols-7 gap-1">
+            {comingDays.map((date, i) => (
+              <li key={date}>
+                <button
+                  type="button"
+                  aria-pressed={date === day}
+                  onClick={() => setDay(date)}
+                  className={cn(
+                    "press flex w-full flex-col items-center rounded-2xl py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    date === day ? "bg-night text-night-foreground" : perDay[i] > 0 ? "bg-white/60 hover:bg-white/80" : "hover:bg-white/40",
+                  )}
+                >
+                  <span className="text-caption1 opacity-75">{weekdayInitial(date)}</span>
+                  <span className="mt-1 text-title3 tabular-nums">{parseDate(date).getDate()}</span>
+                  <span className="mt-2 text-caption1 font-semibold tabular-nums">
+                    {perDay[i] || <span aria-hidden>&nbsp;</span>}
+                    <span className="sr-only">{perDay[i]} visits</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
         </Tile>
-        <Tile tone="rose" title="Booked ahead" className="md:col-span-3 xl:col-span-3">
+        <Tile title="Booked ahead" className="md:col-span-3 xl:col-span-3">
           <Figure value={ahead.length} unit={ahead.length === 1 ? "visit" : "visits"} />
-          <p className="text-footnote">{ahead.length ? `Last one ${dayInSentence(ahead[ahead.length - 1].date)}` : "Nothing yet"}</p>
+          <p className="text-subhead">{ahead.length ? `Last one ${dayInSentence(ahead[ahead.length - 1].date)}` : "Nothing yet"}</p>
         </Tile>
-        <Tile tone="leaf" title="How you'll meet" className="md:col-span-6 xl:col-span-4">
-          <ShareBar
-            parts={[
-              { label: "Video", value: byMode("video-call"), text: String(byMode("video-call")), className: "bg-night" },
-              { label: "In person", value: byMode("in-person"), text: String(byMode("in-person")), className: "bg-primary" },
-              { label: "Phone", value: byMode("phone"), text: String(byMode("phone")), className: "bg-white" },
+        <Tile title="How you'll meet" className="md:col-span-6 xl:col-span-4">
+          <Columns
+            items={[
+              { label: "Video", value: byMode("video-call") },
+              { label: "In person", value: byMode("in-person") },
+              { label: "Phone", value: byMode("phone") },
             ]}
           />
         </Tile>

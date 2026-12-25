@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, SendHorizontal } from "lucide-react";
+import { Loader2, SendHorizontal } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";

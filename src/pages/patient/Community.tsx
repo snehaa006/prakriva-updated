@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle } from "@/components/ui/icons";
 
 import { CircleChat, MemberDot, clock } from "@/components/patient/community/CircleChat";
 import {
@@ -184,7 +184,7 @@ const Community = () => {
             {c.waiting.map((request) => (
               <li key={request.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 md:flex-row md:items-center md:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                  <MemberDot id={request.displayName} name={request.displayName} className="!bg-white" />
+                  <MemberDot id={request.displayName} name={request.displayName} />
                   <div className="min-w-0">
                     <p className="text-headline">{request.displayName}</p>
                     <p className="text-footnote">for {c.groups.find((g) => g.id === request.groupId)?.name ?? "a circle"}</p>
@@ -210,7 +210,7 @@ const Community = () => {
           <h2 id="more-circles" className="px-1 text-title2">
             {open ? "More circles" : "All circles"}
           </h2>
-          <ul className="grid gap-stack md:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid gap-stack sm:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
             {c.others.map((group, index) => {
               const status = c.statusOf(group);
               const suits = c.suits(group);

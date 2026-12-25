@@ -24,14 +24,14 @@ import {
   Stethoscope,
   Users,
   UtensilsCrossed,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon,
+} from "@/components/ui/icons";
 import type { HealthTrack, HealthTracks } from "@/lib/healthTrack";
 
 export interface NavEntry {
   title: string;
   url: string;
-  icon: LucideIcon;
+  icon: Icon;
   /** Under the title in the phone's "More" sheet, where there is room to say it. */
   hint: string;
   /** Shown only to patients on one of these care tracks. Absent means everyone. */
@@ -51,7 +51,7 @@ export interface RoleNavigation {
   settings: string;
   groups: NavGroup[];
   /** The phone tab bar: two, then the assistant, then one more and "More". */
-  tabs: { title: string; url: string; icon: LucideIcon }[];
+  tabs: { title: string; url: string; icon: Icon }[];
 }
 
 /**

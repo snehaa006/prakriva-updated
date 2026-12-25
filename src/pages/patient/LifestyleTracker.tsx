@@ -4,7 +4,7 @@
 // each in its own tile with its week underneath; food is read from the meals
 // already ticked off on Today and My plan, so nothing is entered twice.
 
-import { CloudOff, Minus, Plus } from "lucide-react";
+import { CloudOff, Minus, Plus } from "@/components/ui/icons";
 
 import { ArcGauge, CapsuleChart, TrendLine } from "@/components/charts";
 import { Button } from "@/components/ui/button";
@@ -53,14 +53,11 @@ function Glasses({ count, goal, onChange }: { count: number; goal: number; onCha
             aria-label={full ? `Glass ${i + 1}, drunk` : `Glass ${i + 1}, empty`}
             aria-pressed={full}
             onClick={() => onChange(count === i + 1 ? i : i + 1)}
-            className="press group relative min-h-20 overflow-hidden rounded-b-[1.1rem] rounded-t-md sm:min-h-24 bg-[var(--track)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="press group relative min-h-24 overflow-hidden rounded-lg sm:min-h-24 bg-[var(--track)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span
               aria-hidden
-              className={cn(
-                "absolute inset-x-0 bottom-0 bg-vata transition-[height] duration-sweep ease-ios",
-                full ? "h-[80%]" : "h-0",
-              )}
+              className={cn("absolute inset-x-0 bottom-0 bg-vata transition-[height] duration-sweep ease-ios", full ? "h-full" : "h-0")}
             />
           </button>
         );
@@ -229,7 +226,6 @@ const LifestyleTracker = () => {
         </Tile>
 
         <Tile
-          tone="leaf"
           title="Movement"
           id="movement"
           note={
@@ -305,7 +301,6 @@ const LifestyleTracker = () => {
         </Tile>
 
         <Tile
-          tone="rose"
           title="Plan followed"
           note={food?.hasPlan ? `${food.mealsEaten} of ${food.mealsPlanned} meals today` : "No plan for today"}
           to="/patient/plans"

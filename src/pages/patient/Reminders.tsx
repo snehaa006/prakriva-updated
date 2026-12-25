@@ -4,14 +4,16 @@
 // to type in what Prakriva already knows.
 
 import { useState } from "react";
-import { Activity, Bell, BellRing, Check, GlassWater, Pencil, Pill, Plus, Stethoscope, Trash2, Utensils } from "lucide-react";
+import { Activity, Bell, BellRing, GlassWater, Pencil, Pill, Plus, Stethoscope, Trash2, Utensils } from "@/components/ui/icons";
 import { toast } from "sonner";
 
+import { DayPath } from "@/components/patient/DayPath";
 import { ReminderForm } from "@/components/patient/ReminderForm";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { Switch } from "@/components/ui/switch";
+import { Quiet, Statement } from "@/components/ui/statement";
 import { Tile } from "@/components/ui/tile";
 import { useReminders } from "@/hooks/useReminders";
 import { dayInSentence, formatTime } from "@/lib/appointments";
@@ -74,85 +76,88 @@ export default function Reminders() {
         }
       />
 
-      <div className="bento">
-        <Tile title="Today" className="col-span-full xl:col-span-7 xl:row-span-3">
-          {r.today.length === 0 ? (
-            <EmptyState
-              title="Nothing set for today"
-              description="Add a medicine or a walk, or follow a plan to see your meals here."
-              action={<Button onClick={() => setEditing("new")}>Add a reminder</Button>}
-            />
+      {r.today.length === 0 ? (
+        <Tile>
+          <EmptyState
+            title="Nothing set for today"
+            description="Add a medicine or a walk, or follow a plan to see your meals here."
+            action={<Button onClick={() => setEditing("new")}>Add a reminder</Button>}
+          />
+        </Tile>
+      ) : (
+        <Tile className="gap-8 overflow-hidden">
+          {next ? (
+            <Statement>
+              <Quiet>{next.at < minute ? "Still to do:" : "Up next,"}</Quiet> {next.title}{" "}
+              <Quiet>{next.at < minute ? `from ${clock(next.at)}.` : `${untilText(next.at, r.now)}.`}</Quiet>
+            </Statement>
           ) : (
-            <ol>
-              {r.today.map((item, i) => {
-                const Icon = ICONS[item.kind];
+            <Statement>That's everything for today.</Statement>
+          )}
+          <DayPath items={r.today} now={minute} nextId={nextId} icons={ICONS} fills={FILL} />
+        </Tile>
+      )}
+
+      {allowed === "default" && (
+        <Tile tone="marigold" className="flex-row flex-wrap items-center justify-between gap-x-8">
+          <div className="min-w-0">
+            <h2 className="text-headline">Let reminders ring</h2>
+            <p className="mt-0.5 text-subhead">Allow notifications and Prakriva can nudge you while it's open in another tab.</p>
+          </div>
+          <Button onClick={() => void Notification.requestPermission().then(setAllowed)}>
+            <BellRing /> Allow notifications
+          </Button>
+        </Tile>
+      )}
+
+      <div className="bento">
+        <Tile title="Yours" note="They ring while Prakriva is open on your phone or computer." className="col-span-full xl:col-span-7">
+          {r.reminders.length === 0 ? (
+            <div className="my-auto flex flex-col items-start gap-6 py-2">
+              <Statement className="max-w-[22em]">
+                No reminders of your own yet. <Quiet>Medicines, a walk after dinner, a glass of water: add what's easy to forget.</Quiet>
+              </Statement>
+              <Button onClick={() => setEditing("new")}>Add a reminder</Button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-border">
+              {r.reminders.map((reminder) => {
+                const Icon = ICONS[reminder.kind];
                 return (
-                  <li
-                    key={item.id}
-                    className="grid grid-cols-[4.25rem_2.75rem_1fr] gap-x-3 sm:grid-cols-[5rem_2.75rem_1fr] sm:gap-x-4"
-                  >
-                    <span
-                      className={cn(
-                        "pt-3 text-right text-footnote tabular-nums",
-                        item.id === nextId ? "font-bold" : "text-foreground-secondary"
-                      )}
-                    >
-                      {clock(item.at)}
+                  <li key={reminder.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 first:pt-1 last:pb-0">
+                    <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full", reminder.on ? FILL[reminder.kind] : "bg-secondary")}>
+                      <Icon aria-hidden className="h-5 w-5" />
                     </span>
-                    <span className="relative flex justify-center pb-4">
-                      {i < r.today.length - 1 && <span aria-hidden className="absolute bottom-0 top-11 w-0.5 bg-border" />}
-                      <span
-                        className={cn(
-                          "relative flex h-11 w-11 items-center justify-center rounded-full",
-                          item.done ? "bg-secondary text-foreground-secondary" : FILL[item.kind]
-                        )}
-                      >
-                        {item.done && item.kind === "meal" ? (
-                          <Check className="h-4 w-4" strokeWidth={2.5} />
-                        ) : (
-                          <Icon aria-hidden className="h-5 w-5" />
-                        )}
-                      </span>
-                    </span>
-                    <div className={cn("min-w-0 pb-5 pt-2.5", item.done && "text-foreground-secondary")}>
-                      <p className="text-subhead font-semibold">{item.title}</p>
-                      {item.note && <p className="text-footnote text-foreground-secondary">{item.note}</p>}
+                    <div className={cn("min-w-0 flex-1 basis-48", !reminder.on && "text-foreground-secondary")}>
+                      <h3 className="text-headline">{reminder.title}</h3>
+                      <p className="text-footnote tabular-nums text-foreground-secondary">
+                        {clock(minutesOf(reminder.time) ?? 0)},{" "}
+                        {describeDays(reminder.days).replace(/^E/, "e").replace(/^Week/, "week")}
+                        {reminder.note && `. ${reminder.note}`}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Button size="icon" variant="ghost" aria-label={`Change ${reminder.title}`} onClick={() => setEditing(reminder)}>
+                        <Pencil />
+                      </Button>
+                      <Button size="icon" variant="ghost" aria-label={`Remove ${reminder.title}`} onClick={() => void remove(reminder)}>
+                        <Trash2 />
+                      </Button>
+                      <Switch
+                        className="ml-2"
+                        aria-label={`${reminder.title}, ${reminder.on ? "on" : "off"}`}
+                        checked={reminder.on}
+                        onCheckedChange={(on) => void r.saveReminder({ ...reminder, on })}
+                      />
                     </div>
                   </li>
                 );
               })}
-            </ol>
+            </ul>
           )}
         </Tile>
-
-        <Tile tone="night" title="Up next" className="order-first col-span-full min-h-52 xl:order-none xl:col-span-5">
-          {next ? (
-            <div className="mt-auto">
-              <p className="text-figure tabular-nums">
-                {clock(next.at).replace(/ .*/, "")}
-                <span className="ml-1.5 text-title3 tracking-normal">{clock(next.at).slice(-2)}</span>
-              </p>
-              <p className="mt-3 text-title3">{next.title}</p>
-              <p className="mt-0.5 text-footnote text-night-muted">
-                {next.at < minute ? "Still to do" : `Starts ${untilText(next.at, r.now)}`}
-              </p>
-            </div>
-          ) : (
-            <p className="mt-auto text-title2">{r.today.length > 0 ? "That's everything for today." : "A clear day."}</p>
-          )}
-        </Tile>
-
-        {allowed === "default" && (
-          <Tile tone="marigold" title="Let reminders ring" className="col-span-full xl:col-span-5">
-            <p className="text-subhead">Allow notifications and Prakriva can nudge you while it's open in another tab.</p>
-            <Button className="self-start" onClick={() => void Notification.requestPermission().then(setAllowed)}>
-              <BellRing /> Allow notifications
-            </Button>
-          </Tile>
-        )}
 
         <Tile
-          tone="rose"
           title="From your plan and diary"
           note="These keep themselves up to date"
           className="col-span-full xl:col-span-5"
@@ -183,65 +188,6 @@ export default function Reminders() {
             ))}
           </ul>
         </Tile>
-      </div>
-
-      <div className="px-1 pt-2">
-        <h2 className="text-title2">Yours</h2>
-        <p className="text-footnote text-foreground-secondary">They ring while Prakriva is open on your phone or computer.</p>
-      </div>
-      <div className="bento">
-        {r.reminders.length === 0 ? (
-          <Tile className="col-span-full">
-            <EmptyState
-              title="No reminders of your own yet"
-              description="Medicines, a walk after dinner, a glass of water. Add the things that are easy to forget."
-              action={<Button onClick={() => setEditing("new")}>Add a reminder</Button>}
-            />
-          </Tile>
-        ) : (
-          r.reminders.map((reminder) => {
-            const Icon = ICONS[reminder.kind];
-            return (
-              <Tile
-                key={reminder.id}
-                as="article"
-                className={cn("col-span-full md:col-span-3 xl:col-span-4", !reminder.on && "bg-card/60")}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span
-                    className={cn(
-                      "flex h-11 w-11 items-center justify-center rounded-full",
-                      reminder.on ? FILL[reminder.kind] : "bg-secondary"
-                    )}
-                  >
-                    <Icon aria-hidden className="h-5 w-5" />
-                  </span>
-                  <Switch
-                    aria-label={`${reminder.title}, ${reminder.on ? "on" : "off"}`}
-                    checked={reminder.on}
-                    onCheckedChange={(on) => void r.saveReminder({ ...reminder, on })}
-                  />
-                </div>
-                <div className={cn("min-w-0", !reminder.on && "text-foreground-secondary")}>
-                  <h3 className="text-title3">{reminder.title}</h3>
-                  <p className="mt-1 text-subhead tabular-nums">
-                    {clock(minutesOf(reminder.time) ?? 0)},{" "}
-                    {describeDays(reminder.days).replace(/^E/, "e").replace(/^Week/, "week")}
-                  </p>
-                  {reminder.note && <p className="mt-1 text-footnote text-foreground-secondary">{reminder.note}</p>}
-                </div>
-                <div className="-mx-3 -mb-2 mt-auto flex">
-                  <Button size="sm" variant="ghost" onClick={() => setEditing(reminder)}>
-                    <Pencil /> Change
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => void remove(reminder)}>
-                    <Trash2 /> Remove
-                  </Button>
-                </div>
-              </Tile>
-            );
-          })
-        )}
       </div>
 
       {editing && (

@@ -1,4 +1,4 @@
-import { X } from "lucide-react";
+import { X } from "@/components/ui/icons";
 
 import type { Finding, PlateFood } from "@/lib/foodPairing";
 

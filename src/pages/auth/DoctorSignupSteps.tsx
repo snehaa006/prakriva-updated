@@ -19,7 +19,7 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import AccountFields, { type AccountFormData } from "./AccountFields";
 import {
   CONDITION_OPTIONS,

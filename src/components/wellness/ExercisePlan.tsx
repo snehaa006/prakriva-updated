@@ -22,7 +22,7 @@ import {
   Waves,
   Wind,
   Youtube,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { RISK_STYLES } from "@/lib/riskLevels";
 import {
   conditionsFromScreening,
@@ -70,7 +70,7 @@ export const ExerciseCard = ({ exercise, isDone = false, action }: ExerciseCardP
             isDone ? "bg-primary text-primary-foreground" : "bg-tile-leaf",
           )}
         >
-          {isDone ? <Check className="h-5 w-5" strokeWidth={2.5} aria-label="Done for today" /> : <Icon aria-hidden className="h-5 w-5" />}
+          {isDone ? <Check className="h-5 w-5" aria-label="Done for today" /> : <Icon aria-hidden className="h-5 w-5" />}
         </span>
         <div className="min-w-0">
           <h3 className="text-headline">{exercise.name}</h3>
@@ -108,7 +108,7 @@ export const ExerciseAvoidList = ({
   className?: string;
 }) =>
   items.length === 0 ? null : (
-    <Tile tone="marigold" title={heading} as="div" className={className}>
+    <Tile title={heading} as="div" className={className}>
       <ul className="gap-x-8 md:columns-2">
         {items.map((item) => (
           <li key={item} className="flex break-inside-avoid gap-3 pb-2.5 text-subhead">
@@ -120,7 +120,7 @@ export const ExerciseAvoidList = ({
     </Tile>
   );
 
-const CARD_GRID = "grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3";
+const CARD_GRID = "grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(15.5rem,1fr))]";
 
 interface ExerciseSuggestionsProps {
   recommendation: ExerciseRecommendation;
@@ -148,7 +148,7 @@ export const ExerciseSuggestions = ({ recommendation, renderAction, isDone }: Ex
       ))}
     </ul>
     {recommendation.plans.map((plan) => (
-      <details key={plan.key} className="group rounded-2xl bg-white/50 px-4">
+      <details key={plan.key} className="group rounded-2xl bg-secondary/60 px-4">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-subhead font-semibold [&::-webkit-details-marker]:hidden">
           Why this for {plan.label}
           <ChevronDown aria-hidden className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" />
@@ -174,7 +174,7 @@ const ConditionSection = ({
   <div className="space-y-3">
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
       <h3 className="text-title3">{label}</h3>
-      {riskLevel && <span className="rounded-full bg-white/60 px-3 py-1 text-caption1 font-semibold">{RISK_STYLES[riskLevel].label}</span>}
+      {riskLevel && <span className="rounded-full bg-secondary px-3 py-1 text-caption1 font-semibold">{RISK_STYLES[riskLevel].label}</span>}
     </div>
     <p className="max-w-prose text-footnote">{plan.rationale}</p>
     <ul className={CARD_GRID}>
@@ -183,7 +183,7 @@ const ConditionSection = ({
       ))}
     </ul>
     {plan.avoid.length > 0 && (
-      <p className="rounded-2xl bg-white/50 px-4 py-3 text-footnote">
+      <p className="rounded-2xl bg-secondary/60 px-4 py-3 text-footnote">
         <strong>Avoid for now:</strong> {plan.avoid.join(". ")}
       </p>
     )}
@@ -222,7 +222,6 @@ export const ScreeningExercisePlan: React.FC<{
 
   return (
     <Tile
-      tone="leaf"
       title={audience === "patient" ? "Movement for your results" : "Suggested exercise"}
       note={
         fallback

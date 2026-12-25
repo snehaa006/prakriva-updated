@@ -1,11 +1,11 @@
 // One meal, opened: what's in it, whether it was eaten, and how it felt.
 
 import { useState } from "react";
-import { BookOpen, Check, Loader2, RotateCcw, SkipForward } from "lucide-react";
+import { BookOpen, Check, Loader2, RotateCcw, SkipForward } from "@/components/ui/icons";
 import { toast } from "sonner";
 
-import { ShareBar } from "@/components/charts";
 import { Button } from "@/components/ui/button";
+import { Tile } from "@/components/ui/tile";
 import { Textarea } from "@/components/ui/textarea";
 import type { MealStatus, TrackedMeal } from "@/lib/dietPlan";
 import { cn } from "@/lib/utils";
@@ -32,10 +32,14 @@ function Scale({
   onChange: (value: number) => void;
 }) {
   return (
-    <fieldset>
-      <legend className="text-subhead font-semibold">{label}</legend>
-      <div className="mt-2 flex items-center gap-3">
-        <div className="flex gap-1">
+    <fieldset className="border-t border-foreground/10 pt-4">
+      <legend className="sr-only">{label}</legend>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p aria-hidden className="text-headline">
+          {label}
+          <span className="block text-footnote font-normal text-foreground-secondary">{value === 0 ? `${low} to ${high.toLowerCase()}` : value <= 2 ? low : value === 3 ? "In between" : high}</span>
+        </p>
+        <div className="flex gap-1.5">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
@@ -45,16 +49,13 @@ function Scale({
               onClick={() => onChange(n)}
               className={cn(
                 "press h-11 w-11 rounded-full text-footnote font-bold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                n <= value ? "bg-primary text-primary-foreground" : "bg-card",
+                n <= value ? "bg-primary text-primary-foreground" : "bg-secondary",
               )}
             >
               {n}
             </button>
           ))}
         </div>
-        <span className="text-caption1 text-foreground-secondary">
-          {value === 0 ? `${low} to ${high.toLowerCase()}` : value <= 2 ? low : value === 3 ? "In between" : high}
-        </span>
       </div>
     </fieldset>
   );
@@ -98,12 +99,13 @@ export function MealDetail({ meal, patient, onStatus, onRecipe, recipeLoading }:
   ].filter((fact): fact is [string, string] => Boolean(fact[1]));
 
   return (
-    <article className="flex flex-col gap-6">
-      <header className="pr-10 xl:pr-0">
+    <article className="bento">
+      <Tile as="div" className="col-span-full gap-7 xl:col-span-7">
+      <header>
         <p className="text-footnote text-foreground-secondary">
           {meal.type.charAt(0).toUpperCase() + meal.type.slice(1)} at {meal.time}
         </p>
-        <h2 className="mt-1 text-title1">{meal.name}</h2>
+        <h2 className="mt-1.5 text-balance text-[clamp(1.75rem,1.2rem+1.6vw,2.9rem)] font-semibold leading-[1.05] tracking-[-0.04em]">{meal.name}</h2>
         <p className="mt-1 text-subhead text-foreground-secondary">
           {meal.calories} kcal
           {meal.cookTime && Number(meal.cookTime) > 0 ? `, ${meal.cookTime} minutes to make` : ""}
@@ -132,14 +134,22 @@ export function MealDetail({ meal, patient, onStatus, onRecipe, recipeLoading }:
         )}
       </div>
 
-      <ShareBar
-        className="mt-0"
-        parts={[
-          { label: "Carbs", value: meal.carbs, text: `${meal.carbs} g`, className: "bg-marigold" },
-          { label: "Protein", value: meal.protein, text: `${meal.protein} g`, className: "bg-primary" },
-          { label: "Fat", value: meal.fat, text: `${meal.fat} g`, className: "bg-tile-lilac" },
-        ]}
-      />
+      {/* What's in it, each block as wide as its share. */}
+      <dl className="flex min-h-36 flex-1 gap-1.5">
+        {[
+          { label: "Carbs", grams: meal.carbs, fill: "bg-wash-marigold" },
+          { label: "Protein", grams: meal.protein, fill: "bg-wash-rose" },
+          { label: "Fat", grams: meal.fat, fill: "bg-wash-lilac" },
+        ].map(({ label, grams, fill }) => (
+          <div key={label} className={cn("flex min-w-[5.25rem] flex-col justify-end rounded-2xl p-4", fill)} style={{ flex: `${Math.max(grams, 1)} 1 0%` }}>
+            <dt className="text-footnote">{label}</dt>
+            <dd className="text-title1 tabular-nums">
+              {grams}
+              <span className="ml-1 text-subhead tracking-normal">g</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       {facts.length > 0 && (
         <dl className="space-y-4">
@@ -152,7 +162,9 @@ export function MealDetail({ meal, patient, onStatus, onRecipe, recipeLoading }:
         </dl>
       )}
 
-      <section className="space-y-5 rounded-2xl bg-tile-rose p-5">
+      </Tile>
+
+      <Tile as="section" className="col-span-full gap-5 xl:col-span-5">
         {saved ? (
           <div>
             <h3 className="text-headline">Thanks, that's noted</h3>
@@ -190,7 +202,7 @@ export function MealDetail({ meal, patient, onStatus, onRecipe, recipeLoading }:
             </Button>
           </>
         )}
-      </section>
+      </Tile>
     </article>
   );
 }

@@ -18,7 +18,7 @@ import {
   Bell,
   Clock,
   XCircle
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 const PatientAlerts = () => {
   const { patients } = useApp();

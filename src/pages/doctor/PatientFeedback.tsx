@@ -19,7 +19,7 @@ import {
   Calendar,
   BarChart3,
   Filter
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 import { CHART_RATING_SCALE } from "@/lib/chartColors";

@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "@/components/ui/icons";
 
 import { PageHero } from "@/components/ui/page-hero";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -96,7 +96,7 @@ export function WeekWindow({
                     planned ? "bg-night text-white" : "border border-dashed border-[hsl(var(--foreground)/0.35)] text-foreground-secondary",
                   )}
                 >
-                  {planned && <Check aria-hidden className="h-4 w-4" strokeWidth={3} />}
+                  {planned && <Check aria-hidden className="h-4 w-4" />}
                   {slot}
                   <span className="sr-only">{planned ? ", planned" : ", still to plan"}</span>
                 </li>

@@ -1,14 +1,13 @@
 // The tile: what every dashboard in Prakriva is built from.
 //
-// Put tiles inside a `.bento` grid and give each one a span. One tile per
-// screen is the hero, at most one is `night`, and the colour follows what the
-// tile holds (see DESIGN.md): rose for meals and the plan, marigold for energy
-// and things that need a look, lilac for body and cycle, leaf for care and
-// good news, white for anything people read or fill in.
+// Put tiles inside a `.bento` grid and give each one a span. Most tiles are
+// white. One or two a page take a soft wash of colour, for the thing that page is
+// most about, and at most one is `night`. The strong pastels are for what is drawn
+// on a tile: bars, marks and people. Hues keep their meaning (README, "Color").
 
 import * as React from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@/components/ui/icons";
 
 import { cn } from "@/lib/utils";
 
@@ -16,12 +15,13 @@ export type TileTone = "white" | "rose" | "marigold" | "lilac" | "leaf" | "night
 
 // `--track` is the empty part of a chart: the groove a bar or arc fills.
 // `--bar` is a bar that isn't the one being pointed out: the tile's own hue, deeper.
+const WASH = "text-foreground [--track:hsl(var(--card)/.75)]";
 const tones: Record<TileTone, string> = {
   white: "bg-card text-foreground [--track:hsl(var(--secondary))] [--bar:hsl(var(--mark-white))]",
-  rose: "bg-tile-rose text-foreground [--track:rgb(255_255_255/.6)] [--bar:hsl(var(--mark-rose))]",
-  marigold: "bg-tile-marigold text-foreground [--track:rgb(255_255_255/.6)] [--bar:hsl(var(--mark-marigold))]",
-  lilac: "bg-tile-lilac text-foreground [--track:rgb(255_255_255/.6)] [--bar:hsl(var(--mark-lilac))]",
-  leaf: "bg-tile-leaf text-foreground [--track:rgb(255_255_255/.6)] [--bar:hsl(var(--mark-leaf))]",
+  rose: `bg-wash-rose ${WASH} [--bar:hsl(var(--mark-rose))]`,
+  marigold: `bg-wash-marigold ${WASH} [--bar:hsl(var(--mark-marigold))]`,
+  lilac: `bg-wash-lilac ${WASH} [--bar:hsl(var(--mark-lilac))]`,
+  leaf: `bg-wash-leaf ${WASH} [--bar:hsl(var(--mark-leaf))]`,
   night: "bg-night text-night-foreground [--track:rgb(255_255_255/.14)] [--bar:hsl(var(--mark-night))]",
   glass: "tile-glass [--track:rgb(255_255_255/.25)] [--bar:rgb(255_255_255/.6)]",
 };
@@ -49,7 +49,7 @@ export const Tile = React.forwardRef<HTMLElement, TileProps>(
         className={cn(
           "relative flex min-w-0 flex-col gap-4 rounded-3xl p-card",
           photo ? "isolate overflow-hidden bg-night text-white" : tones[tone],
-          to && "transition-[filter] duration-quick [@media(hover:hover)]:hover:brightness-[0.97]",
+          to && "group/tile",
           className,
         )}
         {...props}
@@ -82,10 +82,22 @@ export const Tile = React.forwardRef<HTMLElement, TileProps>(
                   )}
                 </h2>
               )}
-              {note && <p className="mt-0.5 text-footnote opacity-80">{note}</p>}
+              {note && <p className="mt-0.5 text-footnote opacity-75">{note}</p>}
             </div>
             {aside && <div className="shrink-0">{aside}</div>}
-            {to && !aside && <ArrowUpRight aria-hidden className="h-5 w-5 shrink-0 opacity-70" />}
+            {to && !aside && (
+              <span
+                aria-hidden
+                className={cn(
+                  "-mr-1.5 -mt-1.5 grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors duration-quick",
+                  photo || tone === "night"
+                    ? "bg-white/15 group-hover/tile:bg-white group-hover/tile:text-night"
+                    : cn("group-hover/tile:bg-night group-hover/tile:text-night-foreground", tone === "white" ? "bg-secondary" : "bg-white/55"),
+                )}
+              >
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            )}
           </div>
         )}
         {children}

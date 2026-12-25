@@ -50,7 +50,7 @@ import {
   Loader2,
   Check,
   ChevronsUpDown,
-} from "lucide-react";
+} from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import { useIngredientCatalog } from "@/hooks/useIngredientCatalog";
 import {

@@ -1,6 +1,6 @@
 // How the last seven days went against the plan.
 
-import { ArcGauge, CapsuleChart, WeekMeals } from "@/components/charts";
+import { ArcGauge, CapsuleChart, Columns, WeekMeals } from "@/components/charts";
 import { Figure, Tile } from "@/components/ui/tile";
 import type { DayTracking } from "@/context/DietPlanContext";
 import { dayKey, type TodayStats } from "@/lib/dietPlan";
@@ -35,7 +35,7 @@ export function PlanProgress({
 
   return (
     <div className="bento">
-      <Tile tone="rose" title="Your week" note="A block for each meal, filled when eaten" className="col-span-full xl:col-span-8">
+      <Tile title="Your week" note="Meals eaten out of meals planned" className="col-span-full xl:col-span-8">
         <WeekMeals
           days={week.map(({ key, day }) => ({
             label: weekdayInitial(key),
@@ -52,7 +52,7 @@ export function PlanProgress({
           </p>
         </ArcGauge>
       </Tile>
-      <Tile tone="marigold" title="Energy each day" className="col-span-full md:col-span-3 xl:col-span-5">
+      <Tile title="Energy each day" className="col-span-full md:col-span-3 xl:col-span-5">
         <p className="text-title1 tabular-nums">
           {averageEnergy.toLocaleString("en-IN")} <span className="text-subhead">kcal a day on average</span>
         </p>
@@ -65,13 +65,19 @@ export function PlanProgress({
           }))}
         />
       </Tile>
-      <Tile title="Today so far" className="col-span-1 md:col-span-3 xl:col-span-3">
-        <Figure value={`${today.eaten}/${today.total}`} caption={`${today.proteinConsumed} g protein, ${today.caloriesConsumed} kcal`} />
+      <Tile title="Today so far" className="col-span-full md:col-span-3 xl:col-span-3">
+        <Figure value={`${today.eaten}/${today.total}`} unit="meals" />
+        <Columns
+          className="mt-0"
+          items={[
+            { label: "Protein", value: `${today.proteinConsumed}g` },
+            { label: "Energy, kcal", value: today.caloriesConsumed.toLocaleString("en-IN") },
+          ]}
+        />
       </Tile>
-      <Tile tone="night" title="Best day" className="col-span-1 md:col-span-3 xl:col-span-4">
+      <Tile tone="night" title="Best day" className="col-span-full min-h-56 md:col-span-3 xl:col-span-4">
         {best ? (
           <Figure
-            size="sm"
             value={new Date(`${best.key}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long" })}
             caption={`${best.day.eaten} of ${best.day.total} meals eaten`}
           />

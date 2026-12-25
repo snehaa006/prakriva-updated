@@ -6,7 +6,7 @@
 // looking at.
 
 import { useState } from "react";
-import { Check, Globe, Loader2 } from "lucide-react";
+import { Check, Globe, Loader2 } from "@/components/ui/icons";
 import { useTranslation } from "@/context/I18nContext";
 import type { LanguageCode, LanguageOption } from "@/i18n/translations";
 import {

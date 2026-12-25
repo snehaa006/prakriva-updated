@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react";
+import { Zap } from "@/components/ui/icons";
 
 import { RETAILERS, type RetailerKind } from "@/lib/shop/retailers";
 import { cn } from "@/lib/utils";

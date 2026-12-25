@@ -55,14 +55,23 @@ listed under "Language and translation" below.
   popovers, selects, tooltips, hover cards): which `origin-*` a surface grows
   from, and when its keyframes are allowed to start. See "Motion and
   illustration".
-- `src/components/landing/` — the sections of the landing page: `TryToday.tsx`
-  (the hero, a sample day you can tick off), `WhyFood.tsx` (the anaemia
-  figure and its source), `Steps.tsx`, `StageExplorer.tsx`,
-  `ForPractitioners.tsx` (a sample health check) and all the copy in
-  `landingContent.ts`. See "Landing page".
+- `src/components/landing/` — the sections of the landing page: `HeroKolam.tsx`
+  (the full-screen hero), `WordKolam.tsx` (its kolam, with what Prakriva does
+  in the end loops), `OneRecipe.tsx`,
+  `InsideApp.tsx`, `HowItWorks.tsx`, `ForPractitioners.tsx` (a sample health
+  check), `SiteFooter.tsx` (also the one-line footer on the auth screens) and
+  all the copy in `landingContent.ts`. See "Landing page".
+- `src/lib/kolam.ts` and `src/components/ui/kolam-line.tsx` — kolams: the
+  tracing that finds a pattern of one unbroken line, and the drawing of it to
+  a share. `kolam-ribbon.tsx` is the large woven one and `living-kolam.tsx`
+  the thin line, moving. See "The kolam".
 - `src/pages/auth/` — the combined sign-in / sign-up screen mounted at
   `/auth/:role`, split by layer:
   - `Login.tsx` — form state and orchestration for both roles.
+  - `AuthShell.tsx` — the page round every signed-out form, beside a kolam
+    that draws itself as the form is filled in.
+  - `ResetPassword.tsx` — `/auth/reset`, where the emailed reset link lands.
+  - `PasswordInput.tsx` — a password field with a show/hide button.
   - `AccountFields.tsx` — the name/email/password fields, shared by step 1 of
     both wizards and the sign-in form.
   - `DoctorSignupSteps.tsx` — the four-step doctor wizard (account, license,
@@ -300,6 +309,15 @@ response is indistinguishable from "confirmation email sent", and the account
 she is told was created does not exist — leaving every later sign-in failing
 with "Invalid credentials" on a password that was never set.
 
+### Resetting a password
+
+"Forgot password?" on the sign-in form calls `requestPasswordReset()`, which
+has Supabase email a link to `<site>/auth/reset`. **Add that address to
+Authentication > URL Configuration > Redirect URLs in Supabase** for each site
+(production, previews, `http://localhost:8080`), or the link opens the site's
+home page instead. The screen never says whether an address has an account.
+`/auth/:role` also takes `?mode=signup` and `?mode=forgot` to open on that form.
+
 ## Testing
 
 Frontend tests run under Vitest in a jsdom environment, configured in
@@ -320,6 +338,8 @@ Coverage is focused on authentication, since that is the gate on both roles:
   roles: patient sign-in and sign-up, doctor sign-in, cross-role sign-in being
   turned away, and the full four-step doctor sign-up wizard including license
   verification.
+- `src/pages/auth/__tests__/passwordReset.test.tsx` — asking for a reset link,
+  a link that has run out, and saving a new password.
 - `src/lib/__tests__/backendAuth.test.ts` and the "authentication" block of
   `src/services/__tests__/analysisService.test.ts` — the bearer header sent to
   the backend, its absence when signed out, and a session that cannot be read
@@ -1942,22 +1962,42 @@ brand.
 ## Landing page
 
 `src/pages/Landing.tsx` is the only public page besides the auth screen. It is
-built from the app's own hero, the number and the window (see "The number and
-the window" under Color), at a larger size (`PageHero size="display"`), so a
-visitor sees the product rather than pictures of it. Every section answers one
+built from the app's own tiles, photographs and cut-out numbers, so a visitor
+sees the product rather than pictures of it. Every section answers one
 question a visitor has, in this order:
 
 | Section | Component | What it answers |
 |---|---|---|
-| Hero | `TryToday.tsx` | What is this? The headline and two ways in (patient and practitioner), on the app's real Today hero with a sample day. Ticking meals off fills the number and moves Up next, exactly as in the app. Nothing is saved. |
-| Why food comes first | `WhyFood.tsx` | Why does it matter? The one number from outside the app, 57 of every 100 women in India aged 15 to 49 are anaemic (NFHS-5, 2019 to 2021), with its source printed under it. |
-| How it works | `Steps.tsx` | Four steps. They really are a sequence, so they are numbered, each numeral cut from a photograph. |
-| Built for the stage you're in | `StageExplorer.tsx` | The guidance the app gives for pregnancy, postpartum, menopause and general wellness. |
-| Everything in the app | `Landing.tsx` | The rest of the features in a sentence each, and the Circles. |
+| Hero | `HeroKolam.tsx` | What is this? Two short sentences and a paragraph beside one woven kolam. What Prakriva does (meals, checks, doctor, movement) sits in its four end loops; pointing at or pressing one lights that arm in its pastel and explains it in the paragraph's place. On wide screens the page slides up over the hero. |
+| How it works | `HowItWorks.tsx` | What does it do for me? The four steps as a small working copy of the app: three sample questions rewrite a sample day, meals are ticked off, and a doctor changes dinner. Appetite maps to constitution as `dietChartService.ts` scores it. On wide screens the steps stay beside their panels as they scroll. Arriving at steps three and four shows what each does once, unless the visitor has already pressed something there. A meal containing milk or nuts must name its stand-in in `DEMO_PLANS`; a test checks. |
+| Health risks | `RiskCheck.tsx` | What does it catch, and what then? One sample risk at a time, from reading to score, food, movement and when to call. Normal ranges come from `screeningTrends.ts` and exercises from `exerciseRecommendations.ts`; food and calls follow `recommendations.py`. It says "spots early", never "prevents" or "diagnoses". The PCOS tile follows `pcosInsights.ts`. |
+| Your stage | `OneRecipe.tsx` | What does "made for you" mean? One recipe, rewritten for pregnancy, after birth, PCOS or menopause, with the reason and the app's own tips (`LIFE_STAGES`). |
+| In the app | `InsideApp.tsx` | A bento of the app's tiles: a sample week, water, food pairing, languages and the other features. Also the one number from outside the app, 57 of every 100 women in India aged 15 to 49 are anaemic (NFHS-5), with its source under it. |
 | Practitioners | `ForPractitioners.tsx` | The doctor's side, with a sample health check: choosing a condition in `RiskBars` changes the figure, as on Patient analysis. |
 | Where the advice comes from | `Landing.tsx` | The sources behind every number: the constitution model, Mifflin-St Jeor with ACOG, WHO and NAMS guidance, the meal rules and the health-check models. |
-| Privacy | `Landing.tsx` | Who can see what, as a slow row of setting chips (`animate-marquee`, 60s, in `tailwind.config.ts`; it stands still and wraps under `prefers-reduced-motion`). |
+| Privacy | `Landing.tsx` | Who can see what. |
 | Questions | `Landing.tsx` | Six FAQs as native `<details>`. |
+| Footer | `SiteFooter.tsx` | The last way in, one long plait of the line, every section and both sign-ins. |
+
+### The kolam
+
+A kolam is drawn at the door each morning in rice flour: one line round every
+dot. It stands for a day of five meals, on the public pages only. `KolamLine`
+draws one to a `share`, the way `HeroFigure` fills a number: white over a
+photograph (`tone="photo"`), berry on a card. A seed always gives the same
+pattern, and `kolam.test.ts` checks each is a single closed line. On the auth
+screens the share follows which fields are filled, never a password's length.
+
+`KolamRibbon` (`src/components/ui/kolam-ribbon.tsx`) is the large one in the hero
+and on the auth screens: a broad ribbon that passes over and under itself
+(`overCrossings` picks which), on a canvas because every frame re-cuts the
+weave. `share` fills it, `lit` gives one arm its colour, `pluck` sets it
+swinging. Leave `cells` above 5 so it can swing without touching the edge.
+`LivingKolam` is the thin line as thread, used in the footer. Both rest off
+screen and hold still under reduced motion.
+
+`SiteNav.tsx` is only words on the photograph over the hero, then turns solid and
+marks the section on screen.
 
 All copy lives in `src/components/landing/landingContent.ts`, so the page
 itself is layout. Headings are Rethink Sans, like the app. There are no
@@ -1965,14 +2005,8 @@ screenshots to keep in step: the sample sections render the real components.
 A number from outside the app must name its source (`ANAEMIA.source`), and
 `Landing.test.tsx` checks the copy keeps to the house style.
 
-Two things are load-bearing:
-
-- **The page root uses `overflow-x-clip`, not `overflow-x-hidden`.** `hidden`
-  makes the root a scroll container, and the pinned "How it works" stage would
-  then stick to it (a box that never scrolls) instead of to the viewport.
-- **The floating "Start your plan" button** appears only while neither the hero
-  nor the closing section is on screen, so there is never a second copy of the
-  same button in view. It is taken out of the tab order while hidden.
+**The page root uses `overflow-x-clip`, not `overflow-x-hidden`.** `hidden`
+makes the root a scroll container, which breaks anything sticky inside it.
 
 ## Color
 
@@ -1999,8 +2033,15 @@ window comes first, under the title. The figure rises once when it appears and
 again only when its share changes; with reduced motion it stays put. Padding is
 the same everywhere: 20px on a phone, 28px from `sm`, 36px from `lg`.
 
-Below the hero, structure is a bento of colour-filled tiles in mixed sizes
-(`src/components/ui/tile.tsx`). Pages whose photo card is itself the tool (Food
+Below the hero, structure is a bento of tiles in mixed sizes
+(`src/components/ui/tile.tsx`). **Most are white.** One or two a page take a wash,
+a tile colour let down with white (`.bg-wash-*`), and at most one is night. The
+full pastels are kept for what is drawn on a tile: bars, marks and people. Let a
+tile's shape come from what it holds: `DayDial` puts the day's meals on a
+24-hour face, `WeekBoard` lays visits across seven days, `DayPath` winds the
+day's reminders along one line, coloured as far as the clock has got, and
+`Statement` says a reading as a sentence with the framing words quiet. A tile never
+scrolls inside itself with a visible bar. Pages whose photo card is itself the tool (Food
 pairing's plate, Community's chat, Consult's doctor) keep a full-bleed photo
 panel (`PagePhoto`).
 
@@ -2015,7 +2056,7 @@ panel (`PagePhoto`).
 | Leaf | `#C4D6A0` | `--tile-leaf` | care, people and good news |
 
 A tile's colour says what kind of thing it holds, the same way everywhere.
-Tile fills always carry night text (over 9:1 on every one). Cards and popovers
+Tile fills always carry night text (over 9:1 on every one, and more on a wash). Cards and popovers
 are white.
 
 **Marks on tiles.** Bars, rings and trend lines drawn on a coloured tile use the
@@ -2023,6 +2064,10 @@ are white.
 `--mark-leaf`, `--mark-night`, `--mark-white`), a deeper shade of the tile they
 sit on, plus `--mark-good` and `--mark-clash` for a reading in or out of range.
 Use them as `hsl(var(--mark-leaf))` rather than writing a hex.
+
+**Icons** are solid and all come from `src/components/ui/icons.tsx`; import them
+from there. Things are from Solar Bold by 480 Design (CC BY 4.0) and small marks
+such as arrows and ticks from Phosphor Bold (MIT). Keep the credit in that file.
 
 **Dosha and status colours** stay distinct: vata is lilac, pitta marigold,
 kapha leaf. Clinical red (`--destructive`) sits well away from berry, so a
@@ -2170,7 +2215,7 @@ rather than hand-rolled per component:
 
 **Illustrations** (`src/components/illustrations/LineArt.tsx`) are inline SVG
 line art on a shared 64×64 viewBox, one stroke weight, `currentColor`, no
-fills — so they sit beside 1.5px Lucide icons as the same family of marks and
+fills — so they stay lighter than the solid icons and
 follow whatever `text-*` colour the surface sets. Every stroke carries
 `pathLength={1}`, which normalises path length so a single keyframe
 (dashoffset 1 → 0) draws any path and strokes can be staggered by index

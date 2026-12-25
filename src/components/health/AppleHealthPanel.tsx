@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Activity, Info, Loader2, Smartphone, Watch } from "lucide-react";
+import { Activity, Info, Loader2, Smartphone, Watch } from "@/components/ui/icons";
 import { CHART_NEUTRALS, seriesColor } from "@/lib/chartColors";
 import {
   buildInsights,

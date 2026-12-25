@@ -1,26 +1,31 @@
-import { useLocation } from "react-router-dom";
 import { useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { KolamLine } from "@/components/ui/kolam-line";
+import { ON_PHOTO, PagePhoto } from "@/components/ui/page-header";
 
 const NotFound = () => {
-  const location = useLocation();
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
+    console.error("404 Error: User attempted to access non-existent route:", pathname);
+  }, [pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="glass rounded-2xl shadow-lg px-10 py-12 text-center max-w-sm">
-        <h1 className="mb-4 text-large-title text-foreground">404</h1>
-        <p className="mb-6 text-title3 font-normal text-muted-foreground">Oops! Page not found</p>
-        <a
-          href="/"
-          className="text-body font-medium text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
-        >
-          Return to Home
-        </a>
+    <main className="grid min-h-screen bg-background p-3 sm:p-5">
+      <div className="relative isolate grid place-items-center overflow-hidden rounded-[2rem] px-5 py-12 text-center text-white lg:rounded-[2.5rem]">
+        <PagePhoto photo="lavender" />
+        <div>
+          <KolamLine tone="photo" share={0.35} className="mx-auto w-full max-w-[18rem]" />
+          <h1 className="mt-8 text-page">The line stops here</h1>
+          <p className="mx-auto mt-2 max-w-[36ch] text-body text-white/90">There's no page at this address. It may have moved, or the link has a typo.</p>
+          <Button asChild size="lg" className={`mt-7 ${ON_PHOTO.solid}`}>
+            <Link to="/">Back to Prakriva</Link>
+          </Button>
+        </div>
       </div>
-    </div>
+    </main>
   );
 };
 

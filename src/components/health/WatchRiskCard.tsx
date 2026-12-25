@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, Loader2, Watch } from "lucide-react";
+import { AlertTriangle, Loader2, Watch } from "@/components/ui/icons";
 import { ScreeningResultsView } from "@/components/health/ScreeningResults";
 import { computeBmi } from "@/components/health/ScreeningFields";
 import {
