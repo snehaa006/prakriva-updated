@@ -1476,6 +1476,7 @@ const FoodExplorer: React.FC = () => {
     <div className="page">
       <PageHeader
         title="Food explorer"
+        oneAction
         description="Recipes from around the world, from the FoodOScope database."
         actions={
         <div className="flex items-center gap-2">
@@ -1517,7 +1518,7 @@ const FoodExplorer: React.FC = () => {
       {/* Filters */}
       <Card className="mb-6">
         <CardHeader>
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap justify-between items-center gap-3">
             <CardTitle className="text-lg flex items-center gap-2">
               <Filter className="w-5 h-5" />
               Find a recipe
@@ -1555,9 +1556,9 @@ const FoodExplorer: React.FC = () => {
         </CardHeader>
         <CardContent>
           {/* Row 1: Primary Filters */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-4 mb-4">
             {/* Search by Title */}
-            <div>
+            <div className="max-md:col-span-2">
               <Label htmlFor="search">Name</Label>
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
@@ -1619,7 +1620,7 @@ const FoodExplorer: React.FC = () => {
             </div>
 
             {/* Cooking Method */}
-            <div>
+            <div className="max-md:col-span-2">
               <Label>Cooking Method</Label>
               <Select
                 value={cookingMethod}
@@ -1644,7 +1645,7 @@ const FoodExplorer: React.FC = () => {
 
           {/* Row 2: ranges, out of the way until asked for */}
           {showAdvancedFilters && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 gap-y-4 mb-4">
             {/* Calories Range */}
             <div>
               <Label>Calories Range</Label>

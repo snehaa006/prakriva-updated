@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { ChevronDown, PanelLeft, Settings, User } from "@/components/ui/icons";
 
@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Logo } from "@/components/ui/logo";
+import { LoadingState } from "@/components/ui/state";
 import { useApp } from "@/context/AppContext";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { readCache, writeCache } from "@/lib/localCache";
@@ -135,7 +136,9 @@ export function AppShell({ navigation, chatMode, caption, counts }: AppShellProp
           tabIndex={-1}
           className="flex min-w-0 flex-1 animate-page-in flex-col overflow-x-clip px-page-x pb-[calc(var(--bottom-nav)+2rem)] outline-none md:pb-8"
         >
-          <Outlet />
+          <Suspense fallback={<LoadingState label="Opening the page" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

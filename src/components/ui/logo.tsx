@@ -29,10 +29,10 @@ export type LogoVariant = "butterfly" | "wordmark" | "badge";
  *
  * - `ink` (default) — the mark is drawn in `currentColor`, so it takes the
  *   colour of whatever it sits in. Set that with a text class on the element.
- * - `artwork` — the PNG exactly as supplied: a pale cream mark on transparent.
+ * - `artwork` — the file exactly as supplied: a pale cream mark on transparent.
  *   Right on the hero photograph and the olive sections, invisible on cream.
  *
- * `ink` works by using the PNG as a CSS mask rather than an `<img>`. Both files
+ * `ink` works by using the file as a CSS mask rather than an `<img>`. Both files
  * are a single opaque shape on a fully transparent ground, so the alpha channel
  * *is* the silhouette — masking recolours the mark exactly, at any size, with
  * no second copy of the artwork to keep in sync. If either file is ever
@@ -42,8 +42,8 @@ export type LogoVariant = "butterfly" | "wordmark" | "badge";
 export type LogoTone = "ink" | "artwork";
 
 const sources: Record<LogoVariant, string> = {
-  butterfly: "/logo-butterfly.png",
-  wordmark: "/logo-wordmark.png",
+  butterfly: "/logo-butterfly.webp",
+  wordmark: "/logo-wordmark.webp",
   badge: "/logo.png",
 };
 

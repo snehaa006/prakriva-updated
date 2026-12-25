@@ -143,8 +143,9 @@ const sheetVariants = cva(
     variants: {
       side: {
         top: "inset-x-0 top-0 h-auto max-h-[85vh] w-full border-b -translate-y-full data-[state=open]:translate-y-0",
+        // `top-auto`: a browser pins a modal dialog to the top as well, which would stretch it.
         bottom:
-          "inset-x-0 bottom-0 h-auto max-h-[85vh] w-full border-t translate-y-full data-[state=open]:translate-y-0",
+          "inset-x-0 bottom-0 top-auto h-auto max-h-[85vh] w-full border-t translate-y-full data-[state=open]:translate-y-0",
         left: "inset-y-0 left-0 h-full w-3/4 border-r -translate-x-full data-[state=open]:translate-x-0 sm:max-w-sm",
         right:
           "inset-y-0 right-0 h-full w-3/4 border-l translate-x-full data-[state=open]:translate-x-0 sm:max-w-sm",

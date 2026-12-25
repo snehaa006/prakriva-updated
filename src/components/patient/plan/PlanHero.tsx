@@ -42,6 +42,7 @@ export function PlanHero({
       context={plan}
       title={headline(stats)}
       titleAs="h2"
+      breakdownFromTablet
       photo="meadow"
       figure={
         meals.length > 0

@@ -39,27 +39,27 @@ const isHubTab = (value: string | null): value is HubTab => TABS.some((tab) => t
 /** Which meal is open, picked by its time. The hero above already names them all. */
 function MealSwitch({ meals, shownId, onPick }: { meals: TrackedMeal[]; shownId?: string; onPick: (id: string) => void }) {
   return (
-    <ul aria-label="Today's meals" className="-mx-1 flex gap-2 overflow-x-auto p-1 no-scrollbar lg:grid lg:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ "--n": meals.length } as React.CSSProperties}>
+    <ul aria-label="Today's meals" className="grid grid-cols-[repeat(var(--n),minmax(0,1fr))] gap-1.5 sm:gap-2" style={{ "--n": meals.length } as React.CSSProperties}>
       {meals.map((meal) => {
         const on = meal.id === shownId;
         const Icon = meal.status === "eaten" ? Check : meal.status === "skipped" ? X : slotFor(meal.type).icon;
         return (
-          <li key={meal.id} className="shrink-0 lg:shrink">
+          <li key={meal.id} className="min-w-0">
             <button
               type="button"
               aria-pressed={on}
               aria-label={`${meal.name}, ${meal.time}${meal.status === "pending" ? "" : `, ${meal.status}`}`}
               onClick={() => onPick(meal.id)}
               className={cn(
-                "press flex h-14 w-full items-center gap-3 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "press flex w-full flex-col items-center gap-1.5 whitespace-nowrap rounded-3xl px-1 pb-2.5 pt-1.5 lg:h-14 lg:flex-row lg:gap-3 lg:rounded-full lg:py-1.5 lg:pl-1.5 lg:pr-5 lg:text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 on ? "bg-night text-night-foreground" : "bg-card [@media(hover:hover)]:hover:bg-secondary",
               )}
             >
               <span className={cn("grid h-11 w-11 shrink-0 place-items-center rounded-full", meal.status === "eaten" ? "bg-primary text-primary-foreground" : on ? "bg-white/15" : "bg-tile-rose")}>
                 <Icon className="h-5 w-5" />
               </span>
-              <span className="text-subhead font-semibold">{slotFor(meal.type).label}</span>
-              <span className={cn("ml-auto pl-2 text-footnote tabular-nums", on ? "text-night-muted" : "text-foreground-secondary")}>{shortTime(meal.time)}</span>
+              <span className="hidden text-subhead font-semibold lg:inline">{slotFor(meal.type).label}</span>
+              <span className={cn("text-caption1 tabular-nums lg:ml-auto lg:pl-2 lg:text-footnote", on ? "text-night-muted" : "text-foreground-secondary")}>{shortTime(meal.time)}</span>
             </button>
           </li>
         );

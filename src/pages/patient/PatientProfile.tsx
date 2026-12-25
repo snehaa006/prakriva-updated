@@ -107,6 +107,7 @@ export default function PatientProfile() {
   return (
     <div className="page">
       <PageHeader
+        oneAction
         title="Profile"
         description="What your plan and your doctor go by."
         className="md:items-center"
@@ -185,7 +186,7 @@ export default function PatientProfile() {
               </Button>
             }
           >
-            <dl className={section.id === "about" ? "grid gap-x-6 gap-y-4 sm:grid-cols-2" : "space-y-4"}>
+            <dl className={section.id === "about" ? "grid grid-cols-2 gap-x-6 gap-y-4" : "grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-1"}>
               {section.questions.map((question) => {
                 const said = inWords(question, stored);
                 return (

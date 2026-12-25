@@ -22,6 +22,8 @@ export interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>,
   description?: React.ReactNode;
   /** Buttons. Beside the title on a wide screen, under it on a phone. */
   actions?: React.ReactNode;
+  /** One short button: keep it beside the title on a phone too. */
+  oneAction?: boolean;
   /** Opens the page on one of the flower photographs. */
   photo?: PhotoName;
   /** Up to four readings, as see-through tiles on the photograph. */
@@ -40,6 +42,7 @@ export const PageHeader = ({
   title,
   description,
   actions,
+  oneAction = false,
   photo,
   stats,
   className,
@@ -49,12 +52,12 @@ export const PageHeader = ({
   if (!photo) {
     return (
       <header
-        className={cn("flex flex-col gap-4 px-1 md:flex-row md:items-end md:justify-between md:gap-8", className)}
+        className={cn("flex px-1 md:flex-row md:flex-nowrap md:items-end md:justify-between md:gap-8", oneAction ? "flex-wrap items-center gap-x-4 gap-y-1.5" : "flex-col gap-4", className)}
         {...props}
       >
-        <div className="min-w-0 max-w-[62ch]">
-          <h1 className="text-page text-foreground">{title}</h1>
-          {description && <p className="mt-1.5 text-subhead text-foreground-secondary">{description}</p>}
+        <div className={cn("min-w-0 max-w-[62ch]", oneAction && "max-md:contents")}>
+          <h1 className={cn("text-page text-foreground", oneAction && "max-md:flex-1")}>{title}</h1>
+          {description && <p className={cn("mt-1.5 text-subhead text-foreground-secondary", oneAction && "max-md:order-last max-md:mt-0 max-md:basis-full")}>{description}</p>}
           {children}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2 md:shrink-0 md:justify-end">{actions}</div>}

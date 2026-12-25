@@ -74,6 +74,7 @@ const Patients = () => {
     <div className="page">
       <PageHeader
         title="Patients"
+        oneAction
         description="Everyone you look after, and how their week on the plan is going."
         actions={
           <Button onClick={() => navigate("/doctor/appointments?new=1")}>
@@ -83,7 +84,7 @@ const Patients = () => {
       />
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <Tabs value={filter} onValueChange={(value) => setFilter(value as Filter)}>
+        <Tabs className="min-w-0" value={filter} onValueChange={(value) => setFilter(value as Filter)}>
           <TabsList>
             <TabsTrigger value="all">All {count("all")}</TabsTrigger>
             <TabsTrigger value="pregnancy">Pregnancy {count("pregnancy")}</TabsTrigger>
@@ -136,7 +137,7 @@ const Patients = () => {
           open={!!chosenId}
           onClose={() => choose(null)}
           list={
-            <ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-1">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-2 xl:grid-cols-1">
               {shown.map((patient) => {
                 const selected = chosen?.patientId === patient.patientId;
                 const share = adherence(meals[patient.patientId]);

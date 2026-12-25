@@ -211,7 +211,7 @@ listed under "Language and translation" below.
   "Shop (price comparison and referral)" below.
 - `public/` — static assets served as-is: `logo.png` (the badge brand mark,
   also used as the browser-tab favicon and the social preview image),
-  `logo-wordmark.png` and `logo-butterfly.png` (the cream-on-transparent
+  `logo-wordmark.webp` and `logo-butterfly.webp` (the cream-on-transparent
   wordmark and butterfly), `photos/` (the garden photographs behind hero
   panels), `landing/` (pictures of real screens and tiles used on the landing
   page),
@@ -1917,8 +1917,8 @@ mark. Where both appear together the butterfly goes above the name.
 
 | File | What it is |
 |---|---|
-| `public/logo-butterfly.png` | the mark, cream on transparent |
-| `public/logo-wordmark.png` | "Prakriva" in the brand serif, cream on transparent |
+| `public/logo-butterfly.webp` | the mark, cream on transparent, small enough for a phone (the full-size artwork is the `.png` beside it) |
+| `public/logo-wordmark.webp` | "Prakriva" in the brand serif, cream on transparent, likewise |
 | `public/logo.png` | the older circular badge — its cream tile with the wordmark baked in |
 | `public/favicon.png`, `public/apple-touch-icon.png`, `public/social-card.png` | the butterfly in rose on a pale tile |
 
@@ -1929,9 +1929,9 @@ of the app — so `Logo` takes a `tone`:
 | `tone` | What it does | Where |
 |---|---|---|
 | `ink` (default) | draws the mark in `currentColor` | app chrome on light surfaces: sidebars, mobile headers, the auth card, the landing page |
-| `artwork` | the PNG exactly as supplied | over a photograph, such as the questionnaire's side panel |
+| `artwork` | the artwork in its own cream | over a photograph, such as the questionnaire's side panel |
 
-`ink` works by using the PNG as a CSS **mask** rather than an `<img>`: the file
+`ink` works by using the file as a CSS **mask** rather than an `<img>`: the file
 is one opaque shape on a transparent ground, so its alpha channel *is* the
 silhouette, and masking recolours it exactly at any size with no second copy of
 the artwork to keep in sync. Set the colour with an ordinary text class on the
@@ -2029,7 +2029,8 @@ photograph and filled to its share by `HeroFigure`
 plain sentence, and a breakdown along the bottom (`HeroStats`, `HeroTrack`, or
 the day's meals in `DayMeals`). The right half is a window onto the same
 photograph, holding the one thing to do next and its buttons. On a phone the
-window comes first, under the title. The figure rises once when it appears and
+window comes first, under the title, and a breakdown the page repeats just below
+is left out (`breakdownFromTablet`). The figure rises once when it appears and
 again only when its share changes; with reduced motion it stays put. Padding is
 the same everywhere: 20px on a phone, 28px from `sm`, 36px from `lg`.
 
@@ -2233,6 +2234,24 @@ movement alone — and migraine and pregnancy both raise motion sensitivity, so
 honouring the OS setting is a requirement here rather than a nicety. Playwright
 can verify both paths with `reducedMotion: 'reduce' | 'no-preference'`.
 
+### Phones first
+
+Prakriva is mostly used on a phone, so check a change at 390px before a laptop,
+and at 320px for anything that could be cut off.
+
+- `.swipe` (`src/index.css`) turns a run of cards into one row to swipe below
+  640px, with the next card showing at the edge. Inside a tile, set `--edge` to
+  the tile's padding.
+- `PageHeader` takes `oneAction` when its only action is one short button, which
+  then stays beside the title.
+- Today puts the day's meals straight after the hero, all shut, because the hero
+  already has the next one open. "Avoid for now" is never folded away: it is
+  safety advice.
+- The auth pages lay the form over the photograph as a sheet. The landing page's
+  sections are behind the menu button below 1280px.
+- Past 1920px the root font size grows with the screen, so a large monitor gets a
+  larger page rather than wide empty sides.
+
 ## Caching
 
 Long-running work no longer disappears on a page refresh:
@@ -2256,6 +2275,19 @@ Long-running work no longer disappears on a page refresh:
 - Server reads go through React Query, whose app-wide defaults live in
   `src/App.tsx` (`staleTime` 5 min, `gcTime` 30 min, no refetch on window
   focus), so switching pages serves from cache instead of refetching.
+
+### What gets downloaded
+
+- Every page is its own file (`pages` in `src/App.tsx`), fetched when it is first
+  opened. The menus stay in place while a page arrives. Three seconds into a
+  portal the rest of its pages are fetched, unless the phone is saving data. Add
+  a new page to `pages`, not as an ordinary import.
+- `FoodProvider` wraps the doctor portal only. It fetches the 2.9 MB
+  `foodDatabase.json`, which nobody else needs.
+- A tab left open across a release reloads once if a page file has gone
+  (`vite:preloadError` in `src/main.tsx`).
+- `vercel.json` lets browsers keep photos and logos for a week. Give a replaced
+  photo a new file name if it must show at once.
 
 ### Page loads (why tabs no longer flash a spinner)
 

@@ -32,14 +32,14 @@ export function HeroKolam() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-[url('/photos/meadow.webp')] bg-cover bg-top" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-night/70 via-night/40 to-night/15" />
 
-      <div className="mx-auto grid min-h-svh w-full max-w-[120rem] items-center gap-x-6 gap-y-8 px-page-x pb-12 pt-28 sm:px-8 lg:grid-cols-[auto_auto] lg:justify-between lg:px-12 lg:pb-8 lg:pt-28">
+      <div className="mx-auto grid min-h-svh w-full max-w-[120rem] items-center gap-x-6 gap-y-8 px-page-x pb-10 pt-24 sm:px-8 sm:pt-28 lg:grid-cols-[auto_auto] lg:justify-between lg:px-12 lg:pb-8 lg:pt-28">
         <div>
-          <h1 className="text-[clamp(2.75rem,min(6.7vw,15svh),9rem)] font-medium leading-[0.98] tracking-[-0.052em] lg:whitespace-nowrap">
+          <h1 className="max-sm:!text-[min(11.6vw,3.25rem)] text-[clamp(2.75rem,min(6.7vw,15svh),9rem)] font-medium leading-[0.98] tracking-[-0.052em] lg:whitespace-nowrap">
             Meals made for <br className="max-sm:hidden" />
             your body. <span className="text-white/70">Health <br className="max-sm:hidden" />
             risks spotted early.</span>
           </h1>
-          <div role="status" className="mt-8 max-w-[54ch] text-[1.0625rem] leading-relaxed text-white/90 lg:min-h-[6rem] lg:text-[1.1875rem]">
+          <div role="status" className="mt-5 max-w-[54ch] sm:mt-8 text-[1.0625rem] leading-relaxed text-white/90 lg:min-h-[6rem] lg:text-[1.1875rem]">
             {about ? (
               <p key={about.id} className="motion-safe:animate-fade-in">
                 <strong className="font-semibold text-white">{about.title}.</strong> {about.text}
@@ -73,7 +73,7 @@ export function HeroKolam() {
             setPressed((was) => (was === id ? null : id));
             pluck(id);
           }}
-          className="mx-auto w-full max-w-[24rem] sm:max-w-[30rem] lg:w-[min(38.5vw,calc(100svh-9rem))] lg:max-w-[54rem]"
+          className="mx-auto w-[min(86vw,max(15rem,calc(100svh-31.5rem)))] sm:w-full sm:max-w-[30rem] lg:w-[min(38.5vw,calc(100svh-9rem))] lg:max-w-[54rem]"
         />
       </div>
     </section>

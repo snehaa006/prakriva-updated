@@ -56,14 +56,14 @@ export function SiteFooter() {
         <LivingKolam cover share={1} path={PLAIT_PATH} dots={PLAIT} weight={0.06} className="mb-6 h-20 w-full lg:mb-10 lg:h-auto" />
       </div>
 
-      <div className="grid gap-10 px-5 py-10 sm:grid-cols-2 sm:px-7 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] lg:px-12 lg:py-14">
-        <div>
+      <div className="grid grid-cols-2 gap-x-6 gap-y-8 px-5 py-9 sm:gap-10 sm:py-10 sm:px-7 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] lg:px-12 lg:py-14">
+        <div className="max-sm:col-span-2">
           <span className="flex items-center gap-2.5 text-primary">
             <Logo alt="" className="h-9" />
             <Logo variant="wordmark" className="h-6" />
           </span>
           <p className="mt-5 max-w-[26ch] text-title3">Meals made for your body, and health risks spotted early.</p>
-          <LanguageSwitcher className="-ml-3 mt-4" />
+          <LanguageSwitcher named className="-ml-3 mt-4" />
         </div>
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>
