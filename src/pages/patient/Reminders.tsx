@@ -68,6 +68,7 @@ export default function Reminders() {
     <div className="page">
       <PageHeader
         title="Reminders"
+        oneAction
         description="Your meals, medicines and visits, in the order they come."
         actions={
           <Button onClick={() => setEditing("new")}>

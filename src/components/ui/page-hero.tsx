@@ -56,6 +56,8 @@ export interface PageHeroProps extends Omit<React.HTMLAttributes<HTMLElement>, "
   statement?: React.ReactNode;
   /** A calm row along the bottom of the left half. */
   breakdown?: React.ReactNode;
+  /** Leave the breakdown out on a phone, when the page repeats it just below. */
+  breakdownFromTablet?: boolean;
   window: HeroWindowContent;
 }
 
@@ -71,6 +73,7 @@ export function PageHero({
   lead,
   statement,
   breakdown,
+  breakdownFromTablet = false,
   window: win,
   className,
   children,
@@ -150,7 +153,7 @@ export function PageHero({
           <p className={cn("max-w-[46ch] text-subhead text-foreground-secondary sm:text-body", (figure || lead) && "mt-5")}>{statement}</p>
         )}
         {children}
-        {breakdown && <div className="mt-7 min-w-0 lg:mt-auto lg:pt-9">{breakdown}</div>}
+        {breakdown && <div className={cn("mt-7 min-w-0 lg:mt-auto lg:pt-9", breakdownFromTablet && "max-sm:hidden")}>{breakdown}</div>}
       </div>
     </section>
   );
@@ -169,7 +172,7 @@ export const HeroTrack = ({ share, tone = "night", className }: { share: number;
 /** Three or four readings along the bottom of the hero. */
 export const HeroStats = ({ items, className }: { items: { label: string; value: React.ReactNode; share?: number }[]; className?: string }) => (
   <dl
-    className={cn("grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:gap-x-6", className)}
+    className={cn("grid gap-x-4 gap-y-4", items.length === 3 ? "grid-cols-3" : "grid-cols-2", "sm:grid-cols-[repeat(var(--n),minmax(0,1fr))] sm:gap-x-6", className)}
     style={{ "--n": items.length } as React.CSSProperties}
   >
     {items.map((item) => (

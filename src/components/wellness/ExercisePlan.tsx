@@ -62,7 +62,7 @@ interface ExerciseCardProps {
 export const ExerciseCard = ({ exercise, isDone = false, action }: ExerciseCardProps) => {
   const Icon = EXERCISE_ICONS[exercise.icon] ?? Activity;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl bg-card p-4 text-foreground">
+    <li className="flex flex-col gap-3 rounded-2xl bg-secondary/60 p-4 text-foreground">
       <div className="flex items-start gap-3.5">
         <span
           className={cn(
@@ -120,7 +120,7 @@ export const ExerciseAvoidList = ({
     </Tile>
   );
 
-const CARD_GRID = "grid gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(15.5rem,1fr))]";
+const CARD_GRID = "swipe [--edge:var(--card-pad)] sm:grid sm:gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(15.5rem,1fr))]";
 
 interface ExerciseSuggestionsProps {
   recommendation: ExerciseRecommendation;

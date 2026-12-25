@@ -1,11 +1,12 @@
 // Today's meals as a row of panels, one for each. The next one stands open, and
 // in colour, with everything there is to do about it; press another to open that
-// instead. On a phone the panels stack.
+// instead. On a phone the panels stack, and start shut.
 
 import { useEffect, useState } from "react";
 import { ArrowRightLeft, BookOpen, Check, Loader2, SkipForward, Smile } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { slotFor, type MealStatus, type TrackedMeal } from "@/lib/dietPlan";
 import { cn } from "@/lib/utils";
 import type { RecipeBasic } from "@/services/foodoscopeApi";
@@ -34,11 +35,13 @@ export interface MealPanelsProps {
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export function MealPanels({ meals, nextId, aside, onStatus, onSwap, onRate, onRecipe, recipeLoading, swap, className }: MealPanelsProps) {
-  const [openId, setOpenId] = useState(nextId ?? meals[0]?.id);
+  // A phone starts with them all shut: the hero above it already has the next one open.
+  const roomy = useMediaQuery("(min-width: 640px)");
+  const [openId, setOpenId] = useState(roomy ? nextId ?? meals[0]?.id : undefined);
   // Once a meal is dealt with, the next one opens.
   useEffect(() => {
-    if (nextId) setOpenId(nextId);
-  }, [nextId]);
+    if (roomy && nextId) setOpenId(nextId);
+  }, [roomy, nextId]);
 
   return (
     <section aria-labelledby="todays-meals" className={className}>

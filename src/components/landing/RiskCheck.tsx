@@ -125,6 +125,8 @@ export function RiskCheck() {
           </ul>
         </Tile>
 
+        {/* What to do about it: three cards to swipe on a phone. */}
+        <div className="swipe sm:contents">
         <Tile tone="rose" className="gap-6 sm:p-9 lg:col-span-4">
           <h3 className="text-title2">What helps on your plate</h3>
           <ul key={risk.id} className="space-y-3">
@@ -159,13 +161,14 @@ export function RiskCheck() {
           <p key={risk.id} className="my-auto text-title2 text-balance motion-safe:animate-fade-in 2xl:text-title1">{risk.call}</p>
           <p className="text-subhead text-night-muted">Every check is kept, so you and your doctor can see which way things are going.</p>
         </Tile>
+        </div>
 
         <Tile tone="lilac" className="gap-6 sm:p-9 md:col-span-2 lg:col-span-12 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,9fr)] lg:gap-12 lg:p-12">
           <div>
             <h3 className="text-title1">With PCOS, your logs do the watching</h3>
             <p className="mt-3 max-w-[44ch] text-subhead">Log your cycle, weight, skin and movement. Prakriva picks out the pattern, and your doctor's plan answers it.</p>
           </div>
-          <dl className="grid content-center gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
+          <dl className="grid content-center grid-cols-2 gap-x-6 gap-y-5 sm:gap-x-8 xl:grid-cols-4">
             {CYCLE_SIGNS.map(({ sign, answer }) => (
               <div key={sign} className="border-t border-foreground/20 pt-3">
                 <dt className="text-subhead">{sign}</dt>

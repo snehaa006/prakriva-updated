@@ -78,7 +78,7 @@ export function LanguageSelect({ className }: { className?: string }) {
  * Header version: a globe that opens the same list. Present on every screen so
  * the language can be changed without first finding Settings.
  */
-export function LanguageSwitcher({ className }: { className?: string }) {
+export function LanguageSwitcher({ className, named = false }: { className?: string; /** Write the language beside the globe on a phone too. */ named?: boolean }) {
   const { language, setLanguage, languages, isTranslating } = useTranslation();
   const [open, setOpen] = useState(false);
   const groups = byGroup(languages);
@@ -105,7 +105,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           ) : (
             <Globe className="h-4 w-4" />
           )}
-          <span className="notranslate hidden sm:inline" translate="no">
+          <span className={cn("notranslate", !named && "hidden sm:inline")} translate="no">
             {current?.label ?? "English"}
           </span>
         </Button>

@@ -45,6 +45,7 @@ export function InsideApp() {
         </div>
       </Tile>
 
+      <div className="swipe col-span-full sm:contents">
       <Tile tone="lilac" className="col-span-full sm:p-9 md:col-span-3 xl:col-span-4">
         <h3 className="text-headline">Water</h3>
         <p aria-live="polite" className="text-title2">
@@ -84,18 +85,20 @@ export function InsideApp() {
           ))}
         </ul>
       </Tile>
+      </div>
 
       <Tile className="col-span-full sm:p-9 lg:p-12">
-        <dl className="grid gap-x-10 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+        <dl className="grid grid-cols-3 gap-x-2 gap-y-7 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-9 xl:grid-cols-3">
           {FEATURES.map((feature, i) => {
             const Icon = FEATURE_ICONS[i];
             return (
-              <div key={feature.title} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-5">
+              <div key={feature.title} className="flex min-w-0 flex-col items-center gap-2.5 text-center sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-5 sm:gap-y-0 sm:text-left">
                 <span aria-hidden className={cn("row-span-2 grid h-14 w-14 place-items-center rounded-full", ICON_TONES[i])}>
                   <Icon className="h-6 w-6" />
                 </span>
-                <dt className="text-title2">{feature.title}</dt>
-                <dd className="mt-1 max-w-[42ch] text-body text-foreground-secondary">{feature.text}</dd>
+                <dt className="text-footnote font-semibold sm:text-title2">{feature.title}</dt>
+                {/* A phone shows the names alone, like a home screen. */}
+                <dd className="mt-1 max-w-[42ch] text-body max-sm:sr-only text-foreground-secondary">{feature.text}</dd>
               </div>
             );
           })}

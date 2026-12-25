@@ -20,7 +20,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         nav: "space-x-1 flex items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline", size: "icon" }),
-          "h-7 w-7 rounded-full bg-transparent p-0 opacity-60 hover:opacity-100",
+          "h-10 w-10 sm:h-8 sm:w-8 rounded-full bg-transparent p-0 opacity-60 hover:opacity-100",
         ),
         nav_button_previous: "absolute left-1",
         nav_button_next: "absolute right-1",

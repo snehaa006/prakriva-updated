@@ -135,6 +135,12 @@ The whole system is described under "Color" in README.md. */
     --bottom-nav: calc(5.25rem + env(safe-area-inset-bottom));
   }
 
+  /* Past a full-HD monitor the whole page grows with the screen, rather than
+     sitting in the middle of it. Added to 100%, so zoom and text size still work. */
+  @media (min-width: 1921px) {
+    html { font-size: calc(100% + (100vw - 1920px) / 120); }
+  }
+
   @media (min-width: 640px) {
     :root {
       --page-x: 1.25rem;
@@ -543,6 +549,23 @@ The whole system is described under "Color" in README.md. */
     .bento {
       grid-template-columns: repeat(12, minmax(0, 1fr));
     }
+  }
+
+  /* On a phone, a run of cards becomes one row to swipe, with the next one peeking in.
+     Inside a tile, set `--edge` to the tile's padding so the row still reaches its sides. */
+  @media (max-width: 639.98px) {
+    .swipe {
+      display: flex;
+      gap: var(--stack);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin-inline: calc(var(--edge, var(--page-x)) * -1);
+      padding-inline: var(--edge, var(--page-x));
+      scroll-padding-inline: var(--edge, var(--page-x));
+      scrollbar-width: none;
+    }
+    .swipe::-webkit-scrollbar { display: none; }
+    .swipe > * { flex: 0 0 84%; min-width: 0; scroll-snap-align: start; }
   }
 
   .no-scrollbar { scrollbar-width: none; }

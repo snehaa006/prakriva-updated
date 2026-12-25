@@ -31,7 +31,7 @@ const SECTION_IDS = ["how", "risks", "stages", "inside", "practitioners", "sourc
 
 const METHOD_ICONS = [Sprout, Gauge, Salad, HeartPulse];
 
-const SECTION = "scroll-mt-16 pt-20 lg:pt-32";
+const SECTION = "scroll-mt-16 pt-16 sm:pt-20 lg:pt-32";
 
 const Heading = ({ title, text, className }: { title: string; text?: string; className?: string }) => (
   <div className={cn("max-w-[46rem] lg:shrink-0 2xl:max-w-[58rem]", className)}>
@@ -95,7 +95,7 @@ const Landing = () => {
           <section id="practitioners" className={SECTION}>
             <div className={WIDTH}>
               <ForPractitioners />
-              <dl className="mt-[var(--stack)] grid gap-x-10 gap-y-8 rounded-[2rem] bg-card p-card sm:grid-cols-2 sm:p-9 lg:rounded-[2.5rem] lg:p-12 xl:grid-cols-4">
+              <dl className="mt-[var(--stack)] swipe gap-x-10 gap-y-8 rounded-[2rem] bg-card p-card max-sm:mx-0 max-sm:gap-6 sm:grid sm:grid-cols-2 sm:p-9 lg:rounded-[2.5rem] lg:p-12 xl:grid-cols-4">
                 {DOCTOR.points.map((point) => (
                   <div key={point.title} className="min-w-0">
                     <dt className="text-title3">{point.title}</dt>
@@ -109,7 +109,7 @@ const Landing = () => {
           <section id="sources" className={SECTION}>
             <div className={WIDTH}>
               <Heading title="Where the advice comes from" />
-              <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
+              <ul className="swipe mt-8 sm:mt-12 sm:grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
                 {METHOD.map((item, i) => {
                   const Icon = METHOD_ICONS[i];
                   return (
@@ -128,7 +128,7 @@ const Landing = () => {
             <div className={WIDTH}>
               <div className="grid gap-10 rounded-[2rem] bg-tile-leaf px-5 py-10 sm:px-7 lg:grid-cols-2 lg:rounded-[2.5rem] lg:p-12">
                 <Heading title="Your records stay yours" className="[&>p]:text-foreground/80" text="They're yours alone until you ask a doctor for a consultation. That doctor can then see your profile, plan and health checks." />
-                <dl className="grid gap-x-8 sm:grid-cols-2">
+                <dl className="grid grid-cols-2 gap-x-6 sm:gap-x-8">
                   {PRIVACY_FACTS.map((fact) => (
                     <div key={fact.label} className="border-t border-foreground/15 py-3">
                       <dt className="text-footnote">{fact.label}</dt>

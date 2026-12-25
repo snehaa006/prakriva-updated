@@ -1,3 +1,4 @@
+import { lazy, Suspense, useEffect } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -6,45 +7,116 @@ import { AppProvider, useApp } from "@/context/AppContext";
 import { I18nProvider } from "@/context/I18nContext";
 import { FoodProvider } from "@/context/FoodContext";
 
-import Landing from "./pages/Landing";
-import Login from "./pages/auth/Login";
-import ResetPassword from "./pages/auth/ResetPassword";
-import DoctorLayout from "./components/layout/DoctorLayout";
-import PatientLayout from "./components/layout/PatientLayout";
-import DoctorDashboard from "./pages/doctor/DoctorDashboard";
-import Today from "./pages/patient/Today";
-import PlanHub from "./pages/patient/PlanHub";
-import FoodCompatibility from "./pages/patient/FoodCompatibility";
 
-import LifestyleTracker from "./pages/patient/LifestyleTracker";
-import Community from "./pages/patient/Community";
-import AddPatient from "./pages/doctor/AddPatient";
-import Patients from "./pages/doctor/Patients";
-import AppointmentScheduler from "./pages/doctor/AppointmentScheduler";
-// PatientAlerts, CommunicationPortal, PatientFeedback, TeamManagement removed —
-// these had routes but no sidebar entries, so they were unreachable in normal use.
-import FoodExplorer from "./pages/doctor/FoodExplorer";
-import PlanBuilder from "./pages/doctor/PlanBuilder";
-import DietChart from "./pages/doctor/DietChart";
-import PatientAnalysis from "./pages/doctor/PatientAnalysis";
-import HealthRisks from "./pages/patient/HealthRisks";
-import NotFound from "./pages/NotFound";
-import Questionnaire from "./pages/patient/Questionnaire";
-import TrackerHub from "./pages/patient/TrackerHub";
 import {
   requiresQuestionnaire,
   showsCycleTracking,
   showsDiseaseDetection,
   type HealthTracks,
 } from "@/lib/healthTrack";
-import PatientProfile from "./pages/patient/PatientProfile";
-import Reminders from "./pages/patient/Reminders";
-import Shop from "./pages/patient/Shop";
-import ShopProduct from "./pages/patient/ShopProduct";
-import Settings from "./pages/patient/Settings";
-import DoctorSettings from "./pages/doctor/Settings";
-import DoctorProfile from "./pages/doctor/DoctorProfile";
-import ConsultDoctor from "@/pages/patient/ConsultDoctor";
+
+// Each page is its own file, fetched when it is first opened, so a phone on the
+// landing page doesn't download both portals. Once someone is in a portal, the
+// rest of its pages are fetched while the browser is idle (see `usePagesAhead`).
+//
+// PatientAlerts, CommunicationPortal, PatientFeedback and TeamManagement have no
+// route: nothing in the menus ever led to them.
+const pages = {
+  open: {
+    Landing: () => import("./pages/Landing"),
+    Login: () => import("./pages/auth/Login"),
+    ResetPassword: () => import("./pages/auth/ResetPassword"),
+    NotFound: () => import("./pages/NotFound"),
+  },
+  patient: {
+    PatientLayout: () => import("./components/layout/PatientLayout"),
+    Today: () => import("./pages/patient/Today"),
+    PlanHub: () => import("./pages/patient/PlanHub"),
+    FoodCompatibility: () => import("./pages/patient/FoodCompatibility"),
+    LifestyleTracker: () => import("./pages/patient/LifestyleTracker"),
+    Community: () => import("./pages/patient/Community"),
+    HealthRisks: () => import("./pages/patient/HealthRisks"),
+    Questionnaire: () => import("./pages/patient/Questionnaire"),
+    TrackerHub: () => import("./pages/patient/TrackerHub"),
+    PatientProfile: () => import("./pages/patient/PatientProfile"),
+    Reminders: () => import("./pages/patient/Reminders"),
+    Shop: () => import("./pages/patient/Shop"),
+    ShopProduct: () => import("./pages/patient/ShopProduct"),
+    Settings: () => import("./pages/patient/Settings"),
+    ConsultDoctor: () => import("@/pages/patient/ConsultDoctor"),
+  },
+  doctor: {
+    DoctorLayout: () => import("./components/layout/DoctorLayout"),
+    DoctorDashboard: () => import("./pages/doctor/DoctorDashboard"),
+    AddPatient: () => import("./pages/doctor/AddPatient"),
+    Patients: () => import("./pages/doctor/Patients"),
+    AppointmentScheduler: () => import("./pages/doctor/AppointmentScheduler"),
+    FoodExplorer: () => import("./pages/doctor/FoodExplorer"),
+    PlanBuilder: () => import("./pages/doctor/PlanBuilder"),
+    DietChart: () => import("./pages/doctor/DietChart"),
+    PatientAnalysis: () => import("./pages/doctor/PatientAnalysis"),
+    DoctorSettings: () => import("./pages/doctor/Settings"),
+    DoctorProfile: () => import("./pages/doctor/DoctorProfile"),
+  },
+};
+
+const Landing = lazy(pages.open.Landing);
+const Login = lazy(pages.open.Login);
+const ResetPassword = lazy(pages.open.ResetPassword);
+const DoctorLayout = lazy(pages.doctor.DoctorLayout);
+const PatientLayout = lazy(pages.patient.PatientLayout);
+const DoctorDashboard = lazy(pages.doctor.DoctorDashboard);
+const Today = lazy(pages.patient.Today);
+const PlanHub = lazy(pages.patient.PlanHub);
+const FoodCompatibility = lazy(pages.patient.FoodCompatibility);
+const LifestyleTracker = lazy(pages.patient.LifestyleTracker);
+const Community = lazy(pages.patient.Community);
+const AddPatient = lazy(pages.doctor.AddPatient);
+const Patients = lazy(pages.doctor.Patients);
+const AppointmentScheduler = lazy(pages.doctor.AppointmentScheduler);
+const FoodExplorer = lazy(pages.doctor.FoodExplorer);
+const PlanBuilder = lazy(pages.doctor.PlanBuilder);
+const DietChart = lazy(pages.doctor.DietChart);
+const PatientAnalysis = lazy(pages.doctor.PatientAnalysis);
+const HealthRisks = lazy(pages.patient.HealthRisks);
+const NotFound = lazy(pages.open.NotFound);
+const Questionnaire = lazy(pages.patient.Questionnaire);
+const TrackerHub = lazy(pages.patient.TrackerHub);
+const PatientProfile = lazy(pages.patient.PatientProfile);
+const Reminders = lazy(pages.patient.Reminders);
+const Shop = lazy(pages.patient.Shop);
+const ShopProduct = lazy(pages.patient.ShopProduct);
+const Settings = lazy(pages.patient.Settings);
+const DoctorSettings = lazy(pages.doctor.DoctorSettings);
+const DoctorProfile = lazy(pages.doctor.DoctorProfile);
+const ConsultDoctor = lazy(pages.patient.ConsultDoctor);
+
+/** Fetches the rest of a portal's pages once the first has settled. Skipped when the phone is saving data. */
+const usePagesAhead = (role: "patient" | "doctor") => {
+  useEffect(() => {
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saving) return;
+    const id = window.setTimeout(() => {
+      for (const load of Object.values(pages[role])) load().catch(() => undefined);
+    }, 3000);
+    return () => window.clearTimeout(id);
+  }, [role]);
+};
+
+const DoctorPortal = () => {
+  usePagesAhead("doctor");
+  // Only the plan builder and food explorer read the food list, which is a large file.
+  return (
+    <FoodProvider>
+      <DoctorLayout />
+    </FoodProvider>
+  );
+};
+
+const PatientPortal = () => {
+  usePagesAhead("patient");
+  return <PatientLayout />;
+};
 
 // Shared cache for every `useQuery` in the app. The defaults matter: without
 // them React Query refetches on every mount and window focus, which is what
@@ -162,7 +234,7 @@ const AppRoutes = () => (
       path="/doctor"
       element={
         <ProtectedRoute requiredRole="doctor">
-          <DoctorLayout />
+          <DoctorPortal />
         </ProtectedRoute>
       }
     >
@@ -197,7 +269,7 @@ const AppRoutes = () => (
       <Route
         element={
           <PatientProtectedRoute>
-            <PatientLayout />
+            <PatientPortal />
           </PatientProtectedRoute>
         }
       >
@@ -252,12 +324,12 @@ const App = () => (
     <I18nProvider>
         <TooltipProvider>
           <AppProvider>
-            <FoodProvider>
-              <Sonner />
-              <BrowserRouter>
+            <Sonner />
+            <BrowserRouter>
+              <Suspense fallback={<LoadingScreen />}>
                 <AppRoutes />
-              </BrowserRouter>
-            </FoodProvider>
+              </Suspense>
+            </BrowserRouter>
           </AppProvider>
         </TooltipProvider>
     </I18nProvider>

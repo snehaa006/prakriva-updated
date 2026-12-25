@@ -238,7 +238,7 @@ const Today = () => {
 
         <div className="col-span-full grid gap-stack md:grid-cols-2 xl:col-span-4 xl:grid-cols-1">
           {week ? (
-            <Tile tone="lilac" title="Pregnancy" to="/patient/health-check" className="min-h-64">
+            <Tile tone="lilac" title="Pregnancy" to="/patient/health-check" className="sm:min-h-64">
               <div className="mt-auto">
                 <p className="text-figure tabular-nums">Week {week}</p>
                 <p className="mt-2 text-subhead">{Math.max(0, 40 - week)} weeks to your due date</p>
@@ -246,12 +246,12 @@ const Today = () => {
               </div>
             </Tile>
           ) : (
-            <Tile tone="lilac" title="Water" to="/patient/lifestyle-tracker" className="min-h-64">
+            <Tile tone="lilac" title="Water" to="/patient/lifestyle-tracker" className="sm:min-h-64">
               <p className="mt-auto text-figure tabular-nums">{todayLog.waterGlasses}</p>
               <p className="text-subhead">of {todayLog.waterGoal} glasses today</p>
             </Tile>
           )}
-          <Tile tone="night" title="Sleep" to="/patient/lifestyle-tracker" className="min-h-64">
+          <Tile tone="night" title="Sleep" to="/patient/lifestyle-tracker" className="sm:min-h-64">
             <CapsuleChart
               label="Hours slept, last seven nights. The line marks eight hours."
               max={10}
@@ -268,7 +268,8 @@ const Today = () => {
         {/* Every meal in full, with the occasional actions. */}
         {hasMeals ? (
           <MealPanels
-            className="col-span-full"
+            // On a phone the meals come straight after the hero.
+            className="col-span-full max-sm:-order-1"
             meals={todaysMeals}
             nextId={nextMeal?.id}
             aside={

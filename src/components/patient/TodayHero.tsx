@@ -48,7 +48,8 @@ export function TodayHero({ firstName, context, meals, stats, onStatus, planActi
 
   return (
     <PageHero
-      className="col-span-full"
+      className="col-span-full max-sm:-order-2"
+      breakdownFromTablet
       context={context}
       title={title}
       photo="meadow"

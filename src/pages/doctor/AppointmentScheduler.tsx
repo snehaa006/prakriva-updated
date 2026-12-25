@@ -154,6 +154,7 @@ const AppointmentScheduler = () => {
     <div className="page">
       <PageHeader
         title="Appointments"
+        oneAction
         description={
           next
             ? `Next is ${next.patientName}, ${dayInSentence(next.date)} at ${formatTime(next.time)}.`
@@ -261,11 +262,11 @@ const AppointmentScheduler = () => {
             ))}
           </ol>
         </Tile>
-        <Tile title="Booked ahead" className="md:col-span-3 xl:col-span-3">
+        <Tile title="Booked ahead" className="col-span-full md:col-span-3 xl:col-span-3">
           <Figure value={ahead.length} unit={ahead.length === 1 ? "visit" : "visits"} />
           <p className="text-subhead">{ahead.length ? `Last one ${dayInSentence(ahead[ahead.length - 1].date)}` : "Nothing yet"}</p>
         </Tile>
-        <Tile title="How you'll meet" className="md:col-span-6 xl:col-span-4">
+        <Tile title="How you'll meet" className="col-span-full md:col-span-3 xl:col-span-4">
           <Columns
             items={[
               { label: "Video", value: byMode("video-call") },

@@ -260,7 +260,7 @@ const LifestyleTracker = () => {
             renderAction={(exercise) => {
               const logged = log.activityMinutes[exercise.id] ?? 0;
               return (
-                <div className="flex items-center gap-1 rounded-full bg-secondary p-0.5">
+                <div className="flex items-center gap-1 rounded-full bg-card p-0.5">
                   <Button
                     size="icon"
                     variant="ghost"
