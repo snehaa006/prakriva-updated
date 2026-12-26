@@ -2316,6 +2316,11 @@ page:
   to the auth server that every page waited on before its first query could
   even start. `useDoctorPatients` owns the same cache key, so they share it.
 
+The cache outlives sign-out, so `AppContext` empties it and sets the new id
+whenever the signed-in account changes. Without that, the next account to sign
+in on the same tab loads its pages with the previous person's id. Tested in
+`src/context/__tests__/accountSwitch.test.tsx`.
+
 Converted so far: the patient's Dashboard, Health Check, Tracker, Community and
 Profile, and the doctor's Patients, Consultation Requests and Patient Analysis.
 Page tests render through `src/test/renderPage.tsx`, which supplies a **fresh**

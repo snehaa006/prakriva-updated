@@ -5,6 +5,8 @@ import React, {
   ReactNode,
   useEffect,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { AUTH_USER_ID_KEY } from "@/hooks/useAuthUserId";
 import { supabase } from "@/lib/supabase";
 import type { HealthTracks } from "@/lib/healthTrack";
 import {
@@ -194,6 +196,7 @@ interface AppProviderProps {
 }
 
 export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<User | null>(null);
   const [currentPatient, setCurrentPatient] = useState<Patient | null>(null);
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -382,12 +385,23 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
       // user switch (different uid) should trigger loadSession.
       if (newUid && newUid === currentUid) return;
 
+      // Someone else is signed in now, or nobody is. The query cache outlives
+      // sign-out, so without this the next account is served the last one's id
+      // (and loads that person's empty dashboard) and can see their pages.
+      if (newUid !== currentUid) {
+        // Set before clearing so a page that is still open re-renders, and again
+        // after so a lookup already in flight can't bring the old id back.
+        queryClient.setQueryData(AUTH_USER_ID_KEY, newUid);
+        queryClient.clear();
+        queryClient.setQueryData(AUTH_USER_ID_KEY, newUid);
+      }
+
       currentUid = newUid;
       void loadSession(session?.user ?? null);
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [queryClient]);
 
   const value: AppContextType = {
     user,
